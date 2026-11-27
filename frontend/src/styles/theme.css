@@ -1,66 +1,18 @@
+
 :root {
-
-  /* Typography */
-  --font-primary: 'Libre Franklin', sans-serif;
-
   /* Brand Colors */
   --color-primary: #DC2626;
   --color-primary-hover: #B91C1C;
 
-  /* Backgrounds */
+  /* Background Colors */
   --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;
   --color-surface-light: #FAFAFA;
 
-  /* Text */
+  /* Text Colors */
   --color-text: #111111;
   --color-text-secondary: #6B7280;
 
-  /* Border */
+  /* Border Colors */
   --color-border: #E5E7EB;
-
-  /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.10);
-  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.12);
-
-  /* Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-
-  /* Animation */
-  --transition: all 0.3s ease;
-}
-
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
-
-html{
-  scroll-behavior:smooth;
-}
-
-body{
-  font-family:var(--font-primary);
-  background:var(--color-bg);
-  color:var(--color-text);
-}
-
-button,
-input,
-textarea,
-select{
-  font-family:var(--font-primary);
-}
-
-a{
-  text-decoration:none;
-}
-
-img{
-  max-width:100%;
-  display:block;
 }
