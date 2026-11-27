@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import api from "../../api/axios";
 import "../../styles/home.css";
 
 import { AiOutlineHeart, AiFillHeart, AiOutlineHome } from "react-icons/ai";
@@ -24,8 +25,7 @@ const Home = () => {
 
     const videos = videoRefs.current;
 
-    axios
-      .get("http://localhost:5000/api/food", { withCredentials: true })
+    api.get("/food")
       .then((response) => {
         if (isMounted) {
           const items = response.data.foodItems || response.data;
@@ -81,11 +81,10 @@ const Home = () => {
   }, [videos]);
 
   async function likeVideo(item) {
-    const response = await axios.post(
-      "http://localhost:3000/api/food/like",
+    const response = await api.post(
+      "/food/like",
       { foodId: item._id },
-      { withCredentials: true }
-    );
+      );
 
     const isLiked = response.data.liked;
 
@@ -109,10 +108,9 @@ const Home = () => {
 
   async function saveVideo(item) {
     try {
-      const response = await axios.post(
-        "http://localhost:5000/api/food/save",
+      const response = await api.post(
+        "/food/save",
         { foodId: item._id },
-        { withCredentials: true }
       );
 
       const isSaved = response.data.saved;
@@ -141,9 +139,8 @@ const Home = () => {
     setCommentBox(foodId);
 
     try {
-      const response = await axios.get(
-        `http://localhost:5000/api/comments/${foodId}`,
-        { withCredentials: true }
+      const response = await api.get(
+        `/comments/${foodId}`,
       );
 
       setAllComments((prev) => ({
@@ -159,13 +156,12 @@ const Home = () => {
     if (!commentText.trim()) return;
 
     try {
-      await axios.post(
-        "http://localhost:5000/api/comments/${foodId}",
+      await api.post(
+        "/comment",
         {
           foodId: commentBox,
           text: commentText,
         },
-        { withCredentials: true }
       );
 
       setAllComments((prev) => ({
