@@ -1,0 +1,25 @@
+/* Google Fonts must be imported first */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap');
+
+/* Tailwind CSS */
+@import "tailwindcss";
+
+/* Existing FoodReel global theme */
+@import "./theme.css";
+
+@theme inline {
+  /* FoodReel brand colors */
+  --color-brand: var(--color-primary);
+  --color-brand-hover: var(--color-primary-hover);
+
+  /* Background colors */
+  --color-page: var(--color-bg);
+  --color-surface: var(--color-surface-light);
+
+  /* Text colors */
+  --color-main-text: var(--color-text);
+  --color-muted-text: var(--color-text-secondary);
+
+  /* Font */
+  --font-sans: var(--font-primary);
+}
