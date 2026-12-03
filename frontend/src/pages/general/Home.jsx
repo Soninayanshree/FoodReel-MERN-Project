@@ -1,8 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
 import api from "../../api/axios";
-import "../../styles/home.css";
 
 import { AiOutlineHeart, AiFillHeart, AiOutlineHome } from "react-icons/ai";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
@@ -180,13 +178,20 @@ const Home = () => {
 
   return (
     <>
-      <div ref={containerRef} className="reel-page">
-        <div className="reels-feed" role="list">
+      <div
+        ref={containerRef}
+        className="flex flex-col items-center bg-cream h-[calc(100dvh-72px)] overflow-y-scroll snap-y snap-mandatory"
+      >
+        <div className="w-full max-w-[340px]" role="list">
           {videos.map((item) => (
-            <section key={item._id} className="reel" role="listitem">
+            <section
+              key={item._id}
+              className="relative h-[calc(100dvh-72px)] snap-start flex justify-center items-center bg-black"
+              role="listitem"
+            >
               <video
                 ref={setVideoRef(item._id)}
-                className="reel-video"
+                className="w-full h-full object-cover"
                 src={item.video}
                 muted
                 playsInline
@@ -195,11 +200,11 @@ const Home = () => {
                 autoPlay
               />
 
-              <div className="reel-overlay">
-                <div className="right-buttons">
-                  <div className="action-group">
+              <div className="absolute bottom-12 left-0 w-full flex flex-col text-white pl-3.5 pr-16">
+                <div className="absolute right-3.5 bottom-0 flex flex-col items-center gap-5 z-10">
+                  <div className="flex flex-col items-center">
                     <button
-                      className="icon-btn"
+                      className="bg-black/45 backdrop-blur-md rounded-full p-3 border-none cursor-pointer transition hover:scale-105 flex justify-center items-center"
                       onClick={() => likeVideo(item)}
                     >
                       {likes[item._id] ? (
@@ -208,12 +213,14 @@ const Home = () => {
                         <AiOutlineHeart size={28} color="white" />
                       )}
                     </button>
-                    <span className="count">{item.likeCount || 0}</span>
+                    <span className="text-sm text-white mt-1 text-center font-medium">
+                      {item.likeCount || 0}
+                    </span>
                   </div>
 
-                  <div className="action-group">
+                  <div className="flex flex-col items-center">
                     <button
-                      className="icon-btn"
+                      className="bg-black/45 backdrop-blur-md rounded-full p-3 border-none cursor-pointer transition hover:scale-105 flex justify-center items-center"
                       onClick={() => saveVideo(item)}
                     >
                       {saved[item._id] ? (
@@ -222,24 +229,30 @@ const Home = () => {
                         <BsBookmark size={25} color="white" />
                       )}
                     </button>
-                    <span className="count">{item.savesCount || 0}</span>
+                    <span className="text-sm text-white mt-1 text-center font-medium">
+                      {item.savesCount || 0}
+                    </span>
                   </div>
 
-                  <div className="action-group">
+                  <div className="flex flex-col items-center">
                     <button
-                      className="icon-btn"
+                      className="bg-black/45 backdrop-blur-md rounded-full p-3 border-none cursor-pointer transition hover:scale-105 flex justify-center items-center"
                       onClick={() => openCommentBox(item._id)}
                     >
                       <FaRegComment size={25} color="white" />
                     </button>
-                    <span className="count">{item.commentCount || 0}</span>
+                    <span className="text-sm text-white mt-1 text-center font-medium">
+                      {item.commentCount || 0}
+                    </span>
                   </div>
                 </div>
 
-                <div className="reel-content">
-                  <p className="reel-description">{item.description}</p>
+                <div className="z-10">
+                  <p className="text-sm sm:text-base mb-2.5 drop-shadow">
+                    {item.description}
+                  </p>
                   <Link
-                    className="reel-btn"
+                    className="inline-block bg-brand hover:bg-brand-hover text-navy px-4 py-2 rounded-full font-bold text-xs transition"
                     to={"/food-partner/" + item.foodPartner}
                   >
                     Visit Store
@@ -250,44 +263,50 @@ const Home = () => {
           ))}
         </div>
 
-        <div className="bottom-nav">
-          <Link to="/" className="nav-btn">
-            <AiOutlineHome size={25} />
+        <div className="fixed bottom-0 h-10 w-full max-w-[340px] bg-black/65 backdrop-blur-md flex justify-around items-center z-20">
+          <Link to="/" className="text-white p-1.5 rounded-full transition hover:scale-110">
+            <AiOutlineHome size={24} />
           </Link>
-          <Link to="/" className="nav-btn">
+          <Link to="/" className="text-white p-1.5 rounded-full transition hover:scale-110">
             <BsBookmark size={20} />
           </Link>
         </div>
       </div>
 
       {commentBox && (
-        <div className="comment-popup">
-          <div className="comment-header">
+        <div className="fixed bottom-0 left-0 w-full bg-white p-4 rounded-t-2xl shadow-2xl z-30 border-t border-[var(--color-border)]">
+          <div className="flex justify-between items-center font-bold text-navy mb-3">
             <span>Comments</span>
             <span
-              style={{ fontSize: "20px", cursor: "pointer" }}
+              className="text-lg cursor-pointer"
               onClick={() => setCommentBox(null)}
             >
               ✖
             </span>
           </div>
 
-          <div className="comment-list">
+          <div className="max-h-48 overflow-y-auto flex flex-col gap-2 mb-3">
             {(allComments[commentBox] || []).map((c, index) => (
-              <div className="comment-item" key={index}>
-                <span className="comment-user">User</span>
-                <div className="comment-text">{c.text}</div>
+              <div className="px-3 py-2 rounded-lg bg-cream-light" key={index}>
+                <span className="text-xs font-bold text-navy">User</span>
+                <div className="text-sm text-muted-text mt-0.5">{c.text}</div>
               </div>
             ))}
           </div>
 
-          <div className="comment-input-box">
+          <div>
             <textarea
               placeholder="Add a comment..."
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
+              className="w-full h-20 rounded-xl p-2.5 border border-[var(--color-border)] resize-none outline-none text-sm text-navy focus:border-brand"
             />
-            <button onClick={submitComment}>Send</button>
+            <button
+              onClick={submitComment}
+              className="w-full bg-brand hover:bg-brand-hover text-navy py-2.5 rounded-xl mt-2.5 font-bold cursor-pointer transition"
+            >
+              Send
+            </button>
           </div>
         </div>
       )}

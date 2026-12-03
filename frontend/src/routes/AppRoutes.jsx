@@ -1,31 +1,37 @@
 import React from 'react'
-import { BrowserRouter as Router , Routes ,Route } from 'react-router-dom'
-import UserRegister from '../pages/auth/UserRegister'
-import UserLogin from '../pages/auth/UserLogin'
-import FoodPartnerRegister from '../pages/auth/FoodPartnerRegister'
-import FoodPartnerLogin from '../pages/auth/FoodPartnerLogin'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+
+import AuthPage from '../pages/auth/AuthPage'
+import MainLayout from '../layouts/MainLayout'
 import Home from '../pages/general/Home'
-import CreateFood from '../pages/food-partner/CreateFood'
 import Profile from '../pages/general/Profile'
-// import Saved from '../pages/general/Saved'
+import CreateFood from '../pages/food-partner/CreateFood'
+import LandingPage from '../pages/landing/LandingPage'
 
 const AppRoutes = () => {
   return (
-    <div>
-      <Router>
-        <Routes>
-          <Route path="/user/register" element={<UserRegister />} />
-          <Route path="/user/login" element={<UserLogin />} />
-          <Route path="/food-partner/register" element={<FoodPartnerRegister />} />
-          <Route path="/food-partner/login" element={<FoodPartnerLogin />} />
-          <Route path="/" element={<Home/>} />
-          <Route path="/create-food" element={<CreateFood/>} />
-          {/* <Route path="/profile" element={<Profile/>} /> */}
-          <Route path="/food-partner/:id" element={<Profile/>} />
-          {/* <Route path="/save" element={<Saved/>} /> */}
-        </Routes>
-      </Router>
-    </div>
+    <Router>
+      <Routes>
+        {/* Unified Authentication Routes */}
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/login" element={<AuthPage initialMode="login" />} />
+        <Route path="/register" element={<AuthPage initialMode="register" />} />
+        <Route path="/user/register" element={<AuthPage initialMode="register" initialRole="user" />} />
+        <Route path="/user/login" element={<AuthPage initialMode="login" initialRole="user" />} />
+        <Route path="/food-partner/register" element={<AuthPage initialMode="register" initialRole="partner" />} />
+        <Route path="/food-partner/login" element={<AuthPage initialMode="login" initialRole="partner" />} />
+
+        <Route element={<MainLayout />}>
+          {/* Public website routes */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/reels" element={<Home />} />
+
+          {/* Other existing routes */}
+          <Route path="/create-food" element={<CreateFood />} />
+          <Route path="/food-partner/:id" element={<Profile />} />
+        </Route>
+      </Routes>
+    </Router>
   )
 }
 

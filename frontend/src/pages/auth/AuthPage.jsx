@@ -1,0 +1,494 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import {
+  FiUser,
+  FiMail,
+  FiPhone,
+  FiMapPin,
+  FiLock,
+  FiEye,
+  FiEyeOff,
+  FiX,
+  FiShield,
+  FiPlay,
+  FiHeart,
+  FiUsers,
+} from "react-icons/fi";
+import { FaStore } from "react-icons/fa";
+import api from "../../api/axios";
+import { BRAND } from "../../config/brand";
+import RasaRouteLogo from "../../assets/images/rasaroute-logo.png";
+
+const ROLE_META = {
+  user: {
+    title: "Food Lover",
+    subtitle: "Explore & Enjoy",
+  },
+  partner: {
+    title: "Food Partner",
+    subtitle: "Share Your Food",
+  },
+};
+
+const REEL_PREVIEW_IMG =
+  "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80";
+const FOOD_BOWL_IMG =
+  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80";
+
+const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const paramMode = searchParams.get("mode");
+  const paramRole = searchParams.get("role");
+
+  const [mode, setMode] = useState(
+    paramMode === "register" || paramMode === "login" ? paramMode : initialMode
+  );
+  const [role, setRole] = useState(
+    paramRole === "partner" || paramRole === "user" ? paramRole : initialRole
+  );
+
+  // Form fields
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [contact, setContact] = useState("");
+  const [address, setAddress] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setMode(
+      paramMode === "register" || paramMode === "login" ? paramMode : initialMode
+    );
+    setRole(
+      paramRole === "partner" || paramRole === "user" ? paramRole : initialRole
+    );
+    setError("");
+  }, [initialMode, initialRole, paramMode, paramRole]);
+
+  const isRegister = mode === "register";
+  const isPartner = role === "partner";
+
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setError("");
+  };
+
+  const switchRole = (nextRole) => {
+    setRole(nextRole);
+    setError("");
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      if (!isRegister && !isPartner) {
+        await api.post("/auth/user/login", {
+          email: email.trim(),
+          password,
+        });
+        navigate("/");
+      } else if (!isRegister && isPartner) {
+        await api.post("/auth/food-partner/login", {
+          email: email.trim(),
+          password,
+        });
+        navigate("/create-food");
+      } else if (isRegister && !isPartner) {
+        await api.post("/auth/user/register", {
+          fullName: name.trim(),
+          email: email.trim(),
+          password,
+        });
+        navigate("/");
+      } else {
+        await api.post("/auth/food-partner/register", {
+          name: name.trim(),
+          email: email.trim(),
+          contact: contact.trim(),
+          address: address.trim(),
+          password,
+        });
+        navigate("/create-food");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Something went wrong. Please check your details and try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-cream px-3 py-4 sm:px-4 sm:py-6">
+      <div className="w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-xl border border-[var(--color-border)] grid md:grid-cols-[0.92fr_1.08fr]">
+
+        {/* ============================================================
+            LEFT PANEL: Compact Cream Showcase
+        ============================================================ */}
+        <div className="hidden md:flex flex-col justify-between bg-cream-light p-6 lg:p-7 relative overflow-hidden border-r border-[var(--color-border)]">
+          {/* Soft decorative shapes */}
+          <div className="absolute -right-12 -top-12 w-36 h-36 rounded-full bg-brand/20 pointer-events-none" />
+          <div className="absolute -left-14 -bottom-16 w-52 h-52 rounded-full bg-brand pointer-events-none" />
+
+          {/* Top Content */}
+          <div className="relative z-10">
+            <Link to="/" className="inline-block">
+              <img
+                src={RasaRouteLogo}
+                alt={BRAND.name}
+                className="h-9 w-auto object-contain"
+              />
+            </Link>
+
+            <h1 className="mt-4 text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-navy">
+              Let your food do <br />
+              the <span className="text-brand">advertising.</span>
+            </h1>
+
+            <p className="mt-2 text-xs text-navy/75 max-w-xs leading-relaxed font-medium">
+              Discover amazing food reels from your favorite restaurants and food creators.
+            </p>
+
+            {/* 3 Compact Feature Pills */}
+            <ul className="mt-3.5 space-y-2">
+              <li className="flex items-center gap-2.5 text-xs font-semibold text-navy bg-white/80 px-2.5 py-1.5 rounded-xl border border-[var(--color-border)] w-fit">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white text-[10px]">
+                  <FiPlay className="w-2.5 h-2.5 fill-current" />
+                </span>
+                <span>Watch short food reels</span>
+              </li>
+              <li className="flex items-center gap-2.5 text-xs font-semibold text-navy bg-white/80 px-2.5 py-1.5 rounded-xl border border-[var(--color-border)] w-fit">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white text-[10px]">
+                  <FiHeart className="w-2.5 h-2.5 fill-current" />
+                </span>
+                <span>Like &amp; save your favorites</span>
+              </li>
+              <li className="flex items-center gap-2.5 text-xs font-semibold text-navy bg-white/80 px-2.5 py-1.5 rounded-xl border border-[var(--color-border)] w-fit">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white text-[10px]">
+                  <FiUsers className="w-2.5 h-2.5" />
+                </span>
+                <span>Join the food community</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Bottom Compact Showcase: Phone Mockup + Food Bowl */}
+          <div className="relative z-10 mt-4 flex items-end justify-between gap-2">
+            <div className="relative w-[134px] rounded-[1.4rem] bg-navy p-1.5 shadow-xl transform -rotate-[6deg]">
+              <div className="relative aspect-[9/13] overflow-hidden rounded-[1.1rem] bg-black">
+                <img
+                  src={REEL_PREVIEW_IMG}
+                  alt="Food reel preview"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/35" />
+
+                <div className="absolute top-2 left-2 right-2 flex items-center justify-between text-white">
+                  <span className="text-[8px] font-extrabold">{BRAND.name}</span>
+                  <span className="px-1.5 py-0.5 rounded-full bg-white/25 text-[7px] font-bold">
+                    Follow
+                  </span>
+                </div>
+
+                <div className="absolute right-1.5 bottom-3 flex flex-col items-center gap-1.5 text-white text-[8px] font-bold">
+                  <span>❤️ 12.5K</span>
+                  <span>💬 842</span>
+                  <span>🔖 1.2K</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-24 h-24 rounded-full overflow-hidden shadow-lg ring-4 ring-white/85 shrink-0">
+              <img
+                src={FOOD_BOWL_IMG}
+                alt="Fresh food bowl"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* ============================================================
+            RIGHT PANEL: Compact White Form Card
+        ============================================================ */}
+        <form
+          onSubmit={handleSubmit}
+          autoComplete="off"
+          className="relative p-5 sm:p-6 lg:p-7 flex flex-col justify-between bg-white"
+        >
+          <div>
+            {/* Mobile Logo + Close button */}
+            <div className="flex items-center justify-between mb-2">
+              <div className="md:hidden">
+                <img
+                  src={RasaRouteLogo}
+                  alt={BRAND.name}
+                  className="h-8 w-auto object-contain"
+                />
+              </div>
+              <div className="hidden md:block" />
+              <Link
+                to="/"
+                aria-label="Close and return home"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-light text-navy hover:bg-cream transition-colors"
+              >
+                <FiX className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {/* Top Mode Tabs: Login | Register */}
+            <div
+              className="grid grid-cols-2 border-b border-[var(--color-border)] mb-4"
+              role="tablist"
+              aria-label="Authentication mode"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isRegister}
+                onClick={() => switchMode("login")}
+                className={`pb-2.5 text-sm font-bold border-b-2 transition-colors cursor-pointer ${!isRegister
+                    ? "text-brand-deep border-brand"
+                    : "text-navy/60 border-transparent hover:text-navy"
+                  }`}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isRegister}
+                onClick={() => switchMode("register")}
+                className={`pb-2.5 text-sm font-bold border-b-2 transition-colors cursor-pointer ${isRegister
+                    ? "text-brand-deep border-brand"
+                    : "text-navy/60 border-transparent hover:text-navy"
+                  }`}
+              >
+                Register
+              </button>
+            </div>
+
+            {/* Welcome Heading */}
+            <div className="mb-3.5">
+              <h2 className="text-xl font-extrabold text-navy tracking-tight">
+                Welcome to {BRAND.name}
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-text">
+                {isRegister
+                  ? "Create your account to explore delicious food reels!"
+                  : "Sign in to explore delicious food reels!"}
+              </p>
+            </div>
+
+            {/* Role Selector Cards */}
+            <div
+              className="grid grid-cols-2 gap-2.5 mb-4"
+              role="radiogroup"
+              aria-label="Select account role"
+            >
+              {(["user", "partner"]).map((r) => {
+                const selected = role === r;
+                const info = ROLE_META[r];
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => switchRole(r)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${selected
+                        ? "border-brand bg-cream/65 shadow-2xs ring-1 ring-brand/30"
+                        : "border-[var(--color-border)] bg-white hover:bg-cream-light"
+                      }`}
+                  >
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${selected
+                          ? "bg-brand/15 text-brand"
+                          : "bg-navy/5 text-navy"
+                        }`}
+                    >
+                      {r === "user" ? (
+                        <FiUser className="w-3.5 h-3.5" />
+                      ) : (
+                        <FaStore className="w-3.5 h-3.5" />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-navy truncate">
+                        {info.title}
+                      </p>
+                      <p className="text-[10px] text-muted-text truncate">
+                        {info.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Inline Error */}
+            {error && (
+              <div className="mb-3 rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
+                {error}
+              </div>
+            )}
+
+            {/* Dynamic Icon-Prefixed Fields */}
+            <div className="space-y-2.5">
+              {(isRegister || isPartner) && (
+                <div className="relative">
+                  <FiUser className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                  <input
+                    id="auth-name"
+                    name="name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required={isRegister}
+                    placeholder={
+                      isPartner ? "Restaurant / Owner Name" : "Full Name"
+                    }
+                    className="w-full pl-9 pr-20 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                  />
+                  {!isRegister && isPartner && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-text pointer-events-none">
+                      (Optional)
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="relative">
+                <FiMail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                <input
+                  id="auth-email"
+                  name="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                  placeholder="Email Address"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                />
+              </div>
+
+              {isRegister && isPartner && (
+                <>
+                  <div className="relative">
+                    <FiPhone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                    <input
+                      id="auth-contact"
+                      name="phone"
+                      type="tel"
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      required
+                      placeholder="Contact Number"
+                      className="w-full pl-9 pr-24 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-text pointer-events-none">
+                      (For Food Partner)
+                    </span>
+                  </div>
+
+                  <div className="relative">
+                    <FiMapPin className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                    <input
+                      id="auth-address"
+                      name="address"
+                      type="text"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      required
+                      placeholder="Restaurant Address"
+                      className="w-full pl-9 pr-24 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-text pointer-events-none">
+                      (For Food Partner)
+                    </span>
+                  </div>
+                </>
+              )}
+
+              <div className="relative">
+                <FiLock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                <input
+                  id="auth-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={isRegister ? "new-password" : "current-password"}
+                  required
+                  placeholder="Password"
+                  className="w-full pl-9 pr-10 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-navy/60 hover:text-navy cursor-pointer"
+                >
+                  {showPassword ? (
+                    <FiEye className="w-4 h-4" />
+                  ) : (
+                    <FiEyeOff className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Submit Pill CTA */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-4 w-full py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-extrabold text-sm transition shadow-sm hover:shadow active:scale-[0.99] disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>
+                {loading
+                  ? isRegister
+                    ? "Creating Account..."
+                    : "Signing In..."
+                  : isRegister
+                    ? "Create Account"
+                    : "Login"}
+              </span>
+              <span>→</span>
+            </button>
+          </div>
+
+          {/* Bottom Helper + Trust Badge */}
+          <div className="mt-4 text-center space-y-1.5">
+            <p className="text-xs text-navy/80">
+              {isRegister ? "Already have an account?" : "Don't have an account?"}{" "}
+              <button
+                type="button"
+                onClick={() => switchMode(isRegister ? "login" : "register")}
+                className="font-bold text-brand-deep hover:underline cursor-pointer"
+              >
+                {isRegister ? "Login" : "Register"}
+              </button>
+            </p>
+            <p className="text-[11px] text-muted-text flex items-center justify-center gap-1.5">
+              <FiShield className="w-3.5 h-3.5 text-navy/60" />
+              <span>Your data is safe with us</span>
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default AuthPage;

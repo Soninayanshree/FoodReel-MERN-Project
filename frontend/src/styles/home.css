@@ -5,10 +5,10 @@
   flex-direction: column;
   align-items: center;
   background-color: var(--color-bg);
-  height: 100vh;
+  height: calc(100dvh - 72px);
   overflow-y: scroll;
   scroll-snap-type: y mandatory;
-  font-family: sans-serif;
+  font-family: inherit;
 }
 .reels-feed {
   width: 100%;
@@ -16,7 +16,7 @@
 }
 .reel {
   position: relative;
-  height: 100vh;
+  height: calc(100dvh - 72px);
   scroll-snap-align: start;
   display: flex;
   justify-content: center;
@@ -46,18 +46,18 @@
 }
 
 .reel-btn {
-  background-color:var(--color-primary);
-  color: white;
+  background-color: var(--color-brand);
+  color: var(--color-navy);
   padding: 8px 18px;
   border-radius: 20px;
   text-decoration: none;
-  font-weight: bold;
-  font-size: 10px;
+  font-weight: 700;
+  font-size: 11px;
   transition: background 0.3s;
 }
 
 .reel-btn:hover {
-  background-color: #e60046;
+  background-color: var(--color-brand-hover);
 }
 
 .right-buttons {
@@ -105,11 +105,48 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  background: white;
-  padding: 15px;
+  background: var(--color-surface);
+  padding: 16px;
   border-radius: 16px 16px 0 0;
-  box-shadow: 0 -2px 20px rgba(0,0,0,0.3);
+  box-shadow: 0 -2px 20px rgba(38, 38, 90, 0.25);
   animation: slideUp 0.3s ease-out;
+  z-index: 30;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: 12px;
+}
+
+.comment-list {
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.comment-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--color-cream-light);
+}
+
+.comment-user {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.comment-text {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
 }
 
 .comment-popup textarea {
@@ -117,22 +154,30 @@
   height: 80px;
   border-radius: 12px;
   padding: 10px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
   resize: none;
   outline: none;
   font-size: 14px;
 }
 
+.comment-popup textarea:focus {
+  border-color: var(--color-brand);
+}
+
 .comment-popup button {
   width: 100%;
-  background: var(--color-primary);
-  color: white;
+  background: var(--color-brand);
+  color: var(--color-navy);
   padding: 10px;
   border-radius: 10px;
   border: none;
   margin-top: 10px;
-  font-weight: bold;
+  font-weight: 700;
   cursor: pointer;
+}
+
+.comment-popup button:hover {
+  background: var(--color-brand-hover);
 }
 
 @keyframes slideUp {
