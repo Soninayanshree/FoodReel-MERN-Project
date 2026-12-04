@@ -12,7 +12,7 @@ import {
 import { BRAND } from "../../config/brand";
 
 const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80";
+  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80";
 
 const LandingPage = () => {
   const popularReels = [
@@ -146,32 +146,165 @@ const LandingPage = () => {
             </div>
           </div>
 
-          {/* Hero Right: Clean Framed Food Image */}
-          <div className="relative flex justify-center">
-            <div className="relative w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-navy">
+          {/* Hero Right: Floating Dish Cutout Composition */}
+          <div className="relative flex items-center justify-center py-6 sm:py-8">
+            <div className="relative w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] lg:w-[440px] lg:h-[440px] flex items-center justify-center">
+              
+              {/* Soft Organic Cream & Orange Decorative Backdrop */}
+              <div
+                className="absolute inset-4 rounded-[46%_54%_52%_48%/48%_44%_56%_52%] bg-cream border border-brand/20 shadow-inner"
+                aria-hidden="true"
+              />
+              <div
+                className="absolute -inset-2 rounded-full border border-dashed border-brand/35 pointer-events-none"
+                aria-hidden="true"
+              />
+
+              {/* Organic Curved Route & Accent Dots (Brand Orange & Navy) */}
+              <svg
+                className="absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)] pointer-events-none text-brand/45"
+                viewBox="0 0 400 400"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M36 125 C 72 36, 295 16, 362 115"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeDasharray="6 6"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M52 308 C 130 385, 290 382, 366 286"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeDasharray="5 7"
+                  strokeLinecap="round"
+                />
+                <circle cx="362" cy="115" r="5" fill="#E08A2B" />
+                <circle cx="52" cy="308" r="4" fill="#26265A" />
+              </svg>
+
+              {/* Soft Floating Decorative Shapes */}
+              <span
+                className="absolute top-6 right-10 h-5 w-5 rounded-full bg-brand/25 blur-[1px]"
+                aria-hidden="true"
+              />
+              <span
+                className="absolute bottom-14 right-4 h-3 w-3 rounded-full bg-navy/80"
+                aria-hidden="true"
+              />
+              <span
+                className="absolute top-16 left-4 h-3.5 w-3.5 rounded-full bg-brand"
+                aria-hidden="true"
+              />
+
+              {/* Prominent Dish Cutout */}
               <img
                 src={HERO_IMAGE}
-                alt={`${BRAND.name} featured food spread`}
-                className="w-full h-[320px] sm:h-[400px] lg:h-[430px] object-cover"
+                alt={`${BRAND.name} signature plated dish`}
+                className="relative z-10 w-[250px] h-[250px] sm:w-[325px] sm:h-[325px] lg:w-[370px] lg:h-[370px] rounded-full object-cover drop-shadow-[0_28px_42px_rgba(38,38,90,0.24)] select-none"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
 
-              {/* Bottom Caption Overlay */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3 shadow-md border border-[var(--color-border)]">
+              {/* Floating Ingredient 1: Roasted Cashew (Top Left) */}
+              <svg
+                className="absolute top-6 left-8 sm:top-8 sm:left-10 z-20 w-10 h-10 sm:w-12 sm:h-12 drop-shadow-md -rotate-12 pointer-events-none"
+                viewBox="0 0 48 48"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M32 10C22 7 12 14 11 25C10 34 17 40 24 38C28 37 29 33 26 29C23 25 24 20 29 19C34 18 37 12 32 10Z"
+                  fill="#F3D6A4"
+                  stroke="#B35E08"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M20 16C16 19 15 24 16 29"
+                  stroke="#FFF7E6"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              {/* Floating Ingredient 2: Red Chilli (Top Right) */}
+              <svg
+                className="absolute top-10 right-2 sm:top-12 sm:right-3 z-20 w-12 h-12 sm:w-14 sm:h-14 drop-shadow-md rotate-12 pointer-events-none"
+                viewBox="0 0 56 56"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M38 14C41 22 36 37 16 44C13 45 11 43 13 40C24 31 28 21 29 14C30 10 36 10 38 14Z"
+                  fill="#D9381E"
+                />
+                <path
+                  d="M33 13C34 9 37 7 40 6"
+                  stroke="#3E7B3B"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M32 18C32 24 28 31 21 37"
+                  stroke="#FF856D"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  opacity="0.7"
+                />
+              </svg>
+
+              {/* Floating Ingredient 3: Fresh Herb Leaves (Mid Left) */}
+              <svg
+                className="absolute left-0 sm:-left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 drop-shadow-md -rotate-20 pointer-events-none"
+                viewBox="0 0 48 48"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M10 32C10 19 21 10 36 12C35 26 25 36 10 32Z"
+                  fill="#4E8C4A"
+                />
+                <path
+                  d="M11 31C18 24 26 18 35 13"
+                  stroke="#A8D89E"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              {/* Floating Ingredient 4: Cherry Tomato (Bottom Right) */}
+              <svg
+                className="absolute bottom-8 right-4 sm:bottom-10 sm:right-6 z-20 w-11 h-11 sm:w-12 sm:h-12 drop-shadow-md pointer-events-none"
+                viewBox="0 0 48 48"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="24" cy="26" r="13" fill="#E24329" />
+                <ellipse cx="19" cy="21" rx="3.5" ry="2" transform="rotate(-25 19 21)" fill="#FF8C75" opacity="0.75" />
+                <path
+                  d="M24 14L21 10M24 14L27 10M24 14L19 15M24 14L29 15"
+                  stroke="#3E7B3B"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              {/* Floating Map-to-Flavor Pill (Bottom Left) */}
+              <div className="absolute -bottom-2 left-2 sm:bottom-2 sm:left-0 z-20 flex items-center gap-3 bg-cream-light/95 backdrop-blur-md rounded-full pl-4 pr-2 py-2 shadow-lg border border-brand/25">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-brand-deep">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand-deep">
                     YOUR MAP TO FLAVOR
                   </p>
-                  <p className="text-sm font-extrabold text-navy">
+                  <p className="text-xs sm:text-sm font-extrabold text-navy">
                     Discover · Crave · Visit.
                   </p>
                 </div>
                 <Link
                   to="/reels"
-                  className="shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white hover:bg-brand-hover transition"
+                  className="shrink-0 flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white hover:bg-brand-hover transition shadow-sm"
                   aria-label="Watch reels"
                 >
-                  <LuPlay className="w-4 h-4 fill-current ml-0.5" />
+                  <LuPlay className="w-3.5 h-3.5 fill-current ml-0.5" />
                 </Link>
               </div>
             </div>
