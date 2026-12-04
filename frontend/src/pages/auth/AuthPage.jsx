@@ -1,20 +1,22 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import {
-  FiUser,
-  FiMail,
-  FiPhone,
-  FiMapPin,
-  FiLock,
-  FiEye,
-  FiEyeOff,
-  FiX,
-  FiShield,
   FiPlay,
   FiHeart,
   FiUsers,
 } from "react-icons/fi";
-import { FaStore } from "react-icons/fa";
+import {
+  LuMail,
+  LuLock,
+  LuUser,
+  LuPhone,
+  LuMapPin,
+  LuEye,
+  LuEyeOff,
+  LuX,
+  LuShield,
+  LuStore,
+} from "react-icons/lu";
 import api from "../../api/axios";
 import { BRAND } from "../../config/brand";
 import RasaRouteLogo from "../../assets/images/rasaroute-logo.png";
@@ -224,31 +226,41 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
         <form
           onSubmit={handleSubmit}
           autoComplete="off"
-          className="relative p-5 sm:p-6 lg:p-7 flex flex-col justify-between bg-white"
+          className="relative p-6 sm:p-8 flex flex-col justify-center bg-white"
         >
-          <div>
-            {/* Mobile Logo + Close button */}
-            <div className="flex items-center justify-between mb-2">
-              <div className="md:hidden">
-                <img
-                  src={RasaRouteLogo}
-                  alt={BRAND.name}
-                  className="h-8 w-auto object-contain"
-                />
-              </div>
-              <div className="hidden md:block" />
-              <Link
-                to="/"
-                aria-label="Close and return home"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-light text-navy hover:bg-cream transition-colors"
-              >
-                <FiX className="w-4 h-4" />
-              </Link>
+          {/* Close button */}
+          <Link
+            to="/"
+            aria-label="Close and return home"
+            className="absolute top-4 right-4 flex h-7 w-7 items-center justify-center rounded-full bg-cream-light text-navy hover:bg-cream transition-colors"
+          >
+            <LuX className="w-4 h-4" />
+          </Link>
+
+          <div className="w-full max-w-[380px] mx-auto flex flex-col gap-4">
+            {/* Centered Logo + Welcome Heading + Sanskrit Tagline */}
+            <div className="text-center space-y-1.5">
+              {/* <img
+                src={RasaRouteLogo}
+                alt={BRAND.name}
+                className="h-9 w-auto object-contain mx-auto"
+              /> */}
+              <h2 className="text-xl font-extrabold text-navy tracking-tight pt-1">
+                Welcome to {BRAND.name}
+              </h2>
+              <p className="text-xs font-bold text-brand-deep tracking-wide">
+                स्वादस्य मार्गः
+              </p>
+              <p className="text-xs text-muted-text">
+                {isRegister
+                  ? "Create your account to explore delicious food reels!"
+                  : "Sign in to explore delicious food reels!"}
+              </p>
             </div>
 
             {/* Top Mode Tabs: Login | Register */}
             <div
-              className="grid grid-cols-2 border-b border-[var(--color-border)] mb-4"
+              className="grid grid-cols-2 border-b border-[var(--color-border)]"
               role="tablist"
               aria-label="Authentication mode"
             >
@@ -257,9 +269,9 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                 role="tab"
                 aria-selected={!isRegister}
                 onClick={() => switchMode("login")}
-                className={`pb-2.5 text-sm font-bold border-b-2 transition-colors cursor-pointer ${!isRegister
-                    ? "text-brand-deep border-brand"
-                    : "text-navy/60 border-transparent hover:text-navy"
+                className={`pb-2 text-sm font-bold border-b-2 transition-colors cursor-pointer ${!isRegister
+                  ? "text-brand-deep border-brand"
+                  : "text-navy/60 border-transparent hover:text-navy"
                   }`}
               >
                 Login
@@ -269,30 +281,18 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                 role="tab"
                 aria-selected={isRegister}
                 onClick={() => switchMode("register")}
-                className={`pb-2.5 text-sm font-bold border-b-2 transition-colors cursor-pointer ${isRegister
-                    ? "text-brand-deep border-brand"
-                    : "text-navy/60 border-transparent hover:text-navy"
+                className={`pb-2 text-sm font-bold border-b-2 transition-colors cursor-pointer ${isRegister
+                  ? "text-brand-deep border-brand"
+                  : "text-navy/60 border-transparent hover:text-navy"
                   }`}
               >
                 Register
               </button>
             </div>
 
-            {/* Welcome Heading */}
-            <div className="mb-3.5">
-              <h2 className="text-xl font-extrabold text-navy tracking-tight">
-                Welcome to {BRAND.name}
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-text">
-                {isRegister
-                  ? "Create your account to explore delicious food reels!"
-                  : "Sign in to explore delicious food reels!"}
-              </p>
-            </div>
-
             {/* Role Selector Cards */}
             <div
-              className="grid grid-cols-2 gap-2.5 mb-4"
+              className="grid grid-cols-2 gap-2.5"
               role="radiogroup"
               aria-label="Select account role"
             >
@@ -307,20 +307,20 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                     aria-checked={selected}
                     onClick={() => switchRole(r)}
                     className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${selected
-                        ? "border-brand bg-cream/65 shadow-2xs ring-1 ring-brand/30"
-                        : "border-[var(--color-border)] bg-white hover:bg-cream-light"
+                      ? "border-brand bg-cream/65 shadow-2xs ring-1 ring-brand/30"
+                      : "border-[var(--color-border)] bg-white hover:bg-cream-light"
                       }`}
                   >
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${selected
-                          ? "bg-brand/15 text-brand"
-                          : "bg-navy/5 text-navy"
+                        ? "bg-brand/15 text-brand"
+                        : "bg-navy/5 text-navy"
                         }`}
                     >
                       {r === "user" ? (
-                        <FiUser className="w-3.5 h-3.5" />
+                        <LuUser className="w-3.5 h-3.5" />
                       ) : (
-                        <FaStore className="w-3.5 h-3.5" />
+                        <LuStore className="w-3.5 h-3.5" />
                       )}
                     </span>
                     <div className="min-w-0">
@@ -338,16 +338,16 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
 
             {/* Inline Error */}
             {error && (
-              <div className="mb-3 rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
+              <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
                 {error}
               </div>
             )}
 
             {/* Dynamic Icon-Prefixed Fields */}
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {(isRegister || isPartner) && (
                 <div className="relative">
-                  <FiUser className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                  <LuUser className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
                   <input
                     id="auth-name"
                     name="name"
@@ -369,7 +369,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
               )}
 
               <div className="relative">
-                <FiMail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                <LuMail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
                 <input
                   id="auth-email"
                   name="email"
@@ -386,7 +386,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
               {isRegister && isPartner && (
                 <>
                   <div className="relative">
-                    <FiPhone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                    <LuPhone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
                     <input
                       id="auth-contact"
                       name="phone"
@@ -403,7 +403,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                   </div>
 
                   <div className="relative">
-                    <FiMapPin className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                    <LuMapPin className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
                     <input
                       id="auth-address"
                       name="address"
@@ -422,7 +422,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
               )}
 
               <div className="relative">
-                <FiLock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                <LuLock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
                 <input
                   id="auth-password"
                   name="password"
@@ -441,19 +441,35 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-navy/60 hover:text-navy cursor-pointer"
                 >
                   {showPassword ? (
-                    <FiEye className="w-4 h-4" />
+                    <LuEye className="w-4 h-4" />
                   ) : (
-                    <FiEyeOff className="w-4 h-4" />
+                    <LuEyeOff className="w-4 h-4" />
                   )}
                 </button>
               </div>
             </div>
 
+            {/* Login-only helper row */}
+            {!isRegister && (
+              <div className="flex items-center justify-between text-xs text-muted-text">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-navy/80">
+                  <input
+                    type="checkbox"
+                    className="h-3.5 w-3.5 rounded border-[var(--color-border)] accent-[var(--color-brand)]"
+                  />
+                  <span>Keep me signed in</span>
+                </label>
+                <span className="text-[11px] font-medium text-brand-deep">
+                  {isPartner ? "Partner Portal" : "Foodie Account"}
+                </span>
+              </div>
+            )}
+
             {/* Submit Pill CTA */}
             <button
               type="submit"
               disabled={loading}
-              className="mt-4 w-full py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-extrabold text-sm transition shadow-sm hover:shadow active:scale-[0.99] disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-extrabold text-sm transition shadow-sm hover:shadow active:scale-[0.99] disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
             >
               <span>
                 {loading
@@ -466,24 +482,24 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
               </span>
               <span>→</span>
             </button>
-          </div>
 
-          {/* Bottom Helper + Trust Badge */}
-          <div className="mt-4 text-center space-y-1.5">
-            <p className="text-xs text-navy/80">
-              {isRegister ? "Already have an account?" : "Don't have an account?"}{" "}
-              <button
-                type="button"
-                onClick={() => switchMode(isRegister ? "login" : "register")}
-                className="font-bold text-brand-deep hover:underline cursor-pointer"
-              >
-                {isRegister ? "Login" : "Register"}
-              </button>
-            </p>
-            <p className="text-[11px] text-muted-text flex items-center justify-center gap-1.5">
-              <FiShield className="w-3.5 h-3.5 text-navy/60" />
-              <span>Your data is safe with us</span>
-            </p>
+            {/* Bottom Helper + Trust Badge */}
+            <div className="text-center space-y-1.5">
+              <p className="text-xs text-navy/80">
+                {isRegister ? "Already have an account?" : "Don't have an account?"}{" "}
+                <button
+                  type="button"
+                  onClick={() => switchMode(isRegister ? "login" : "register")}
+                  className="font-bold text-brand-deep hover:underline cursor-pointer"
+                >
+                  {isRegister ? "Login" : "Register"}
+                </button>
+              </p>
+              <p className="text-[11px] text-muted-text flex items-center justify-center gap-1.5">
+                <LuShield className="w-3.5 h-3.5 text-navy/60" />
+                <span>Your data is safe with us</span>
+              </p>
+            </div>
           </div>
         </form>
       </div>

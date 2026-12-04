@@ -62,28 +62,55 @@ const LandingPage = () => {
           
           {/* Hero Left: Tagline, Copy & CTAs */}
           <div>
-            {/* Tagline Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream text-brand-deep text-xs font-bold border border-[var(--color-border)] shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-brand" />
-              <span>रस · RASA + ROUTE</span>
+            {/* Eyebrow Badge */}
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cream/90 border border-brand/30 shadow-xs backdrop-blur-xs">
+              <span className="relative flex h-2.5 w-2.5 items-center justify-center">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-brand/35 animate-ping" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-brand" />
+              </span>
+              <span className="font-sanskrit text-sm font-bold text-brand-deep leading-none">
+                रस
+              </span>
+              <span className="h-3 w-px bg-brand/35" aria-hidden="true" />
+              <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-navy">
+                RASA + ROUTE
+              </span>
             </div>
 
-            {/* Main Headline */}
-            <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-navy leading-[1.08]">
-              See the रस.{" "}
-              <span className="text-brand underline decoration-brand/40 decoration-4 underline-offset-8">
+            {/* Main Headline (Outfit ExtraBold + Hind for Devanagari) */}
+            <h1 className="mt-6 font-display text-5xl sm:text-6xl lg:text-[4.25rem] font-extrabold tracking-[-0.03em] text-navy leading-[1.04]">
+              See the{" "}
+              <span className="font-sanskrit font-bold tracking-normal">
+                रस
+              </span>
+              .{" "}
+              <span className="relative inline-block text-brand pb-2">
                 Take the Route.
+                <svg
+                  className="absolute left-0 -bottom-0.5 w-full h-3 sm:h-3.5 text-brand/85 pointer-events-none"
+                  viewBox="0 0 280 18"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 13C68 3 158 2 277 11"
+                    stroke="currentColor"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </span>
             </h1>
 
-            {/* Supporting Tagline */}
-            <p className="mt-5 text-base sm:text-lg text-muted-text max-w-lg leading-relaxed font-medium">
+            {/* Supporting Tagline (Plus Jakarta Sans) */}
+            <p className="mt-5 font-sans text-base sm:text-lg text-muted-text max-w-lg leading-[1.65] font-medium">
               Watch real dish reels from nearby kitchens, check exact prices, and
               navigate straight to the restaurant—no endless scrolling, no fake reviews.
             </p>
 
-            {/* Dual CTA Buttons */}
-            <div className="mt-7 flex flex-wrap items-center gap-4">
+            {/* Dual CTA Buttons (Plus Jakarta Sans) */}
+            <div className="mt-8 font-sans flex flex-wrap items-center gap-4">
               <Link
                 to="/reels"
                 className="inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all active:scale-95"
