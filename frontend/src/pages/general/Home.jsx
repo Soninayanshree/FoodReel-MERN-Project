@@ -1,48 +1,48 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import api from "../../api/axios";
+import {
+  useGetFoodsQuery,
+  useLikeFoodMutation,
+  useSaveFoodMutation,
+  useGetCommentsQuery,
+  useAddCommentMutation,
+} from "../../store/apiSlice";
 
 import { AiOutlineHeart, AiFillHeart, AiOutlineHome } from "react-icons/ai";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
 import { FaRegComment } from "react-icons/fa";
+import { LuVolume2, LuVolumeX, LuStore, LuX, LuSend, LuUser } from "react-icons/lu";
 
 const Home = () => {
-  const [videos, setVideos] = useState([]);
-  const [saved, setSaved] = useState([]);
+  const { data: videos = [], isLoading: loading } = useGetFoodsQuery();
+  const [likeFood] = useLikeFoodMutation();
+  const [saveFood] = useSaveFoodMutation();
+  const [addComment, { isLoading: isAddingComment }] = useAddCommentMutation();
+
+  const [muted, setMuted] = useState(true);
+  const [saved, setSaved] = useState({});
   const [likes, setLikes] = useState({});
-  // const [counts, setCounts] = useState({});
   const [commentBox, setCommentBox] = useState(null);
   const [commentText, setCommentText] = useState("");
-  const [allComments, setAllComments] = useState({});
+
+  const { data: currentComments = [], isFetching: isLoadingComments } =
+    useGetCommentsQuery(commentBox, {
+      skip: !commentBox,
+    });
 
   const videoRefs = useRef(new Map());
   const containerRef = useRef(null);
 
   useEffect(() => {
-    let isMounted = true;
-
-    const videos = videoRefs.current;
-
-    api.get("/food")
-      .then((response) => {
-        if (isMounted) {
-          const items = response.data.foodItems || response.data;
-          setVideos(items);
-        }
-      })
-      .catch((err) => console.error("Fetch error:", err));
-
+    const refs = videoRefs.current;
     return () => {
-      isMounted = false;
-
-      videos.forEach((video) => {
+      refs.forEach((video) => {
         if (video) {
           video.pause();
           video.src = "";
         }
       });
-
-      videos.clear();
+      refs.clear();
     };
   }, []);
 
@@ -62,7 +62,7 @@ const Home = () => {
         entries.forEach((entry) => {
           const video = entry.target;
           if (entry.isIntersecting) {
-            video.play().catch(() => { });
+            video.play().catch(() => {});
           } else {
             video.pause();
           }
@@ -79,100 +79,54 @@ const Home = () => {
   }, [videos]);
 
   async function likeVideo(item) {
-    const response = await api.post(
-      "/food/like",
-      { foodId: item._id },
-      );
-
-    const isLiked = response.data.liked;
-
-    setLikes((prev) => ({
-      //icon update
-      ...prev,
-      [item._id]: isLiked,
-    }));
-
-    setVideos(
-      (
-        prev //state count update
-      ) =>
-        prev.map((v) =>
-          v._id === item._id
-            ? { ...v, likeCount: isLiked ? v.likeCount + 1 : v.likeCount - 1 }
-            : v
-        )
-    );
+    try {
+      const response = await likeFood(item._id).unwrap();
+      setLikes((prev) => ({
+        ...prev,
+        [item._id]: response.liked,
+      }));
+    } catch (error) {
+      console.log("Like error:", error);
+    }
   }
 
   async function saveVideo(item) {
     try {
-      const response = await api.post(
-        "/food/save",
-        { foodId: item._id },
-      );
-
-      const isSaved = response.data.saved;
-
+      const response = await saveFood(item._id).unwrap();
       setSaved((prev) => ({
         ...prev,
-        [item._id]: isSaved,
+        [item._id]: response.saved,
       }));
-
-      setVideos((prev) =>
-        prev.map((v) =>
-          v._id === item._id
-            ? {
-              ...v,
-              savesCount: isSaved ? v.savesCount + 1 : v.savesCount - 1,
-            }
-            : v
-        )
-      );
     } catch (error) {
       console.log("Save error:", error);
     }
   }
 
-  const openCommentBox = async (foodId) => {
+  const openCommentBox = (foodId) => {
     setCommentBox(foodId);
-
-    try {
-      const response = await api.get(
-        `/comments/${foodId}`,
-      );
-
-      setAllComments((prev) => ({
-        ...prev,
-        [foodId]: response.data.comments,
-      }));
-    } catch (err) {
-      console.log("Error loading comments:", err);
-    }
   };
 
   const submitComment = async () => {
-    if (!commentText.trim()) return;
+    if (!commentText.trim() || !commentBox) return;
 
     try {
-      await api.post(
-        "/comment",
-        {
-          foodId: commentBox,
-          text: commentText,
-        },
-      );
-
-      setAllComments((prev) => ({
-        ...prev,
-        [commentBox]: [
-          ...(prev[commentBox] || []),
-          { text: commentText, createdAt: new Date() },
-        ],
-      }));
-
+      await addComment({
+        foodId: commentBox,
+        text: commentText,
+      }).unwrap();
       setCommentText("");
     } catch (err) {
       console.log("Comment error:", err);
+    }
+  };
+
+  const togglePlay = (id) => {
+    const vid = videoRefs.current.get(id);
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
     }
   };
 
@@ -180,133 +134,239 @@ const Home = () => {
     <>
       <div
         ref={containerRef}
-        className="flex flex-col items-center bg-cream h-[calc(100dvh-72px)] overflow-y-scroll snap-y snap-mandatory"
+        className="flex flex-col items-center bg-cream h-[100dvh] overflow-y-scroll snap-y snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       >
-        <div className="w-full max-w-[340px]" role="list">
-          {videos.map((item) => (
-            <section
-              key={item._id}
-              className="relative h-[calc(100dvh-72px)] snap-start flex justify-center items-center bg-black"
-              role="listitem"
+        {loading ? (
+          <div className="h-full flex flex-col items-center justify-center gap-3 text-navy">
+            <div className="h-9 w-9 rounded-full border-4 border-brand/30 border-t-brand animate-spin" />
+            <p className="text-sm font-semibold text-muted-text">Loading food reels...</p>
+          </div>
+        ) : videos.length === 0 ? (
+          <div className="h-full flex flex-col items-center justify-center text-center px-6">
+            <p className="text-lg font-extrabold text-navy">No food reels yet</p>
+            <p className="mt-1 text-sm text-muted-text">
+              Check back soon or upload the first dish reel!
+            </p>
+            <Link
+              to="/create-food"
+              className="mt-4 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-navy font-bold text-sm transition"
             >
-              <video
-                ref={setVideoRef(item._id)}
-                className="w-full h-full object-cover"
-                src={item.video}
-                muted
-                playsInline
-                loop
-                preload="metadata"
-                autoPlay
-              />
+              Upload a Reel
+            </Link>
+          </div>
+        ) : (
+          <div className="w-full sm:max-w-[340px]" role="list">
+            {videos.map((item) => (
+              <section
+                key={item._id}
+                className="relative h-[100dvh] snap-start flex justify-center items-center bg-black"
+                role="listitem"
+              >
+                <video
+                  ref={setVideoRef(item._id)}
+                  onClick={() => togglePlay(item._id)}
+                  className="w-full h-full object-cover cursor-pointer"
+                  src={item.video}
+                  muted={muted}
+                  playsInline
+                  loop
+                  preload="metadata"
+                  autoPlay
+                />
 
-              <div className="absolute bottom-12 left-0 w-full flex flex-col text-white pl-3.5 pr-16">
-                <div className="absolute right-3.5 bottom-0 flex flex-col items-center gap-5 z-10">
-                  <div className="flex flex-col items-center">
-                    <button
-                      className="bg-black/45 backdrop-blur-md rounded-full p-3 border-none cursor-pointer transition hover:scale-105 flex justify-center items-center"
-                      onClick={() => likeVideo(item)}
-                    >
-                      {likes[item._id] ? (
-                        <AiFillHeart size={28} color="red" />
-                      ) : (
-                        <AiOutlineHeart size={28} color="white" />
-                      )}
-                    </button>
-                    <span className="text-sm text-white mt-1 text-center font-medium">
-                      {item.likeCount || 0}
-                    </span>
+                {/* Top gradient & Sound Toggle */}
+                <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+                <button
+                  type="button"
+                  onClick={() => setMuted((prev) => !prev)}
+                  aria-label={muted ? "Unmute video" : "Mute video"}
+                  className="absolute top-3.5 right-3.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md text-white transition cursor-pointer"
+                >
+                  {muted ? <LuVolumeX className="w-4 h-4" /> : <LuVolume2 className="w-4 h-4" />}
+                </button>
+
+                {/* Bottom gradient scrim */}
+                <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none" />
+
+                <div className="absolute bottom-14 left-0 w-full flex flex-col text-white pl-3.5 pr-16">
+                  <div className="absolute right-3 bottom-20 flex flex-col items-center gap-2.5 z-10">
+                    <div className="flex flex-col items-center">
+                      <button
+                        type="button"
+                        className="bg-black/55 backdrop-blur-md rounded-full p-2.5 border border-white/15 cursor-pointer transition hover:scale-105 flex justify-center items-center shadow-md"
+                        onClick={() => likeVideo(item)}
+                        aria-label="Like reel"
+                      >
+                        {likes[item._id] ? (
+                          <AiFillHeart size={24} color="red" />
+                        ) : (
+                          <AiOutlineHeart size={24} color="white" />
+                        )}
+                      </button>
+                      <span className="mt-1 px-2 py-0.5 rounded-full bg-black/45 text-[11px] text-white text-center font-bold shadow-sm">
+                        {item.likeCount || 0}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col items-center">
+                      <button
+                        type="button"
+                        className="bg-black/55 backdrop-blur-md rounded-full p-2.5 border border-white/15 cursor-pointer transition hover:scale-105 flex justify-center items-center shadow-md"
+                        onClick={() => saveVideo(item)}
+                        aria-label="Save reel"
+                      >
+                        {saved[item._id] ? (
+                          <BsBookmarkFill size={21} color="white" />
+                        ) : (
+                          <BsBookmark size={21} color="white" />
+                        )}
+                      </button>
+                      <span className="mt-1 px-2 py-0.5 rounded-full bg-black/45 text-[11px] text-white text-center font-bold shadow-sm">
+                        {item.savesCount || 0}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col items-center">
+                      <button
+                        type="button"
+                        className="bg-black/55 backdrop-blur-md rounded-full p-2.5 border border-white/15 cursor-pointer transition hover:scale-105 flex justify-center items-center shadow-md"
+                        onClick={() => openCommentBox(item._id)}
+                        aria-label="Comments"
+                      >
+                        <FaRegComment size={21} color="white" />
+                      </button>
+                      <span className="mt-1 px-2 py-0.5 rounded-full bg-black/45 text-[11px] text-white text-center font-bold shadow-sm">
+                        {item.commentCount || 0}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="flex flex-col items-center">
-                    <button
-                      className="bg-black/45 backdrop-blur-md rounded-full p-3 border-none cursor-pointer transition hover:scale-105 flex justify-center items-center"
-                      onClick={() => saveVideo(item)}
+                  <div className="z-10">
+                    <p className="text-sm sm:text-base mb-2.5 drop-shadow">
+                      {item.description}
+                    </p>
+                    <Link
+                      className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-full font-bold text-xs transition"
+                      to={"/food-partner/" + item.foodPartner}
                     >
-                      {saved[item._id] ? (
-                        <BsBookmarkFill size={25} color="white" />
-                      ) : (
-                        <BsBookmark size={25} color="white" />
-                      )}
-                    </button>
-                    <span className="text-sm text-white mt-1 text-center font-medium">
-                      {item.savesCount || 0}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col items-center">
-                    <button
-                      className="bg-black/45 backdrop-blur-md rounded-full p-3 border-none cursor-pointer transition hover:scale-105 flex justify-center items-center"
-                      onClick={() => openCommentBox(item._id)}
-                    >
-                      <FaRegComment size={25} color="white" />
-                    </button>
-                    <span className="text-sm text-white mt-1 text-center font-medium">
-                      {item.commentCount || 0}
-                    </span>
+                      <LuStore className="w-3.5 h-3.5" />
+                      <span>Visit Store</span>
+                    </Link>
                   </div>
                 </div>
+              </section>
+            ))}
+          </div>
+        )}
 
-                <div className="z-10">
-                  <p className="text-sm sm:text-base mb-2.5 drop-shadow">
-                    {item.description}
-                  </p>
-                  <Link
-                    className="inline-block bg-brand hover:bg-brand-hover text-navy px-4 py-2 rounded-full font-bold text-xs transition"
-                    to={"/food-partner/" + item.foodPartner}
-                  >
-                    Visit Store
-                  </Link>
-                </div>
-              </div>
-            </section>
-          ))}
-        </div>
-
-        <div className="fixed bottom-0 h-10 w-full max-w-[340px] bg-black/65 backdrop-blur-md flex justify-around items-center z-20">
-          <Link to="/" className="text-white p-1.5 rounded-full transition hover:scale-110">
-            <AiOutlineHome size={24} />
+        <div className="fixed bottom-0 h-11 w-full sm:max-w-[340px] bg-black/70 backdrop-blur-md flex justify-around items-center z-20">
+          <Link to="/" className="text-white p-1.5 rounded-full transition hover:scale-110" aria-label="Home">
+            <AiOutlineHome size={23} />
           </Link>
-          <Link to="/" className="text-white p-1.5 rounded-full transition hover:scale-110">
-            <BsBookmark size={20} />
+          <Link to="/" className="text-white p-1.5 rounded-full transition hover:scale-110" aria-label="Saved">
+            <BsBookmark size={19} />
+          </Link>
+          <Link to="/auth" className="text-white p-1.5 rounded-full transition hover:scale-110" aria-label="Profile">
+            <LuUser size={21} />
           </Link>
         </div>
       </div>
 
       {commentBox && (
-        <div className="fixed bottom-0 left-0 w-full bg-white p-4 rounded-t-2xl shadow-2xl z-30 border-t border-[var(--color-border)]">
-          <div className="flex justify-between items-center font-bold text-navy mb-3">
-            <span>Comments</span>
-            <span
-              className="text-lg cursor-pointer"
-              onClick={() => setCommentBox(null)}
-            >
-              ✖
-            </span>
-          </div>
+        <div
+          className="fixed inset-0 z-30 flex items-end justify-center bg-black/45 backdrop-blur-[1px]"
+          onClick={() => setCommentBox(null)}
+        >
+          <div
+            className="w-full sm:max-w-[340px] bg-white pt-2.5 pb-3.5 px-4 rounded-t-2xl shadow-2xl border-t border-[var(--color-border)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Drag handle */}
+            <div className="w-10 h-1 rounded-full bg-navy/15 mx-auto mb-2.5" />
 
-          <div className="max-h-48 overflow-y-auto flex flex-col gap-2 mb-3">
-            {(allComments[commentBox] || []).map((c, index) => (
-              <div className="px-3 py-2 rounded-lg bg-cream-light" key={index}>
-                <span className="text-xs font-bold text-navy">User</span>
-                <div className="text-sm text-muted-text mt-0.5">{c.text}</div>
-              </div>
-            ))}
-          </div>
+            {/* Header */}
+            <div className="flex justify-between items-center font-bold text-navy pb-2.5 border-b border-[var(--color-border)]">
+              <span className="text-sm">
+                Comments{" "}
+                <span className="text-xs font-semibold text-muted-text">
+                  ({currentComments.length})
+                </span>
+              </span>
+              <button
+                type="button"
+                aria-label="Close comments"
+                onClick={() => setCommentBox(null)}
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-light text-navy hover:bg-cream cursor-pointer transition"
+              >
+                <LuX className="w-4 h-4" />
+              </button>
+            </div>
 
-          <div>
-            <textarea
-              placeholder="Add a comment..."
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              className="w-full h-20 rounded-xl p-2.5 border border-[var(--color-border)] resize-none outline-none text-sm text-navy focus:border-brand"
-            />
-            <button
-              onClick={submitComment}
-              className="w-full bg-brand hover:bg-brand-hover text-navy py-2.5 rounded-xl mt-2.5 font-bold cursor-pointer transition"
-            >
-              Send
-            </button>
+            {/* Comments List */}
+            <div className="max-h-60 overflow-y-auto py-2.5 space-y-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              {isLoadingComments ? (
+                <div className="flex justify-center py-6">
+                  <div className="h-5 w-5 rounded-full border-2 border-brand/30 border-t-brand animate-spin" />
+                </div>
+              ) : currentComments.length === 0 ? (
+                <p className="text-xs text-muted-text text-center py-6">
+                  No comments yet. Be the first to comment!
+                </p>
+              ) : (
+                currentComments.map((c, index) => {
+                  const author = c.user?.fullName || "Foodie";
+                  const initial = author.charAt(0).toUpperCase();
+                  return (
+                    <div
+                      key={c._id || index}
+                      className="flex items-start gap-2.5"
+                    >
+                      <div className="h-7 w-7 shrink-0 rounded-full bg-cream border border-brand/25 flex items-center justify-center text-[11px] font-extrabold text-brand-deep">
+                        {initial}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-xs font-bold text-navy truncate">
+                            {author}
+                          </span>
+                          {c.createdAt && (
+                            <span className="text-[10px] text-muted-text shrink-0">
+                              {new Date(c.createdAt).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-[13px] text-navy/85 leading-snug break-words mt-0.5">
+                          {c.text}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Input Bar */}
+            <div className="flex items-center gap-2 pt-2.5 border-t border-[var(--color-border)]">
+              <input
+                type="text"
+                placeholder="Add a comment..."
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") submitComment();
+                }}
+                className="flex-1 rounded-full px-3.5 py-2 bg-cream-light/60 border border-[var(--color-border)] outline-none text-xs sm:text-sm text-navy placeholder:text-muted-text/70 focus:bg-white focus:border-brand transition"
+              />
+              <button
+                type="button"
+                disabled={!commentText.trim() || isAddingComment}
+                onClick={submitComment}
+                aria-label="Send comment"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-brand hover:bg-brand-hover text-white cursor-pointer transition shrink-0 disabled:opacity-50"
+              >
+                <LuSend className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -1,59 +1,50 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useCreateFoodMutation } from "../../store/apiSlice";
 
 const CreateFood = () => {
-  const [foodName, setFoodName] = useState('');
-  const [description, setDescription] = useState('');
+  const [foodName, setFoodName] = useState("");
+  const [description, setDescription] = useState("");
   const [video, setVideo] = useState(null);
-  const [videoFileName, setVideoFileName] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
+  const [videoFileName, setVideoFileName] = useState("");
+  const [message, setMessage] = useState("");
 
   const navigate = useNavigate();
+  const [createFood, { isLoading: loading }] = useCreateFoodMutation();
 
   const handleVideoChange = (e) => {
     const file = e.target.files[0];
     setVideo(file);
-    setVideoFileName(file ? file.name : '');
+    setVideoFileName(file ? file.name : "");
   };
 
   const triggerFileInput = () => {
-    document.getElementById('video').click();
+    document.getElementById("video").click();
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setMessage('');
+    setMessage("");
 
     try {
       const formData = new FormData();
-      formData.append('name', foodName);
-      formData.append('description', description);
-      formData.append('video', video);
+      formData.append("name", foodName);
+      formData.append("description", description);
+      formData.append("video", video);
 
-      const response = await axios.post(
-        "http://localhost:3000/api/food",
-        formData,
-        { withCredentials: true }
-      );
+      await createFood(formData).unwrap();
 
       setMessage("Food item added successfully!");
-      setFoodName('');
-      setDescription('');
+      setFoodName("");
+      setDescription("");
       setVideo(null);
-      setVideoFileName('');
+      setVideoFileName("");
 
-      console.log(response.data);
-
-      navigate('/');
+      navigate("/");
     } catch (error) {
-      setMessage("Failed to upload. Try again!");
+      setMessage(error?.data?.message || "Failed to upload. Try again!");
       console.error(error);
     }
-
-    setLoading(false);
   };
 
   return (

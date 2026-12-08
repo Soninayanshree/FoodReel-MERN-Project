@@ -17,7 +17,12 @@ import {
   LuShield,
   LuStore,
 } from "react-icons/lu";
-import api from "../../api/axios";
+import {
+  useUserLoginMutation,
+  useUserRegisterMutation,
+  usePartnerLoginMutation,
+  usePartnerRegisterMutation,
+} from "../../store/apiSlice";
 import { BRAND } from "../../config/brand";
 import RasaRouteLogo from "../../assets/images/rasaroute-logo.png";
 
@@ -58,9 +63,18 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
   const [address, setAddress] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [userLogin, { isLoading: isUserLoggingIn }] = useUserLoginMutation();
+  const [userRegister, { isLoading: isUserRegistering }] = useUserRegisterMutation();
+  const [partnerLogin, { isLoading: isPartnerLoggingIn }] = usePartnerLoginMutation();
+  const [partnerRegister, { isLoading: isPartnerRegistering }] = usePartnerRegisterMutation();
+
+  const loading =
+    isUserLoggingIn ||
+    isUserRegistering ||
+    isPartnerLoggingIn ||
+    isPartnerRegistering;
 
   useEffect(() => {
     setMode(
@@ -88,45 +102,42 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setLoading(true);
 
     try {
       if (!isRegister && !isPartner) {
-        await api.post("/auth/user/login", {
+        await userLogin({
           email: email.trim(),
           password,
-        });
+        }).unwrap();
         navigate("/");
       } else if (!isRegister && isPartner) {
-        await api.post("/auth/food-partner/login", {
+        await partnerLogin({
           email: email.trim(),
           password,
-        });
+        }).unwrap();
         navigate("/create-food");
       } else if (isRegister && !isPartner) {
-        await api.post("/auth/user/register", {
+        await userRegister({
           fullName: name.trim(),
           email: email.trim(),
           password,
-        });
+        }).unwrap();
         navigate("/");
       } else {
-        await api.post("/auth/food-partner/register", {
+        await partnerRegister({
           name: name.trim(),
           email: email.trim(),
           contact: contact.trim(),
           address: address.trim(),
           password,
-        });
+        }).unwrap();
         navigate("/create-food");
       }
     } catch (err) {
       setError(
-        err.response?.data?.message ||
+        err?.data?.message ||
         "Something went wrong. Please check your details and try again."
       );
-    } finally {
-      setLoading(false);
     }
   };
 
