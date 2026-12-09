@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import {
   useGetFoodsQuery,
   useLikeFoodMutation,
@@ -86,7 +87,11 @@ const Home = () => {
         [item._id]: response.liked,
       }));
     } catch (error) {
-      console.log("Like error:", error);
+      toast.error(
+        error?.status === 401
+          ? "Please login to like reels"
+          : error?.data?.message || "Failed to update like"
+      );
     }
   }
 
@@ -97,8 +102,15 @@ const Home = () => {
         ...prev,
         [item._id]: response.saved,
       }));
+      toast.success(
+        response.saved ? "Saved to your collection" : "Removed from saved"
+      );
     } catch (error) {
-      console.log("Save error:", error);
+      toast.error(
+        error?.status === 401
+          ? "Please login to save reels"
+          : error?.data?.message || "Failed to save reel"
+      );
     }
   }
 
@@ -115,8 +127,13 @@ const Home = () => {
         text: commentText,
       }).unwrap();
       setCommentText("");
+      toast.success("Comment posted!");
     } catch (err) {
-      console.log("Comment error:", err);
+      toast.error(
+        err?.status === 401
+          ? "Please login to post a comment"
+          : err?.data?.message || "Failed to post comment"
+      );
     }
   };
 

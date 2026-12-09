@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import { LuBookmark, LuStore, LuHeart, LuPlay } from "react-icons/lu";
 import { BsBookmarkFill } from "react-icons/bs";
 import {
@@ -18,8 +19,9 @@ const Saved = () => {
   const handleUnsave = async (foodId) => {
     try {
       await saveFood(foodId).unwrap();
+      toast.success("Removed from saved reels");
     } catch (err) {
-      console.error("Unsave error:", err);
+      toast.error(err?.data?.message || "Failed to remove reel");
     }
   };
 

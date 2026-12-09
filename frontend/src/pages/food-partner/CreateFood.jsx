@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   LuCloudUpload,
   LuTrash2,
@@ -52,11 +53,15 @@ const CreateFood = () => {
   const validateAndSetVideo = (file) => {
     if (!file) return;
     if (!file.type.startsWith("video/")) {
-      setMessage("Please select a valid video file (MP4, MOV, or WebM).");
+      const msg = "Please select a valid video file (MP4, MOV, or WebM).";
+      setMessage(msg);
+      toast.error(msg);
       return;
     }
     if (file.size > MAX_FILE_SIZE_BYTES) {
-      setMessage(`Video size must be under ${MAX_FILE_SIZE_MB} MB.`);
+      const msg = `Video size must be under ${MAX_FILE_SIZE_MB} MB.`;
+      setMessage(msg);
+      toast.error(msg);
       return;
     }
     setMessage("");
@@ -97,7 +102,9 @@ const CreateFood = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!video) {
-      setMessage("Please upload a food reel video.");
+      const msg = "Please upload a food reel video.";
+      setMessage(msg);
+      toast.error(msg);
       return;
     }
     setMessage("");
@@ -111,6 +118,7 @@ const CreateFood = () => {
       await createFood(formData).unwrap();
       setUploadProgress(100);
 
+      toast.success("Food reel published!");
       setMessage("Food item added successfully!");
       setFoodName("");
       setDescription("");
@@ -118,7 +126,9 @@ const CreateFood = () => {
 
       navigate("/");
     } catch (error) {
-      setMessage(error?.data?.message || "Failed to upload. Try again!");
+      const errMsg = error?.data?.message || "Failed to upload. Try again!";
+      setMessage(errMsg);
+      toast.error(errMsg);
       console.error(error);
     }
   };

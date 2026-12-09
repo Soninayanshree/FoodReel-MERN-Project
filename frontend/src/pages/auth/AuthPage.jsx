@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { toast } from "sonner";
 import {
   FiPlay,
   FiHeart,
@@ -113,6 +114,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
           password,
         }).unwrap();
         dispatch(setAuth({ role: "user", user: res?.user || null }));
+        toast.success("Welcome back!");
         navigate("/");
       } else if (!isRegister && isPartner) {
         const res = await partnerLogin({
@@ -120,6 +122,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
           password,
         }).unwrap();
         dispatch(setAuth({ role: "partner", user: res?.foodPartner || null }));
+        toast.success("Welcome back, Partner!");
         navigate("/create-food");
       } else if (isRegister && !isPartner) {
         const res = await userRegister({
@@ -128,6 +131,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
           password,
         }).unwrap();
         dispatch(setAuth({ role: "user", user: res?.user || null }));
+        toast.success("Account created successfully!");
         navigate("/");
       } else {
         const res = await partnerRegister({
@@ -138,13 +142,15 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
           password,
         }).unwrap();
         dispatch(setAuth({ role: "partner", user: res?.foodPartner || null }));
+        toast.success("Restaurant registered successfully!");
         navigate("/create-food");
       }
     } catch (err) {
-      setError(
+      const errMsg =
         err?.data?.message ||
-        "Something went wrong. Please check your details and try again."
-      );
+        "Something went wrong. Please check your details and try again.";
+      setError(errMsg);
+      toast.error(errMsg);
     }
   };
 

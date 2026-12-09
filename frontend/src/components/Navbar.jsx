@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { toast } from "sonner";
 import {
   useUserLogoutMutation,
   usePartnerLogoutMutation,
@@ -32,6 +33,7 @@ const Navbar = () => {
       // clear local state even if cookie already expired
     } finally {
       dispatch(clearAuth());
+      toast.success("Logged out successfully");
       closeMobileMenu();
       navigate("/");
     }
