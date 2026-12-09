@@ -149,7 +149,7 @@ const Home = () => {
             </p>
             <Link
               to="/create-food"
-              className="mt-4 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-navy font-bold text-sm transition"
+              className="mt-4 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm transition"
             >
               Upload a Reel
             </Link>
@@ -263,7 +263,7 @@ const Home = () => {
           <Link to="/" className="text-white p-1.5 rounded-full transition hover:scale-110" aria-label="Home">
             <AiOutlineHome size={23} />
           </Link>
-          <Link to="/" className="text-white p-1.5 rounded-full transition hover:scale-110" aria-label="Saved">
+          <Link to="/saved" className="text-white p-1.5 rounded-full transition hover:scale-110" aria-label="Saved">
             <BsBookmark size={19} />
           </Link>
           <Link to="/auth" className="text-white p-1.5 rounded-full transition hover:scale-110" aria-label="Profile">

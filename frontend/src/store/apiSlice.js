@@ -7,7 +7,7 @@ export const apiSlice = createApi({
     baseUrl: API_BASE_URL,
     credentials: "include",
   }),
-  tagTypes: ["Food", "Comment", "Partner"],
+  tagTypes: ["Food", "Comment", "Partner", "Saved"],
   endpoints: (builder) => ({
     // --- AUTH ---
     userLogin: builder.mutation({
@@ -38,6 +38,19 @@ export const apiSlice = createApi({
         body,
       }),
     }),
+    userLogout: builder.mutation({
+      query: () => ({
+        url: "/auth/user/logout",
+        method: "POST",
+      }),
+      invalidatesTags: ["Saved"],
+    }),
+    partnerLogout: builder.mutation({
+      query: () => ({
+        url: "/auth/food-partner/logout",
+        method: "POST",
+      }),
+    }),
 
     // --- FOOD / REELS ---
     getFoods: builder.query({
@@ -46,11 +59,24 @@ export const apiSlice = createApi({
       providesTags: ["Food"],
     }),
     createFood: builder.mutation({
-      query: (formData) => ({
-        url: "/food",
-        method: "POST",
-        body: formData,
-      }),
+      query: (arg) => {
+        const isFormData = arg instanceof FormData;
+        const body = isFormData ? arg : arg.formData;
+        const idempotencyKey =
+          (!isFormData && arg.idempotencyKey) ||
+          (typeof crypto !== "undefined" && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+        return {
+          url: "/food",
+          method: "POST",
+          body,
+          headers: {
+            "Idempotency-Key": idempotencyKey,
+          },
+        };
+      },
       invalidatesTags: ["Food"],
     }),
     likeFood: builder.mutation({
@@ -67,7 +93,12 @@ export const apiSlice = createApi({
         method: "POST",
         body: { foodId },
       }),
-      invalidatesTags: ["Food"],
+      invalidatesTags: ["Food", "Saved"],
+    }),
+    getSavedFoods: builder.query({
+      query: () => "/food/save",
+      transformResponse: (response) => response.savedFoods || [],
+      providesTags: ["Saved"],
     }),
 
     // --- COMMENTS ---
@@ -102,10 +133,13 @@ export const {
   useUserRegisterMutation,
   usePartnerLoginMutation,
   usePartnerRegisterMutation,
+  useUserLogoutMutation,
+  usePartnerLogoutMutation,
   useGetFoodsQuery,
   useCreateFoodMutation,
   useLikeFoodMutation,
   useSaveFoodMutation,
+  useGetSavedFoodsQuery,
   useGetCommentsQuery,
   useAddCommentMutation,
   useGetPartnerProfileQuery,

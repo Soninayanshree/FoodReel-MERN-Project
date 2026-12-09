@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import AuthPage from '../pages/auth/AuthPage'
 import MainLayout from '../layouts/MainLayout'
 import Home from '../pages/general/Home'
+import Saved from '../pages/general/Saved'
 import Profile from '../pages/general/Profile'
 import CreateFood from '../pages/food-partner/CreateFood'
 import LandingPage from '../pages/landing/LandingPage'
@@ -25,6 +26,7 @@ const AppRoutes = () => {
           {/* Public website routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/reels" element={<Home />} />
+          <Route path="/saved" element={<Saved />} />
 
           {/* Other existing routes */}
           <Route path="/create-food" element={<CreateFood />} />

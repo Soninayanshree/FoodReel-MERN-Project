@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import {
   FiPlay,
   FiHeart,
@@ -23,6 +24,7 @@ import {
   usePartnerLoginMutation,
   usePartnerRegisterMutation,
 } from "../../store/apiSlice";
+import { setAuth } from "../../store/authSlice";
 import { BRAND } from "../../config/brand";
 import RasaRouteLogo from "../../assets/images/rasaroute-logo.png";
 
@@ -44,6 +46,7 @@ const FOOD_BOWL_IMG =
 
 const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
 
   const paramMode = searchParams.get("mode");
@@ -105,32 +108,36 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
 
     try {
       if (!isRegister && !isPartner) {
-        await userLogin({
+        const res = await userLogin({
           email: email.trim(),
           password,
         }).unwrap();
+        dispatch(setAuth({ role: "user", user: res?.user || null }));
         navigate("/");
       } else if (!isRegister && isPartner) {
-        await partnerLogin({
+        const res = await partnerLogin({
           email: email.trim(),
           password,
         }).unwrap();
+        dispatch(setAuth({ role: "partner", user: res?.foodPartner || null }));
         navigate("/create-food");
       } else if (isRegister && !isPartner) {
-        await userRegister({
+        const res = await userRegister({
           fullName: name.trim(),
           email: email.trim(),
           password,
         }).unwrap();
+        dispatch(setAuth({ role: "user", user: res?.user || null }));
         navigate("/");
       } else {
-        await partnerRegister({
+        const res = await partnerRegister({
           name: name.trim(),
           email: email.trim(),
           contact: contact.trim(),
           address: address.trim(),
           password,
         }).unwrap();
+        dispatch(setAuth({ role: "partner", user: res?.foodPartner || null }));
         navigate("/create-food");
       }
     } catch (err) {

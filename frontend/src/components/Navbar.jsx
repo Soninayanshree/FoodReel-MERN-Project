@@ -1,15 +1,41 @@
 
 import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import {
+  useUserLogoutMutation,
+  usePartnerLogoutMutation,
+} from "../store/apiSlice";
+import { clearAuth } from "../store/authSlice";
 import RasaRouteLogo from "../assets/images/rasaroute-logo.png";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   // const [searchQuery, setSearchQuery] = useState("");
 
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { role } = useSelector((state) => state.auth);
+  const [userLogout] = useUserLogoutMutation();
+  const [partnerLogout] = usePartnerLogoutMutation();
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  const handleLogout = async () => {
+    try {
+      if (role === "partner") {
+        await partnerLogout().unwrap();
+      } else {
+        await userLogout().unwrap();
+      }
+    } catch {
+      // clear local state even if cookie already expired
+    } finally {
+      dispatch(clearAuth());
+      closeMobileMenu();
+      navigate("/");
+    }
+  };
 
   // const handleSearchSubmit = (e) => {
   //   e.preventDefault();
@@ -90,6 +116,18 @@ const Navbar = () => {
           <NavLink to="/reels" className={navLinkClass}>
             Reels
           </NavLink>
+
+          {role === "user" && (
+            <NavLink to="/saved" className={navLinkClass}>
+              Saved Reels
+            </NavLink>
+          )}
+
+          {role === "partner" && (
+            <NavLink to="/create-food" className={navLinkClass}>
+              Create Food
+            </NavLink>
+          )}
         </nav>
 
         {/* Desktop Search */}
@@ -97,25 +135,45 @@ const Navbar = () => {
           <SearchBar />
         </div> */}
 
-        {/* Desktop Authentication: Single Get Started CTA */}
+        {/* Desktop Authentication */}
         <div className="hidden shrink-0 items-center lg:flex">
-          <Link
-            to="/auth"
-            className="whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover hover:shadow-md active:scale-95"
-          >
-            Get Started
-          </Link>
+          {role ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover hover:shadow-md active:scale-95 cursor-pointer"
+            >
+              Logout
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              className="whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover hover:shadow-md active:scale-95"
+            >
+              Get Started
+            </Link>
+          )}
         </div>
 
         {/* Mobile / Tablet Controls */}
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
 
-          <Link
-            to="/auth"
-            className="hidden rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:inline-flex"
-          >
-            Get Started
-          </Link>
+          {role ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="hidden rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:inline-flex cursor-pointer"
+            >
+              Logout
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              className="hidden rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:inline-flex"
+            >
+              Get Started
+            </Link>
+          )}
 
           <button
             type="button"
@@ -197,17 +255,57 @@ const Navbar = () => {
               >
                 Reels
               </NavLink>
+
+              {role === "user" && (
+                <NavLink
+                  to="/saved"
+                  onClick={closeMobileMenu}
+                  className={({ isActive }) =>
+                    `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
+                      ? "bg-cream text-brand"
+                      : "text-navy hover:bg-cream/70"
+                    }`
+                  }
+                >
+                  Saved Reels
+                </NavLink>
+              )}
+
+              {role === "partner" && (
+                <NavLink
+                  to="/create-food"
+                  onClick={closeMobileMenu}
+                  className={({ isActive }) =>
+                    `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
+                      ? "bg-cream text-brand"
+                      : "text-navy hover:bg-cream/70"
+                    }`
+                  }
+                >
+                  Create Food
+                </NavLink>
+              )}
             </nav>
 
-            {/* Authentication: Single Get Started CTA */}
+            {/* Authentication */}
             <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-4">
-              <Link
-                to="/auth"
-                onClick={closeMobileMenu}
-                className="w-full rounded-full bg-brand py-3 text-center text-sm font-bold text-white transition hover:bg-brand-hover"
-              >
-                Get Started
-              </Link>
+              {role ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full rounded-full bg-brand py-3 text-center text-sm font-bold text-white transition hover:bg-brand-hover cursor-pointer"
+                >
+                  Logout
+                </button>
+              ) : (
+                <Link
+                  to="/auth"
+                  onClick={closeMobileMenu}
+                  className="w-full rounded-full bg-brand py-3 text-center text-sm font-bold text-white transition hover:bg-brand-hover"
+                >
+                  Get Started
+                </Link>
+              )}
             </div>
           </div>
         </div>

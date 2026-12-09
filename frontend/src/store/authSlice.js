@@ -1,0 +1,50 @@
+import { createSlice } from "@reduxjs/toolkit";
+
+const STORAGE_KEY = "rasaroute_auth";
+
+const loadStoredAuth = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { role: null, user: null };
+    const parsed = JSON.parse(raw);
+    return {
+      role: parsed?.role || null,
+      user: parsed?.user || null,
+    };
+  } catch {
+    return { role: null, user: null };
+  }
+};
+
+const initialState = loadStoredAuth();
+
+const authSlice = createSlice({
+  name: "auth",
+  initialState,
+  reducers: {
+    setAuth: (state, action) => {
+      state.role = action.payload?.role || null;
+      state.user = action.payload?.user || null;
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ role: state.role, user: state.user })
+        );
+      } catch {
+        // ignore storage errors
+      }
+    },
+    clearAuth: (state) => {
+      state.role = null;
+      state.user = null;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+    },
+  },
+});
+
+export const { setAuth, clearAuth } = authSlice.actions;
+export default authSlice.reducer;
