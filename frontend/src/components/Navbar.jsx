@@ -130,6 +130,12 @@ const Navbar = () => {
               Create Food
             </NavLink>
           )}
+
+          {role && (
+            <NavLink to="/profile" className={navLinkClass}>
+              Profile
+            </NavLink>
+          )}
         </nav>
 
         {/* Desktop Search */}
@@ -285,6 +291,21 @@ const Navbar = () => {
                   }
                 >
                   Create Food
+                </NavLink>
+              )}
+
+              {role && (
+                <NavLink
+                  to="/profile"
+                  onClick={closeMobileMenu}
+                  className={({ isActive }) =>
+                    `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
+                      ? "bg-cream text-brand"
+                      : "text-navy hover:bg-cream/70"
+                    }`
+                  }
+                >
+                  Profile
                 </NavLink>
               )}
             </nav>

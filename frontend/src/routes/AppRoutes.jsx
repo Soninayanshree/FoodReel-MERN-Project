@@ -6,6 +6,7 @@ import MainLayout from '../layouts/MainLayout'
 import Home from '../pages/general/Home'
 import Saved from '../pages/general/Saved'
 import Profile from '../pages/general/Profile'
+import MyProfile from '../pages/general/MyProfile'
 import CreateFood from '../pages/food-partner/CreateFood'
 import LandingPage from '../pages/landing/LandingPage'
 
@@ -27,6 +28,7 @@ const AppRoutes = () => {
           <Route path="/" element={<LandingPage />} />
           <Route path="/reels" element={<Home />} />
           <Route path="/saved" element={<Saved />} />
+          <Route path="/profile" element={<MyProfile />} />
 
           {/* Other existing routes */}
           <Route path="/create-food" element={<CreateFood />} />

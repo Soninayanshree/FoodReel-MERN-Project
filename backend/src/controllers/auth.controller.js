@@ -190,11 +190,45 @@ const logoutFoodPartner = asyncHandler(async (req, res) => {
     });
 });
 
+//get logged-in user profile
+const getCurrentUser = asyncHandler(async (req, res) => {
+    const user = req.user;
+
+    res.status(200).json({
+        message: "User profile fetched successfully",
+        user: {
+            _id: user._id,
+            fullName: user.fullName,
+            email: user.email,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt,
+        },
+    });
+});
+
+//get logged-in food partner profile
+const getCurrentFoodPartner = asyncHandler(async (req, res) => {
+    const foodPartner = req.foodPartner;
+
+    res.status(200).json({
+        message: "Food partner profile fetched successfully",
+        foodPartner: {
+            _id: foodPartner._id,
+            name: foodPartner.name,
+            email: foodPartner.email,
+            contact: foodPartner.contact,
+            address: foodPartner.address,
+        },
+    });
+});
+
 module.exports = {
     registerUser,
     loginUser,
     logoutUser,
     registerFoodPartner,
     loginFoodPartner,
-    logoutFoodPartner
+    logoutFoodPartner,
+    getCurrentUser,
+    getCurrentFoodPartner,
 }

@@ -7,7 +7,7 @@ export const apiSlice = createApi({
     baseUrl: API_BASE_URL,
     credentials: "include",
   }),
-  tagTypes: ["Food", "Comment", "Partner", "Saved"],
+  tagTypes: ["Food", "Comment", "Partner", "Saved", "Me"],
   endpoints: (builder) => ({
     // --- AUTH ---
     userLogin: builder.mutation({
@@ -16,6 +16,7 @@ export const apiSlice = createApi({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["Me", "Saved"],
     }),
     userRegister: builder.mutation({
       query: (body) => ({
@@ -23,6 +24,7 @@ export const apiSlice = createApi({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["Me", "Saved"],
     }),
     partnerLogin: builder.mutation({
       query: (body) => ({
@@ -30,6 +32,7 @@ export const apiSlice = createApi({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["Me"],
     }),
     partnerRegister: builder.mutation({
       query: (body) => ({
@@ -37,19 +40,31 @@ export const apiSlice = createApi({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["Me"],
     }),
     userLogout: builder.mutation({
       query: () => ({
         url: "/auth/user/logout",
         method: "POST",
       }),
-      invalidatesTags: ["Saved"],
+      invalidatesTags: ["Saved", "Me"],
     }),
     partnerLogout: builder.mutation({
       query: () => ({
         url: "/auth/food-partner/logout",
         method: "POST",
       }),
+      invalidatesTags: ["Me"],
+    }),
+    getCurrentUser: builder.query({
+      query: () => "/auth/user/me",
+      transformResponse: (response) => response.user,
+      providesTags: ["Me"],
+    }),
+    getCurrentFoodPartner: builder.query({
+      query: () => "/auth/food-partner/me",
+      transformResponse: (response) => response.foodPartner,
+      providesTags: ["Me"],
     }),
 
     // --- FOOD / REELS ---
@@ -135,6 +150,8 @@ export const {
   usePartnerRegisterMutation,
   useUserLogoutMutation,
   usePartnerLogoutMutation,
+  useGetCurrentUserQuery,
+  useGetCurrentFoodPartnerQuery,
   useGetFoodsQuery,
   useCreateFoodMutation,
   useLikeFoodMutation,
