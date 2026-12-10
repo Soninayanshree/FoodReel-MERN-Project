@@ -1,8 +1,9 @@
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { toast } from "sonner";
+import { LuUser, LuLogOut, LuChevronDown } from "react-icons/lu";
 import {
   useUserLogoutMutation,
   usePartnerLogoutMutation,
@@ -12,15 +13,33 @@ import RasaRouteLogo from "../assets/images/rasaroute-logo.png";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileRef = useRef(null);
   // const [searchQuery, setSearchQuery] = useState("");
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { role } = useSelector((state) => state.auth);
+  const { role, user } = useSelector((state) => state.auth);
   const [userLogout] = useUserLogoutMutation();
   const [partnerLogout] = usePartnerLogoutMutation();
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
+  const closeProfileMenu = () => setProfileMenuOpen(false);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const userInitial =
+    user?.fullName?.charAt(0)?.toUpperCase() ||
+    user?.name?.charAt(0)?.toUpperCase() ||
+    "";
 
   const handleLogout = async () => {
     try {
@@ -34,6 +53,7 @@ const Navbar = () => {
     } finally {
       dispatch(clearAuth());
       toast.success("Logged out successfully");
+      closeProfileMenu();
       closeMobileMenu();
       navigate("/");
     }
@@ -130,12 +150,6 @@ const Navbar = () => {
               Create Food
             </NavLink>
           )}
-
-          {role && (
-            <NavLink to="/profile" className={navLinkClass}>
-              Profile
-            </NavLink>
-          )}
         </nav>
 
         {/* Desktop Search */}
@@ -143,16 +157,58 @@ const Navbar = () => {
           <SearchBar />
         </div> */}
 
-        {/* Desktop Authentication */}
-        <div className="hidden shrink-0 items-center lg:flex">
+        {/* Desktop Authentication / Profile Dropdown */}
+        <div className="hidden shrink-0 items-center lg:flex" ref={profileRef}>
           {role ? (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover hover:shadow-md active:scale-95 cursor-pointer"
-            >
-              Logout
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                aria-expanded={profileMenuOpen}
+                aria-label="Account menu"
+                className="flex items-center gap-1.5 rounded-full p-1 pr-2 hover:bg-cream transition cursor-pointer"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-white text-xs font-extrabold shadow-xs">
+                  {userInitial || <LuUser className="w-4 h-4" />}
+                </span>
+                <LuChevronDown
+                  className={`w-4 h-4 text-navy/70 transition-transform ${
+                    profileMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {profileMenuOpen && (
+                <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-[var(--color-border)] shadow-xl py-2 z-50">
+                  <div className="px-4 py-2 border-b border-[var(--color-border)]">
+                    <p className="text-xs font-extrabold text-navy truncate">
+                      {user?.fullName || user?.name || "My Account"}
+                    </p>
+                    <p className="text-[11px] font-semibold text-brand-deep">
+                      {role === "partner" ? "Food Partner" : "Food Lover"}
+                    </p>
+                  </div>
+
+                  <Link
+                    to="/profile"
+                    onClick={closeProfileMenu}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-navy hover:bg-cream-light transition"
+                  >
+                    <LuUser className="w-4 h-4 text-brand-deep" />
+                    <span>View Profile</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 transition cursor-pointer text-left"
+                  >
+                    <LuLogOut className="w-4 h-4" />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link
               to="/auth"
@@ -167,13 +223,13 @@ const Navbar = () => {
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
 
           {role ? (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="hidden rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:inline-flex cursor-pointer"
+            <Link
+              to="/profile"
+              aria-label="View Profile"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full bg-navy text-white text-xs font-extrabold"
             >
-              Logout
-            </button>
+              {userInitial || <LuUser className="w-4 h-4" />}
+            </Link>
           ) : (
             <Link
               to="/auth"

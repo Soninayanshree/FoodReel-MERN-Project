@@ -8,7 +8,9 @@ const MainLayout = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-page">
-      {!isReelsPage && <Navbar />}
+      <div className={isReelsPage ? "hidden lg:block" : ""}>
+        <Navbar />
+      </div>
 
       <main className="flex-1">
         <Outlet />

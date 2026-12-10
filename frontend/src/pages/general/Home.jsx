@@ -24,10 +24,11 @@ import {
   LuFlame,
   LuMapPin,
   LuPhone,
-  LuExternalLink,
   LuCompass,
   LuShare2,
   LuUtensils,
+  LuNavigation,
+  LuCheck,
 } from "react-icons/lu";
 
 const CATEGORIES = ["All", "Pizza", "Burgers", "Desserts", "Street Food"];
@@ -250,16 +251,16 @@ const Home = () => {
 
   return (
     <>
-      <div className="h-[100dvh] w-full bg-cream overflow-hidden">
-        <div className="w-full max-w-7xl mx-auto h-full lg:px-6 lg:grid lg:grid-cols-[260px_340px_280px] lg:justify-center lg:gap-7 lg:items-center">
+      <div className="h-[100dvh] lg:h-[calc(100dvh-72px)] w-full bg-cream overflow-hidden flex flex-col">
+        <div className="w-full max-w-7xl mx-auto flex-1 min-h-0 lg:px-6 lg:grid lg:grid-cols-[260px_340px_290px] lg:justify-center lg:gap-7 lg:items-center">
           
           {/* ==============================================================
-              1. LEFT PANEL – DISCOVER CARD + BOTTOM NAV CARD (Desktop 260px)
+              1. LEFT PANEL – DISCOVER CARD (Desktop 260px, no bottom nav)
           ============================================================== */}
-          <aside className="hidden lg:flex flex-col justify-between w-[260px] h-[calc(100dvh-2.5rem)] gap-3">
+          <aside className="hidden lg:flex flex-col justify-center w-[260px] h-[calc(100dvh-96px)]">
             {/* Discover White Card */}
-            <div className="bg-white rounded-3xl p-5 shadow-md flex-1 flex flex-col justify-between overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              <div className="space-y-5">
+            <div className="bg-white rounded-3xl p-5 shadow-md max-h-full overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <div className="space-y-4">
                 {/* Discover Heading with Compass Icon */}
                 <div>
                   <div className="flex items-center gap-2.5">
@@ -277,9 +278,18 @@ const Home = () => {
 
                 {/* Categories */}
                 <div>
-                  <p className="text-xs font-extrabold text-navy mb-2.5">
-                    Categories
-                  </p>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-xs font-extrabold text-navy">
+                      Categories
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCategory("All")}
+                      className="text-[11px] font-bold text-navy/70 hover:text-brand-deep cursor-pointer"
+                    >
+                      See all →
+                    </button>
+                  </div>
                   <div className="flex flex-wrap gap-1.5">
                     {CATEGORIES.map((cat) => {
                       const active = selectedCategory === cat;
@@ -357,39 +367,14 @@ const Home = () => {
                 )}
               </div>
             </div>
-
-            {/* Separate White Bottom Navigation Card */}
-            <div className="bg-white rounded-2xl p-1.5 shadow-md grid grid-cols-3 gap-1">
-              <Link
-                to="/"
-                className="flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-brand-deep bg-cream-light/80 hover:bg-cream transition text-[11px] font-bold"
-              >
-                <LuHouse className="w-4 h-4" />
-                <span>Home</span>
-              </Link>
-              <Link
-                to="/saved"
-                className="flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-navy/75 hover:text-navy hover:bg-cream-light transition text-[11px] font-bold"
-              >
-                <LuBookmark className="w-4 h-4" />
-                <span>Saved</span>
-              </Link>
-              <Link
-                to="/profile"
-                className="flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-navy/75 hover:text-navy hover:bg-cream-light transition text-[11px] font-bold"
-              >
-                <LuUser className="w-4 h-4" />
-                <span>Profile</span>
-              </Link>
-            </div>
           </aside>
 
           {/* ==============================================================
-              2. CENTER PANEL – REEL FEED (Mobile full-screen, Desktop 360-410px 9:16)
+              2. CENTER PANEL – REEL FEED (Mobile full-screen, Desktop 340px 9:16)
           ============================================================== */}
           <main
             ref={containerRef}
-            className="h-[100dvh] lg:h-[calc(100dvh-2.5rem)] w-full sm:max-w-[340px] mx-auto overflow-y-scroll snap-y snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            className="h-[100dvh] lg:h-[calc(100dvh-96px)] w-full sm:max-w-[340px] mx-auto overflow-y-scroll snap-y snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
           >
             {loading ? (
               <div className="h-full flex flex-col items-center justify-center gap-3 text-navy">
@@ -433,7 +418,7 @@ const Home = () => {
                   <section
                     key={item._id}
                     ref={setSectionRef(item._id)}
-                    className="relative h-[100dvh] lg:h-[calc(100dvh-2.5rem)] snap-start flex justify-center items-center"
+                    className="relative h-[100dvh] lg:h-[calc(100dvh-96px)] snap-start flex justify-center items-center"
                     role="listitem"
                   >
                     <div className="relative w-full h-full lg:aspect-[9/16] lg:max-h-full bg-black lg:rounded-2xl overflow-hidden lg:shadow-xl">
@@ -594,11 +579,11 @@ const Home = () => {
           {/* ==============================================================
               3. RIGHT PANEL – RESTAURANT DETAILS (Desktop 280px)
           ============================================================== */}
-          <aside className="hidden lg:flex flex-col justify-center w-[280px]">
+          <aside className="hidden lg:flex flex-col justify-center w-[290px]">
             {activeReel ? (
-              <div className="bg-white rounded-3xl p-6 shadow-md space-y-5">
+              <div className="bg-white rounded-3xl p-5 shadow-md space-y-4">
                 {/* Partner Header */}
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-3">
                   <div className="h-12 w-12 shrink-0 rounded-full bg-navy flex items-center justify-center text-brand shadow-xs">
                     {partnerProfile ? (
                       <LuUtensils className="w-5 h-5" />
@@ -607,11 +592,12 @@ const Home = () => {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <h3 className="text-base font-extrabold text-navy truncate">
                         {partnerProfile?.name || activeReel.name}
                       </h3>
-                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-cream text-brand-deep text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-0.5 shrink-0 px-2 py-0.5 rounded-full bg-cream text-brand-deep text-[10px] font-bold">
+                        <LuCheck className="w-2.5 h-2.5" />
                         Partner
                       </span>
                     </div>
@@ -628,53 +614,57 @@ const Home = () => {
                   </div>
                 </div>
 
-                {/* Featured Dish Mini Card with Video Thumbnail */}
-                <div>
-                  <p className="text-xs font-extrabold text-navy mb-2">
-                    Featured Dish
-                  </p>
-                  <div className="rounded-2xl bg-cream-light p-2.5 flex items-center gap-3">
-                    <video
-                      src={activeReel.video}
-                      muted
-                      preload="metadata"
-                      className="h-14 w-14 shrink-0 rounded-xl object-cover bg-black"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-extrabold text-navy truncate">
-                        {activeReel.name}
-                      </p>
-                      {activeReel.description && (
-                        <p className="text-[11px] text-muted-text line-clamp-2 mt-0.5 leading-snug">
-                          {activeReel.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Real Reel Stats Tiles */}
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl bg-cream-light p-2.5 text-center">
-                    <LuHeart className="w-4 h-4 text-brand mx-auto mb-1" />
+                {/* 3-Column Cream Stats Bar (Real Reel Metrics) */}
+                <div className="rounded-2xl bg-cream-light py-2.5 px-2 grid grid-cols-3 divide-x divide-[var(--color-border)] text-center">
+                  <div>
                     <p className="text-xs font-extrabold text-navy">
                       {activeReel.likeCount || 0}
                     </p>
-                    <p className="text-[10px] text-muted-text font-medium">Likes</p>
+                    <p className="text-[10px] text-muted-text font-medium mt-0.5">
+                      Likes
+                    </p>
                   </div>
-                  <div className="rounded-xl bg-cream-light p-2.5 text-center">
-                    <LuBookmark className="w-4 h-4 text-brand mx-auto mb-1" />
+                  <div>
                     <p className="text-xs font-extrabold text-navy">
                       {activeReel.savesCount || 0}
                     </p>
-                    <p className="text-[10px] text-muted-text font-medium">Saves</p>
+                    <p className="text-[10px] text-muted-text font-medium mt-0.5">
+                      Saves
+                    </p>
                   </div>
-                  <div className="rounded-xl bg-cream-light p-2.5 text-center">
-                    <LuMessageCircle className="w-4 h-4 text-brand mx-auto mb-1" />
+                  <div>
                     <p className="text-xs font-extrabold text-navy">
                       {activeReel.commentCount || 0}
                     </p>
-                    <p className="text-[10px] text-muted-text font-medium">Comments</p>
+                    <p className="text-[10px] text-muted-text font-medium mt-0.5">
+                      Comments
+                    </p>
+                  </div>
+                </div>
+
+                {/* Featured Dishes Banner Preview */}
+                <div>
+                  <p className="text-xs font-extrabold text-navy mb-2">
+                    Featured Dishes
+                  </p>
+                  <div className="rounded-2xl overflow-hidden border border-[var(--color-border)] bg-cream-light/50">
+                    <div className="relative h-28 bg-black">
+                      <video
+                        src={activeReel.video}
+                        muted
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold shadow-xs">
+                        <LuFlame className="w-2.5 h-2.5" />
+                        Popular
+                      </span>
+                    </div>
+                    <div className="px-3 py-2 flex items-center justify-between gap-2 bg-white">
+                      <p className="text-xs font-bold text-navy truncate">
+                        {activeReel.name}
+                      </p>
+                    </div>
                   </div>
                 </div>
 
@@ -703,10 +693,10 @@ const Home = () => {
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-cream-light hover:bg-cream text-navy font-bold text-xs transition"
+                      className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-white hover:bg-cream-light border border-[var(--color-border)] text-navy font-bold text-xs transition"
                     >
-                      <LuExternalLink className="w-3.5 h-3.5 text-brand-deep" />
-                      <span>Directions</span>
+                      <LuNavigation className="w-3.5 h-3.5 text-brand-deep" />
+                      <span>Get Directions</span>
                     </a>
                   )}
                 </div>
