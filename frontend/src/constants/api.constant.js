@@ -4,18 +4,30 @@ export const API_BASE_URL = "http://localhost:5000/api";
 // API Endpoints
 export const API_ENDPOINTS = {
   AUTH: {
-    REGISTER: "/auth/register",
-    LOGIN: "/auth/login",
+    USER_REGISTER: "/auth/user/register",
+    USER_LOGIN: "/auth/user/login",
+    USER_LOGOUT: "/auth/user/logout",
+    USER_ME: "/auth/user/me",
+    PARTNER_REGISTER: "/auth/food-partner/register",
+    PARTNER_LOGIN: "/auth/food-partner/login",
+    PARTNER_LOGOUT: "/auth/food-partner/logout",
+    PARTNER_ME: "/auth/food-partner/me",
   },
 
   FOOD: {
     GET_ALL: "/food",
+    CREATE: "/food",
     LIKE: "/food/like",
     SAVE: "/food/save",
+    GET_SAVED: "/food/save",
   },
 
   COMMENT: {
     ADD: "/comment",
     GET_BY_FOOD_ID: (foodId) => `/comments/${foodId}`,
+  },
+
+  FOOD_PARTNER: {
+    GET_BY_ID: (id) => `/food-partner/${id}`,
   },
 };

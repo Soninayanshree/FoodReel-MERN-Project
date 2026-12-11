@@ -10,47 +10,17 @@ import {
   LuArrowRight,
 } from "react-icons/lu";
 import { BRAND } from "../../config/brand";
+import { useGetFoodsQuery } from "../../store/apiSlice";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80";
 
 const LandingPage = () => {
-  const popularReels = [
-    {
-      id: "1",
-      title: "Steamed Dim Sums with Spicy Dip",
-      views: "245K",
-      img: "https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      id: "2",
-      title: "Handmade Momos & Chilli Oil",
-      views: "320K",
-      img: "https://images.unsplash.com/photo-1625242661157-e63080e72957?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      id: "3",
-      title: "Hot Cheesy Mozzarella Pull",
-      views: "410K",
-      img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      id: "4",
-      title: "Clay Oven Paneer Tikka",
-      views: "189K",
-      img: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      id: "5",
-      title: "Belgian Chocolate Truffle",
-      views: "179K",
-      img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80",
-    },
-  ];
+  const { data: reels = [], isLoading } = useGetFoodsQuery();
 
   return (
     <div className="bg-white text-navy font-sans overflow-hidden">
-      
+
       {/* =========================================================================
           1. HERO SECTION (Tagline Left + Image Right)
       ========================================================================= */}
@@ -59,7 +29,7 @@ const LandingPage = () => {
         <div className="absolute right-0 top-1/4 w-[420px] h-[420px] bg-brand/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 items-center">
-          
+
           {/* Hero Left: Tagline, Copy & CTAs */}
           <div>
             {/* Eyebrow Badge */}
@@ -149,7 +119,7 @@ const LandingPage = () => {
           {/* Hero Right: Floating Dish Cutout Composition */}
           <div className="relative flex items-center justify-center py-6 sm:py-8">
             <div className="relative w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] lg:w-[440px] lg:h-[440px] flex items-center justify-center">
-              
+
               {/* Soft Organic Cream & Orange Decorative Backdrop */}
               <div
                 className="absolute inset-4 rounded-[46%_54%_52%_48%/48%_44%_56%_52%] bg-cream border border-brand/20 shadow-inner"
@@ -318,7 +288,7 @@ const LandingPage = () => {
       ========================================================================= */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-12 relative z-20">
         <div className="bg-white rounded-2xl shadow-[0_12px_36px_rgba(38,38,90,0.08)] border border-[var(--color-border)] p-4 sm:p-6 grid grid-cols-2 md:grid-cols-4 gap-6 items-center">
-          
+
           {/* Feature 1 */}
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cream text-brand-deep">
@@ -370,7 +340,7 @@ const LandingPage = () => {
           3. HOW IT WORKS SECTION ("Find. Watch. Enjoy.")
       ========================================================================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        
+
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
@@ -396,10 +366,10 @@ const LandingPage = () => {
 
         {/* 3 Step Flow with "Explore the Taste!" Graphic on Right */}
         <div className="mt-14 grid grid-cols-1 lg:grid-cols-[1.5fr_0.8fr] gap-10 items-center">
-          
+
           {/* Left: The 3 Steps */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 relative">
-            
+
             {/* Step 1 */}
             <div className="flex flex-col items-center text-center relative">
               <div className="relative">
@@ -482,7 +452,7 @@ const LandingPage = () => {
           4. POPULAR FOOD REELS & RESTAURANT OWNER CARD
       ========================================================================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
-        
+
         {/* Header with Orange Bar */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
@@ -502,39 +472,62 @@ const LandingPage = () => {
 
         {/* 5 Thumbnails Grid + Restaurant Owner Banner */}
         <div className="space-y-6">
-          
+
           {/* Thumbnails row */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
-            {popularReels.map((reel) => (
-              <Link
-                key={reel.id}
-                to="/reels"
-                className="group relative aspect-[4/5] rounded-xl overflow-hidden bg-gray-900 shadow-sm hover:shadow-md transition-all"
-              >
-                <img
-                  src={reel.img}
-                  alt={reel.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
+          {isLoading ? (
+            <div className="flex justify-center py-10">
+              <div className="h-8 w-8 rounded-full border-4 border-brand/30 border-t-brand animate-spin" />
+            </div>
+          ) : reels.length === 0 ? (
+            <p className="text-sm text-muted-text py-6">
+              No food reels uploaded yet.
+            </p>
+          ) : (
+            <div className="flex gap-3.5 sm:gap-4 overflow-x-auto pb-3 scrollbar-hide">
+              {reels.map((reel) => (
+                <Link
+                  key={reel._id}
+                  to="/reels"
+                  className="group relative aspect-[4/5] w-[160px] sm:w-[180px] shrink-0 rounded-xl overflow-hidden bg-black shadow-sm hover:shadow-md transition-all"
+                >
+                  <video
+                    src={reel.video}
+                    muted
+                    playsInline
+                    loop
+                    preload="metadata"
+                    onMouseEnter={(e) => e.currentTarget.play().catch(() => { })}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.pause();
+                      e.currentTarget.currentTime = 0;
+                    }}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
 
-                {/* Gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
 
-                {/* Play icon in center on hover */}
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <div className="h-10 w-10 rounded-full bg-brand/90 text-white flex items-center justify-center shadow">
-                    <LuPlay className="w-4 h-4 fill-current ml-0.5" />
+                  {/* Play icon in center on hover */}
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                    <div className="h-10 w-10 rounded-full bg-brand/90 text-white flex items-center justify-center shadow">
+                      <LuPlay className="w-4 h-4 fill-current ml-0.5" />
+                    </div>
                   </div>
-                </div>
 
-                {/* View count at bottom-left */}
-                <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 text-white text-[11px] font-bold">
-                  <LuPlay className="w-3 h-3 fill-current" />
-                  <span>{reel.views}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
+                  {/* Dish name & like count at bottom-left */}
+                  <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white pointer-events-none">
+                    {reel.name && (
+                      <p className="text-xs font-bold truncate">{reel.name}</p>
+                    )}
+                    <div className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-white/90">
+                      <LuHeart className="w-3 h-3 fill-current text-brand" />
+                      <span>{reel.likeCount || 0}</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
 
           {/* Restaurant Owner Banner (matching the mockup) */}
           <div className="rounded-2xl bg-[#18183E] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md border border-white/10">

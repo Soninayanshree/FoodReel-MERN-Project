@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -107,7 +106,7 @@ const Navbar = () => {
   // );
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#E8DFCE] bg-cream-light/95 shadow-sm backdrop-blur-md">
+    <header className="w-full border-b border-[#E8DFCE] bg-cream-light/95 shadow-sm backdrop-blur-md">
 
       {/* Main Navbar */}
       <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -172,9 +171,8 @@ const Navbar = () => {
                   {userInitial || <LuUser className="w-4 h-4" />}
                 </span>
                 <LuChevronDown
-                  className={`w-4 h-4 text-navy/70 transition-transform ${
-                    profileMenuOpen ? "rotate-180" : ""
-                  }`}
+                  className={`w-4 h-4 text-navy/70 transition-transform ${profileMenuOpen ? "rotate-180" : ""
+                    }`}
                 />
               </button>
 

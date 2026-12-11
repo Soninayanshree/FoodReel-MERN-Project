@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { API_BASE_URL } from "../constants/api.constant";
+import { API_BASE_URL, API_ENDPOINTS } from "../constants/api.constant";
 
 export const apiSlice = createApi({
   reducerPath: "api",
@@ -12,7 +12,7 @@ export const apiSlice = createApi({
     // --- AUTH ---
     userLogin: builder.mutation({
       query: (body) => ({
-        url: "/auth/user/login",
+        url: API_ENDPOINTS.AUTH.USER_LOGIN,
         method: "POST",
         body,
       }),
@@ -20,7 +20,7 @@ export const apiSlice = createApi({
     }),
     userRegister: builder.mutation({
       query: (body) => ({
-        url: "/auth/user/register",
+        url: API_ENDPOINTS.AUTH.USER_REGISTER,
         method: "POST",
         body,
       }),
@@ -28,7 +28,7 @@ export const apiSlice = createApi({
     }),
     partnerLogin: builder.mutation({
       query: (body) => ({
-        url: "/auth/food-partner/login",
+        url: API_ENDPOINTS.AUTH.PARTNER_LOGIN,
         method: "POST",
         body,
       }),
@@ -36,7 +36,7 @@ export const apiSlice = createApi({
     }),
     partnerRegister: builder.mutation({
       query: (body) => ({
-        url: "/auth/food-partner/register",
+        url: API_ENDPOINTS.AUTH.PARTNER_REGISTER,
         method: "POST",
         body,
       }),
@@ -44,32 +44,32 @@ export const apiSlice = createApi({
     }),
     userLogout: builder.mutation({
       query: () => ({
-        url: "/auth/user/logout",
+        url: API_ENDPOINTS.AUTH.USER_LOGOUT,
         method: "POST",
       }),
       invalidatesTags: ["Saved", "Me"],
     }),
     partnerLogout: builder.mutation({
       query: () => ({
-        url: "/auth/food-partner/logout",
+        url: API_ENDPOINTS.AUTH.PARTNER_LOGOUT,
         method: "POST",
       }),
       invalidatesTags: ["Me"],
     }),
     getCurrentUser: builder.query({
-      query: () => "/auth/user/me",
+      query: () => API_ENDPOINTS.AUTH.USER_ME,
       transformResponse: (response) => response.user,
       providesTags: ["Me"],
     }),
     getCurrentFoodPartner: builder.query({
-      query: () => "/auth/food-partner/me",
+      query: () => API_ENDPOINTS.AUTH.PARTNER_ME,
       transformResponse: (response) => response.foodPartner,
       providesTags: ["Me"],
     }),
 
     // --- FOOD / REELS ---
     getFoods: builder.query({
-      query: () => "/food",
+      query: () => API_ENDPOINTS.FOOD.GET_ALL,
       transformResponse: (response) => response.foodItems || response || [],
       providesTags: ["Food"],
     }),
@@ -84,7 +84,7 @@ export const apiSlice = createApi({
             : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
         return {
-          url: "/food",
+          url: API_ENDPOINTS.FOOD.CREATE,
           method: "POST",
           body,
           headers: {
@@ -96,7 +96,7 @@ export const apiSlice = createApi({
     }),
     likeFood: builder.mutation({
       query: (foodId) => ({
-        url: "/food/like",
+        url: API_ENDPOINTS.FOOD.LIKE,
         method: "POST",
         body: { foodId },
       }),
@@ -104,27 +104,27 @@ export const apiSlice = createApi({
     }),
     saveFood: builder.mutation({
       query: (foodId) => ({
-        url: "/food/save",
+        url: API_ENDPOINTS.FOOD.SAVE,
         method: "POST",
         body: { foodId },
       }),
       invalidatesTags: ["Food", "Saved"],
     }),
     getSavedFoods: builder.query({
-      query: () => "/food/save",
+      query: () => API_ENDPOINTS.FOOD.GET_SAVED,
       transformResponse: (response) => response.savedFoods || [],
       providesTags: ["Saved"],
     }),
 
     // --- COMMENTS ---
     getComments: builder.query({
-      query: (foodId) => `/comments/${foodId}`,
+      query: (foodId) => API_ENDPOINTS.COMMENT.GET_BY_FOOD_ID(foodId),
       transformResponse: (response) => response.comments || [],
       providesTags: (result, error, foodId) => [{ type: "Comment", id: foodId }],
     }),
     addComment: builder.mutation({
       query: ({ foodId, text }) => ({
-        url: "/comment",
+        url: API_ENDPOINTS.COMMENT.ADD,
         method: "POST",
         body: { foodId, text },
       }),
@@ -136,7 +136,7 @@ export const apiSlice = createApi({
 
     // --- PARTNER PROFILE ---
     getPartnerProfile: builder.query({
-      query: (id) => `/food-partner/${id}`,
+      query: (id) => API_ENDPOINTS.FOOD_PARTNER.GET_BY_ID(id),
       transformResponse: (response) => response.foodPartner,
       providesTags: (result, error, id) => [{ type: "Partner", id }],
     }),

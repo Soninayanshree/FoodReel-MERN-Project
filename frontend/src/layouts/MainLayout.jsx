@@ -8,7 +8,7 @@ const MainLayout = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-page">
-      <div className={isReelsPage ? "hidden lg:block" : ""}>
+      <div className={`sticky top-0 z-50 ${isReelsPage ? "hidden lg:block" : ""}`}>
         <Navbar />
       </div>
 
