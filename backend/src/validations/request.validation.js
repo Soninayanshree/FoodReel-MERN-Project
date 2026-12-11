@@ -1,5 +1,6 @@
 
 const { z } = require("zod");
+const { FOOD_STATUS } = require("../../constants/enums");
 
 // Food Partner registration validation
 const registerFoodPartnerSchema = z.object({
@@ -43,7 +44,51 @@ const foodUploadSchema = z.object({
       (value) => value.trim().length > 0,
       "Food description is required"
     ),
+
+    status: z.enum(Object.values(FOOD_STATUS)).optional(),
   }),
+});
+
+// Food listing / pagination / filter query validation
+const foodQuerySchema = z.object({
+  query: z.object({
+    page: z.union([z.string(), z.number()]).optional(),
+    limit: z.union([z.string(), z.number()]).optional(),
+    q: z.string().trim().optional(),
+    search: z.string().trim().optional(),
+    status: z.enum(Object.values(FOOD_STATUS)).optional(),
+  }),
+});
+
+// Generic :id route param validation
+const idParamsSchema = z.object({
+  params: z.object({
+    id: foodIdSchema,
+  }),
+});
+
+// Food update validation
+const foodUpdateSchema = z.object({
+  params: z.object({
+    id: foodIdSchema,
+  }),
+  body: z
+    .object({
+      name: z.string().trim().min(1, "Food name cannot be empty").optional(),
+      description: z
+        .string()
+        .trim()
+        .min(1, "Food description cannot be empty")
+        .optional(),
+      status: z.enum(Object.values(FOOD_STATUS)).optional(),
+    })
+    .refine(
+      (data) =>
+        data.name !== undefined ||
+        data.description !== undefined ||
+        data.status !== undefined,
+      "At least one field (name, description, or status) must be provided"
+    ),
 });
 
 // Like and Save validation
@@ -77,6 +122,9 @@ module.exports = {
   loginFoodPartnerSchema,
   foodIdSchema,
   foodUploadSchema,
+  foodQuerySchema,
+  idParamsSchema,
+  foodUpdateSchema,
   foodIdBodySchema,
   addCommentSchema,
   foodIdParamsSchema,

@@ -3,7 +3,7 @@ const foodPartnerModel = require("../models/foodpartner.model");//import food pa
 const env = require("../config/env");//import env config
 const bcrypt = require("bcryptjs");//import bcrypt for password hashing
 const jwt = require("jsonwebtoken");//import jwt for token generation
-const ROLES = require("../../constants/roles");//import roles
+const { ROLES } = require("../../constants/enums");//import roles
 const asyncHandler = require("../utils/asyncHandler");//import async handler
 const ApiError = require("../utils/ApiError");//import api error handler
 

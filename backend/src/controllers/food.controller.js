@@ -1,10 +1,55 @@
 const foodModel = require("../models/food.model");
 const likeModel = require("../models/likes.model");
 const saveModel = require("../models/save.model");
+const commentModel = require("../models/comment.model");
 const storageService = require("../services/storage.service");
+const { FOOD_STATUS } = require("../../constants/enums");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
+const {
+  normalizePaginationInputs,
+  getPagination,
+} = require("../utils/pagination");
 const { v4: uuid } = require("uuid"); // Generate unique identifiers
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const fetchPaginatedFoods = async (filter, query) => {
+  const { currentPage, limit, skip } = normalizePaginationInputs(
+    query.page,
+    query.limit
+  );
+
+  const queryFilter = { ...filter };
+  const searchTerm = (query.q || query.search || "").trim();
+  if (searchTerm) {
+    const regex = new RegExp(escapeRegex(searchTerm), "i");
+    queryFilter.$or = [{ name: regex }, { description: regex }];
+  }
+
+  const [foodItems, totalItems] = await Promise.all([
+    foodModel.find(queryFilter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    foodModel.countDocuments(queryFilter),
+  ]);
+
+  const { totalPages, hasNextPage, hasPrevPage } = getPagination({
+    page: currentPage,
+    limit,
+    totalItems,
+  });
+
+  return {
+    foodItems,
+    pagination: {
+      totalItems,
+      totalPages,
+      currentPage,
+      limit,
+      hasNextPage,
+      hasPrevPage,
+    },
+  };
+};
 
 //create food item
 const createFood = asyncHandler(async (req, res) => {
@@ -39,6 +84,8 @@ const createFood = asyncHandler(async (req, res) => {
     name: req.body.name,
     description: req.body.description,
     video: fileUploadResult.url,
+    videoFileId: fileUploadResult.fileId || "",
+    status: req.body.status || FOOD_STATUS.PUBLISHED,
     foodPartner: req.foodPartner._id,
     idempotencyKey,
   });
@@ -49,13 +96,107 @@ const createFood = asyncHandler(async (req, res) => {
   });
 });
 
-//get all food items
+//get all public food items (published & featured only, with pagination & search)
 const getFoodItems = asyncHandler(async (req, res) => {
-  // Fetch all food items from the database
-  const foodItems = await foodModel.find({});
+  const { status } = req.query;
+
+  if (status === FOOD_STATUS.DRAFT) {
+    throw new ApiError(403, "Draft reels are not publicly accessible");
+  }
+
+  const filter = {
+    status: status
+      ? status
+      : { $in: [FOOD_STATUS.PUBLISHED, FOOD_STATUS.FEATURED] },
+  };
+
+  const result = await fetchPaginatedFoods(filter, req.query);
+
   res.status(200).json({
     message: "Food items fetched successfully",
-    foodItems,
+    ...result,
+  });
+});
+
+//get logged-in food partner's own reels (all statuses, with pagination & search)
+const getMyReels = asyncHandler(async (req, res) => {
+  const filter = {
+    foodPartner: req.foodPartner._id,
+  };
+
+  if (req.query.status) {
+    filter.status = req.query.status;
+  }
+
+  const result = await fetchPaginatedFoods(filter, req.query);
+
+  res.status(200).json({
+    message: "Partner reels fetched successfully",
+    ...result,
+  });
+});
+
+//get single public food reel by ID
+const getFoodById = asyncHandler(async (req, res) => {
+  const food = await foodModel.findById(req.params.id);
+
+  if (!food || food.status === FOOD_STATUS.DRAFT) {
+    throw new ApiError(404, "Food item not found");
+  }
+
+  res.status(200).json({
+    message: "Food item fetched successfully",
+    food,
+  });
+});
+
+//update food reel (owner Food Partner only)
+const updateFood = asyncHandler(async (req, res) => {
+  const food = await foodModel.findById(req.params.id);
+
+  if (!food) {
+    throw new ApiError(404, "Food item not found");
+  }
+
+  if (food.foodPartner.toString() !== req.foodPartner._id.toString()) {
+    throw new ApiError(403, "You are not authorized to update this reel");
+  }
+
+  if (req.body.name !== undefined) food.name = req.body.name;
+  if (req.body.description !== undefined) food.description = req.body.description;
+  if (req.body.status !== undefined) food.status = req.body.status;
+
+  await food.save();
+
+  res.status(200).json({
+    message: "Food item updated successfully",
+    food,
+  });
+});
+
+//delete food reel (owner Food Partner only, with cleanup)
+const deleteFood = asyncHandler(async (req, res) => {
+  const food = await foodModel.findById(req.params.id);
+
+  if (!food) {
+    throw new ApiError(404, "Food item not found");
+  }
+
+  if (food.foodPartner.toString() !== req.foodPartner._id.toString()) {
+    throw new ApiError(403, "You are not authorized to delete this reel");
+  }
+
+  await Promise.all([
+    likeModel.deleteMany({ food: food._id }),
+    saveModel.deleteMany({ food: food._id }),
+    commentModel.deleteMany({ food: food._id }),
+    storageService.deleteFile(food.videoFileId),
+  ]);
+
+  await foodModel.deleteOne({ _id: food._id });
+
+  res.status(200).json({
+    message: "Food item deleted successfully",
   });
 });
 
@@ -184,6 +325,10 @@ const getSaveFood = asyncHandler(async (req, res) => {
 module.exports = {
   createFood,
   getFoodItems,
+  getMyReels,
+  getFoodById,
+  updateFood,
+  deleteFood,
   likeFood,
   saveFood,
   getSaveFood,

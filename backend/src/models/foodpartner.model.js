@@ -28,7 +28,17 @@ const foodPartnerSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-
+  profileImage: {
+    type: String,
+    default: "",
+  },
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+},
+{
+  timestamps: true,
 });
 
 const foodPartnerModel = mongoose.model('foodpartner', foodPartnerSchema);

@@ -8,7 +8,14 @@ const allowedVideoTypes = [
   "video/quicktime",
 ];
 
-// Configure Multer
+// Allowed image MIME types
+const allowedImageTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
+// Configure Multer for video uploads (50 MB)
 const upload = multer({
   // Store uploaded files temporarily in memory
   storage: multer.memoryStorage(),
@@ -34,4 +41,27 @@ const upload = multer({
   },
 });
 
+// Configure Multer for image uploads (5 MB)
+const uploadImage = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+  fileFilter: (req, file, cb) => {
+    if (!allowedImageTypes.includes(file.mimetype)) {
+      const error = new Error(
+        "Only JPEG, PNG, and WebP images are allowed"
+      );
+
+      error.statusCode = 400;
+
+      return cb(error);
+    }
+
+    cb(null, true);
+  },
+});
+
 module.exports = upload;
+module.exports.upload = upload;
+module.exports.uploadImage = uploadImage;

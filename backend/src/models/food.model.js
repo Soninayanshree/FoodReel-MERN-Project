@@ -1,44 +1,57 @@
 const mongoose = require('mongoose');
+const { FOOD_STATUS } = require('../../constants/enums');
 
 const foodSchema = new mongoose.Schema({
-    name:{
+    name: {
         type: String,
         required: true,
         trim: true
     },
-    video:{
+    video: {
         type: String,
         required: true
     },
-    description:{
+    videoFileId: {
+        type: String,
+        default: ""
+    },
+    description: {
         type: String,
         trim: true
     },
-    foodPartner:{
+    foodPartner: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "foodpartner",
         required: true
     },
-    likeCount:{
+    likeCount: {
         type: Number,
         default: 0,
         min: 0
     },
-    savesCount:{
+    savesCount: {
         type: Number,
         default: 0,
         min: 0
     },
-    commentCount:{
+    commentCount: {
         type: Number,
         default: 0,
         min: 0
     },
-        idempotencyKey: {
+    status: {
+        type: String,
+        enum: Object.values(FOOD_STATUS),
+        default: FOOD_STATUS.PUBLISHED
+    },
+    idempotencyKey: {
         type: String,
         sparse: true
     },
-});
+},
+    {
+        timestamps: true
+    });
 // Ensure idempotency key is unique for each food partner
 foodSchema.index(
     { foodPartner: 1, idempotencyKey: 1 },

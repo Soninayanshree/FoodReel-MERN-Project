@@ -6,12 +6,14 @@ const upload = require("../config/multer");
 const validateRequest = require("../middlewares/validateRequest.middleware");
 const {
   foodUploadSchema,
+  foodQuerySchema,
+  idParamsSchema,
+  foodUpdateSchema,
   foodIdBodySchema,
 } = require("../validations/request.validation");
 const validateFile = require("../middlewares/validateFile.middleware");
 
 /* POST /api/food/ [protected]*/
-
 router.post(
   "/",
   authMiddleware.authFoodPartnerMiddleware,
@@ -20,11 +22,19 @@ router.post(
   validateRequest(foodUploadSchema),
   foodController.createFood
 );
-//here we are using the authFoodPartnerMiddleware to protect the route and then calling the createFood controller function to handle the request.The upload.single("video") middleware will process the incoming request and store the uploaded file in req.file
 
 router.get(
   "/",
-  foodController.getFoodItems);
+  validateRequest(foodQuerySchema),
+  foodController.getFoodItems
+);
+
+router.get(
+  "/my-reels",
+  authMiddleware.authFoodPartnerMiddleware,
+  validateRequest(foodQuerySchema),
+  foodController.getMyReels
+);
 
 router.post(
   "/like",
@@ -44,6 +54,27 @@ router.get(
   "/save",
   authMiddleware.authUserMiddleware,
   foodController.getSaveFood
+);
+
+/* Dynamic :id routes (registered after static routes) */
+router.get(
+  "/:id",
+  validateRequest(idParamsSchema),
+  foodController.getFoodById
+);
+
+router.patch(
+  "/:id",
+  authMiddleware.authFoodPartnerMiddleware,
+  validateRequest(foodUpdateSchema),
+  foodController.updateFood
+);
+
+router.delete(
+  "/:id",
+  authMiddleware.authFoodPartnerMiddleware,
+  validateRequest(idParamsSchema),
+  foodController.deleteFood
 );
 
 module.exports = router;

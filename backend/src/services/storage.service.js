@@ -18,6 +18,18 @@ async function uploadFile(file, fileName) {
     return result;
 }
 
+// Delete file from ImageKit safely
+async function deleteFile(fileId) {
+    if (!fileId) return null;
+    try {
+        return await imagekit.deleteFile(fileId);
+    } catch (error) {
+        console.error("ImageKit delete error:", error.message);
+        return null;
+    }
+}
+
 module.exports = {
     uploadFile,
+    deleteFile,
 };

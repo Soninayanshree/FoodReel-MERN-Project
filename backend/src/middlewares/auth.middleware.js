@@ -1,7 +1,7 @@
 const foodPartnerModel = require("../models/foodpartner.model");
 const userModel = require("../models/user.model");
 const env = require("../config/env");
-const ROLES = require("../../constants/roles");
+const { ROLES } = require("../../constants/enums");
 const jwt = require("jsonwebtoken");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
@@ -24,6 +24,10 @@ const authFoodPartnerMiddleware = asyncHandler(async (req, res, next) => {
         throw new ApiError(404, "Food partner not found");
     }
 
+    if (foodPartner.isActive === false) {
+        throw new ApiError(403, "Account is deactivated");
+    }
+
     req.foodPartner = foodPartner;//attach food partner to request object
     next();
 
@@ -44,6 +48,10 @@ const authUserMiddleware = asyncHandler(async (req, res, next) => {
     // Check if user exists
     if (!user) {
         throw new ApiError(404, "User not found");
+    }
+
+    if (user.isActive === false) {
+        throw new ApiError(403, "Account is deactivated");
     }
 
     req.user = user; // attach user to request object

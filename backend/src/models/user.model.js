@@ -17,6 +17,10 @@ const userSchema = new mongoose.Schema({//user schema is created
         type : String,
         required : true,
     },
+    isActive : {
+        type : Boolean,
+        default : true
+    },
 },
 {  
     timestamps : true//when user is created and updated
