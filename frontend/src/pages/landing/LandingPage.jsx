@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import {
   LuPlay,
   LuMapPin,
@@ -59,13 +60,14 @@ const HOW_STEPS = [
   {
     step: 3,
     title: "Find Restaurant",
-    description: "Visit or order directly",
+    description: "Discover and visit local restaurants",
     icon: LuStore,
     iconColor: "text-brand-deep",
   },
 ];
 
 const LandingPage = () => {
+  const { role } = useSelector((state) => state.auth);
   const { data: reels = [], isLoading } = useGetFoodsQuery();
   const pageRef = useRef(null);
 
@@ -133,12 +135,14 @@ const LandingPage = () => {
                 Explore Food Reels
               </Link>
 
-              <Link
-                to="/auth?mode=register&role=partner"
-                className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-white hover:bg-cream border border-[var(--color-border)] text-navy font-bold text-sm sm:text-base shadow-2xs transition-all active:scale-95"
-              >
-                List Your Restaurant
-              </Link>
+              {!role && (
+                <Link
+                  to="/auth?mode=register&role=partner"
+                  className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-white hover:bg-cream border border-[var(--color-border)] text-navy font-bold text-sm sm:text-base shadow-2xs transition-all active:scale-95"
+                >
+                  List Your Restaurant
+                </Link>
+              )}
             </div>
 
             <div className="mt-8 pt-6 border-t border-[var(--color-border)] flex flex-wrap gap-x-6 gap-y-2.5 text-xs sm:text-sm font-semibold text-navy/80">
@@ -277,7 +281,7 @@ const LandingPage = () => {
             <p className="text-sm text-muted-text py-6">No food reels uploaded yet.</p>
           ) : (
             <div className="flex gap-3.5 sm:gap-4 overflow-x-auto pb-3 scrollbar-hide">
-              {reels.map((reel) => (
+              {reels.slice(0, 6).map((reel) => (
                 <Link
                   key={reel._id}
                   to="/reels"
@@ -289,7 +293,7 @@ const LandingPage = () => {
                     playsInline
                     loop
                     preload="metadata"
-                    onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                    onMouseEnter={(e) => e.currentTarget.play().catch(() => { })}
                     onMouseLeave={(e) => {
                       e.currentTarget.pause();
                       e.currentTarget.currentTime = 0;
@@ -314,41 +318,43 @@ const LandingPage = () => {
             </div>
           )}
 
-          <div
-            data-partner-banner
-            className="rounded-2xl bg-[#18183E] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md border border-white/10"
-          >
-            <div className="max-w-xl">
-              <h4 className="text-xl sm:text-2xl font-extrabold text-white">
-                Are you a Restaurant Owner?
-              </h4>
-              <p className="mt-2 text-xs sm:text-sm text-gray-300 leading-relaxed">
-                Showcase your food, attract more customers and grow your business with {BRAND.name}.
-              </p>
-              <div className="mt-5">
-                <Link
-                  to="/food-partner/register"
-                  className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95"
-                >
-                  Partner with Us →
-                </Link>
+          {!role && (
+            <div
+              data-partner-banner
+              className="rounded-2xl bg-[#18183E] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md border border-white/10"
+            >
+              <div className="max-w-xl">
+                <h4 className="text-xl sm:text-2xl font-extrabold text-white">
+                  Are you a Restaurant Owner?
+                </h4>
+                <p className="mt-2 text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  Showcase your food, attract more customers and grow your business with {BRAND.name}.
+                </p>
+                <div className="mt-5">
+                  <Link
+                    to="/food-partner/register"
+                    className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95"
+                  >
+                    Partner with Us →
+                  </Link>
+                </div>
+              </div>
+
+              <div
+                data-storefront-icon
+                className="shrink-0 flex items-center justify-center bg-white/10 p-5 rounded-2xl border border-white/10 will-change-transform"
+              >
+                <svg className="w-20 h-20 text-brand" viewBox="0 0 64 64" fill="none" stroke="currentColor">
+                  <path d="M8 24h48l-4-12H12L8 24z" fill="#E08A2B" stroke="#E08A2B" strokeWidth="2" />
+                  <path d="M8 24c0 3 4 3 4 0s4 3 4 0 4 3 4 0 4 3 4 0 4 3 4 0 4 3 4 0 4 3 4 0 4 3 4 0" stroke="white" strokeWidth="2" fill="none" />
+                  <path d="M12 24v28h40V24" stroke="white" strokeWidth="2" />
+                  <rect x="26" y="34" width="12" height="18" stroke="white" strokeWidth="2" />
+                  <rect x="16" y="32" width="7" height="10" stroke="#E08A2B" strokeWidth="2" />
+                  <rect x="41" y="32" width="7" height="10" stroke="#E08A2B" strokeWidth="2" />
+                </svg>
               </div>
             </div>
-
-            <div
-              data-storefront-icon
-              className="shrink-0 flex items-center justify-center bg-white/10 p-5 rounded-2xl border border-white/10 will-change-transform"
-            >
-              <svg className="w-20 h-20 text-brand" viewBox="0 0 64 64" fill="none" stroke="currentColor">
-                <path d="M8 24h48l-4-12H12L8 24z" fill="#E08A2B" stroke="#E08A2B" strokeWidth="2" />
-                <path d="M8 24c0 3 4 3 4 0s4 3 4 0 4 3 4 0 4 3 4 0 4 3 4 0 4 3 4 0 4 3 4 0 4 3 4 0" stroke="white" strokeWidth="2" fill="none" />
-                <path d="M12 24v28h40V24" stroke="white" strokeWidth="2" />
-                <rect x="26" y="34" width="12" height="18" stroke="white" strokeWidth="2" />
-                <rect x="16" y="32" width="7" height="10" stroke="#E08A2B" strokeWidth="2" />
-                <rect x="41" y="32" width="7" height="10" stroke="#E08A2B" strokeWidth="2" />
-              </svg>
-            </div>
-          </div>
+          )}
         </div>
       </section>
     </div>

@@ -9,18 +9,22 @@ import {
 } from "../store/apiSlice";
 import { clearAuth } from "../store/authSlice";
 import RasaRouteLogo from "../assets/images/rasaroute-logo.png";
+import LogoutConfirmModal from "./LogoutConfirmModal";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const profileRef = useRef(null);
   // const [searchQuery, setSearchQuery] = useState("");
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { role, user } = useSelector((state) => state.auth);
-  const [userLogout] = useUserLogoutMutation();
-  const [partnerLogout] = usePartnerLogoutMutation();
+  const [userLogout, { isLoading: isUserLoggingOut }] = useUserLogoutMutation();
+  const [partnerLogout, { isLoading: isPartnerLoggingOut }] =
+    usePartnerLogoutMutation();
+  const isLoggingOut = isUserLoggingOut || isPartnerLoggingOut;
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
   const closeProfileMenu = () => setProfileMenuOpen(false);
@@ -40,6 +44,12 @@ const Navbar = () => {
     user?.name?.charAt(0)?.toUpperCase() ||
     "";
 
+  const openLogoutModal = () => {
+    closeProfileMenu();
+    closeMobileMenu();
+    setLogoutModalOpen(true);
+  };
+
   const handleLogout = async () => {
     try {
       if (role === "partner") {
@@ -52,8 +62,7 @@ const Navbar = () => {
     } finally {
       dispatch(clearAuth());
       toast.success("Logged out successfully");
-      closeProfileMenu();
-      closeMobileMenu();
+      setLogoutModalOpen(false);
       navigate("/");
     }
   };
@@ -204,7 +213,7 @@ const Navbar = () => {
 
                   <button
                     type="button"
-                    onClick={handleLogout}
+                    onClick={openLogoutModal}
                     className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 transition cursor-pointer text-left"
                   >
                     <LuLogOut className="w-4 h-4" />
@@ -390,7 +399,7 @@ const Navbar = () => {
               {role ? (
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={openLogoutModal}
                   className="w-full rounded-full bg-brand py-3 text-center text-sm font-bold text-white transition hover:bg-brand-hover cursor-pointer"
                 >
                   Logout
@@ -408,6 +417,12 @@ const Navbar = () => {
           </div>
         </div>
       )}
+      <LogoutConfirmModal
+        isOpen={logoutModalOpen}
+        isLoading={isLoggingOut}
+        onCancel={() => setLogoutModalOpen(false)}
+        onConfirm={handleLogout}
+      />
     </header>
   );
 };
