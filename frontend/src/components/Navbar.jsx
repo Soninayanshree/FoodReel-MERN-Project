@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { toast } from "sonner";
 import { LuUser, LuLogOut, LuChevronDown } from "react-icons/lu";
 import {
+  useGetCurrentFoodPartnerQuery,
   useUserLogoutMutation,
   usePartnerLogoutMutation,
 } from "../store/apiSlice";
@@ -21,6 +22,9 @@ const Navbar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { role, user } = useSelector((state) => state.auth);
+  const { data: partnerProfile } = useGetCurrentFoodPartnerQuery(undefined, {
+    skip: role !== "partner",
+  });
   const [userLogout, { isLoading: isUserLoggingOut }] = useUserLogoutMutation();
   const [partnerLogout, { isLoading: isPartnerLoggingOut }] =
     usePartnerLogoutMutation();
@@ -40,9 +44,11 @@ const Navbar = () => {
   }, []);
 
   const userInitial =
+    partnerProfile?.name?.charAt(0)?.toUpperCase() ||
     user?.fullName?.charAt(0)?.toUpperCase() ||
     user?.name?.charAt(0)?.toUpperCase() ||
     "";
+  const profileImage = partnerProfile?.profileImage || user?.profileImage || "";
 
   const openLogoutModal = () => {
     closeProfileMenu();
@@ -182,8 +188,16 @@ const Navbar = () => {
                 aria-label="Account menu"
                 className="flex items-center gap-1.5 rounded-full p-1 pr-2 hover:bg-cream transition cursor-pointer"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-white text-xs font-extrabold shadow-xs">
-                  {userInitial || <LuUser className="w-4 h-4" />}
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-white text-xs font-extrabold shadow-xs overflow-hidden">
+                  {profileImage ? (
+                    <img
+                      src={profileImage}
+                      alt={partnerProfile?.name || user?.fullName || user?.name || "Profile"}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    userInitial || <LuUser className="w-4 h-4" />
+                  )}
                 </span>
                 <LuChevronDown
                   className={`w-4 h-4 text-navy/70 transition-transform ${profileMenuOpen ? "rotate-180" : ""
@@ -239,9 +253,17 @@ const Navbar = () => {
             <Link
               to="/profile"
               aria-label="View Profile"
-              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full bg-navy text-white text-xs font-extrabold"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full bg-navy text-white text-xs font-extrabold overflow-hidden"
             >
-              {userInitial || <LuUser className="w-4 h-4" />}
+              {profileImage ? (
+                <img
+                  src={profileImage}
+                  alt={partnerProfile?.name || user?.fullName || user?.name || "Profile"}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                userInitial || <LuUser className="w-4 h-4" />
+              )}
             </Link>
           ) : (
             <Link

@@ -27,10 +27,12 @@ import {
 import {
   apiSlice,
   useGetCurrentFoodPartnerQuery,
+  useUpdateCurrentFoodPartnerMutation,
   usePartnerLogoutMutation,
 } from "../../store/apiSlice";
-import { clearAuth } from "../../store/authSlice";
+import { clearAuth, setAuth } from "../../store/authSlice";
 import { BRAND } from "../../config/brand";
+import LogoutConfirmModal from "../../components/LogoutConfirmModal";
 import CreateFood from "./CreateFood";
 import MyReels from "./MyReels";
 
@@ -101,10 +103,13 @@ const PartnerDashboard = () => {
 
   const [activeTab, setActiveTab] = useState("overview");
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
   const { data: partnerProfile } = useGetCurrentFoodPartnerQuery(undefined, {
     skip: !isPartner,
   });
+  const [updateCurrentFoodPartner, { isLoading: isUpdatingProfile }] =
+    useUpdateCurrentFoodPartnerMutation();
   const [partnerLogout, { isLoading: isLoggingOut }] = usePartnerLogoutMutation();
 
   const partnerId = partnerProfile?._id || user?._id || user?.id || "";
@@ -112,7 +117,7 @@ const PartnerDashboard = () => {
     partnerProfile?.name || user?.name || user?.fullName || "Food Partner";
   const partnerInitial = partnerName.charAt(0).toUpperCase() || "P";
 
-  // My Profile edit form state (UI-ready)
+  // My Profile edit form state
   const [profileForm, setProfileForm] = useState({
     name: "",
     email: "",
@@ -120,6 +125,7 @@ const PartnerDashboard = () => {
     address: "",
   });
   const [profileImagePreview, setProfileImagePreview] = useState("");
+  const [profileImageFile, setProfileImageFile] = useState(null);
 
   useEffect(() => {
     const source = partnerProfile || user;
@@ -159,6 +165,7 @@ const PartnerDashboard = () => {
       dispatch(clearAuth());
       dispatch(apiSlice.util.resetApiState());
       toast.success("Logged out successfully");
+      setLogoutModalOpen(false);
       navigate("/auth");
     }
   };
@@ -170,6 +177,11 @@ const PartnerDashboard = () => {
       toast.error("Please select a valid image file (JPG, PNG, or WebP).");
       return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be 5 MB or less.");
+      return;
+    }
+    setProfileImageFile(file);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -179,9 +191,45 @@ const PartnerDashboard = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleProfileSave = (e) => {
+  const handleProfileSave = async (e) => {
     e.preventDefault();
-    toast.info("Profile edit UI is ready. Connect profile update API to save changes.");
+    if (isUpdatingProfile) return;
+
+    const trimmedName = profileForm.name.trim();
+    const trimmedContact = profileForm.contact.trim();
+    const trimmedAddress = profileForm.address.trim();
+
+    if (trimmedName.length < 2) {
+      toast.error("Restaurant name must be at least 2 characters.");
+      return;
+    }
+    if (trimmedContact.length < 5) {
+      toast.error("Please enter a valid contact number.");
+      return;
+    }
+    if (trimmedAddress.length < 3) {
+      toast.error("Please enter a valid address.");
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("name", trimmedName);
+      formData.append("contact", trimmedContact);
+      formData.append("address", trimmedAddress);
+      if (profileImageFile) {
+        formData.append("profileImage", profileImageFile);
+      }
+
+      const response = await updateCurrentFoodPartner(formData).unwrap();
+      if (response?.foodPartner) {
+        dispatch(setAuth({ role: "partner", user: response.foodPartner }));
+      }
+      setProfileImageFile(null);
+      toast.success(response?.message || "Food partner profile updated successfully");
+    } catch (err) {
+      toast.error(err?.data?.message || "Failed to update profile.");
+    }
   };
 
   if (!isPartner) {
@@ -222,8 +270,16 @@ const PartnerDashboard = () => {
       <div>
         <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="h-9 w-9 rounded-xl bg-brand text-white flex items-center justify-center font-extrabold text-base shrink-0 shadow-xs">
-              {partnerInitial}
+            <div className="h-9 w-9 rounded-xl bg-brand text-white flex items-center justify-center font-extrabold text-base shrink-0 shadow-xs overflow-hidden">
+              {partnerProfile?.profileImage ? (
+                <img
+                  src={partnerProfile.profileImage}
+                  alt={partnerName}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                partnerInitial
+              )}
             </div>
             <div className="min-w-0">
               <p className="text-sm font-extrabold tracking-tight text-white truncate">
@@ -288,7 +344,7 @@ const PartnerDashboard = () => {
         <button
           type="button"
           disabled={isLoggingOut}
-          onClick={handleLogout}
+          onClick={() => setLogoutModalOpen(true)}
           className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-200 hover:bg-rose-500/15 hover:text-white transition cursor-pointer disabled:opacity-60"
         >
           <LuLogOut className="w-4 h-4 shrink-0" />
@@ -571,11 +627,10 @@ const PartnerDashboard = () => {
                         <input
                           type="email"
                           value={profileForm.email}
-                          onChange={(e) =>
-                            setProfileForm((prev) => ({ ...prev, email: e.target.value }))
-                          }
+                          readOnly
+                          disabled
                           placeholder="Email address"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[var(--color-border)] text-sm text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-cream-light/60 text-sm text-muted-text cursor-not-allowed outline-none"
                         />
                       </div>
                     </div>
@@ -620,9 +675,10 @@ const PartnerDashboard = () => {
                   <div className="pt-2 flex justify-end">
                     <button
                       type="submit"
-                      className="px-6 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-xs transition cursor-pointer"
+                      disabled={isUpdatingProfile}
+                      className="px-6 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-xs transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      Save Profile Changes
+                      {isUpdatingProfile ? "Saving..." : "Save Profile Changes"}
                     </button>
                   </div>
                 </form>
@@ -631,6 +687,13 @@ const PartnerDashboard = () => {
           )}
         </div>
       </main>
+
+      <LogoutConfirmModal
+        isOpen={logoutModalOpen}
+        isLoading={isLoggingOut}
+        onCancel={() => setLogoutModalOpen(false)}
+        onConfirm={handleLogout}
+      />
     </div>
   );
 };

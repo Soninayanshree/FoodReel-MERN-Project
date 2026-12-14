@@ -138,6 +138,45 @@ const contactEnquirySchema = z.object({
   }),
 });
 
+// User profile update validation
+const updateUserProfileSchema = z.object({
+  body: z
+    .object({
+      fullName: z
+        .string({ required_error: "Full name is required" })
+        .trim()
+        .min(2, "Full name must be at least 2 characters")
+        .max(80, "Full name must be under 80 characters"),
+    })
+    .strict(),
+});
+
+// Food partner profile update validation
+const updateFoodPartnerProfileSchema = z.object({
+  body: z
+    .object({
+      name: z
+        .string()
+        .trim()
+        .min(2, "Restaurant name must be at least 2 characters")
+        .max(80, "Restaurant name must be under 80 characters")
+        .optional(),
+      contact: z
+        .string()
+        .trim()
+        .min(5, "Contact number must be at least 5 characters")
+        .max(20, "Contact number must be under 20 characters")
+        .optional(),
+      address: z
+        .string()
+        .trim()
+        .min(3, "Address must be at least 3 characters")
+        .max(200, "Address must be under 200 characters")
+        .optional(),
+    })
+    .strict(),
+});
+
 module.exports = {
   registerFoodPartnerSchema,
   loginFoodPartnerSchema,
@@ -150,4 +189,6 @@ module.exports = {
   addCommentSchema,
   foodIdParamsSchema,
   contactEnquirySchema,
+  updateUserProfileSchema,
+  updateFoodPartnerProfileSchema,
 };

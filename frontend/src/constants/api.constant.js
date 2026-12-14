@@ -8,10 +8,12 @@ export const API_ENDPOINTS = {
     USER_LOGIN: "/auth/user/login",
     USER_LOGOUT: "/auth/user/logout",
     USER_ME: "/auth/user/me",
+    USER_UPDATE_ME: "/auth/user/me",
     PARTNER_REGISTER: "/auth/food-partner/register",
     PARTNER_LOGIN: "/auth/food-partner/login",
     PARTNER_LOGOUT: "/auth/food-partner/logout",
     PARTNER_ME: "/auth/food-partner/me",
+    PARTNER_UPDATE_ME: "/auth/food-partner/me",
   },
 
   FOOD: {

@@ -93,10 +93,26 @@ export const apiSlice = createApi({
       transformResponse: (response) => response.user,
       providesTags: ["Me"],
     }),
+    updateCurrentUser: builder.mutation({
+      query: (body) => ({
+        url: API_ENDPOINTS.AUTH.USER_UPDATE_ME,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Me"],
+    }),
     getCurrentFoodPartner: builder.query({
       query: () => API_ENDPOINTS.AUTH.PARTNER_ME,
       transformResponse: (response) => response.foodPartner,
       providesTags: ["Me"],
+    }),
+    updateCurrentFoodPartner: builder.mutation({
+      query: (body) => ({
+        url: API_ENDPOINTS.AUTH.PARTNER_UPDATE_ME,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Me", "Partner"],
     }),
 
     // --- FOOD / REELS ---
@@ -250,7 +266,9 @@ export const {
   useUserLogoutMutation,
   usePartnerLogoutMutation,
   useGetCurrentUserQuery,
+  useUpdateCurrentUserMutation,
   useGetCurrentFoodPartnerQuery,
+  useUpdateCurrentFoodPartnerMutation,
   useGetFoodsQuery,
   useGetMyReelsQuery,
   useGetFoodByIdQuery,

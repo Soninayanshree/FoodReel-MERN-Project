@@ -103,8 +103,16 @@ const Profile = () => {
                 
                 {/* Left: Avatar + Name + Contact Details */}
                 <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-[3px] border-brand bg-cream flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-brand-deep shrink-0">
-                    {initial}
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-[3px] border-brand bg-cream flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-brand-deep shrink-0 overflow-hidden">
+                    {profile.profileImage ? (
+                      <img
+                        src={profile.profileImage}
+                        alt={profile.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      initial
+                    )}
                   </div>
 
                   <div className="min-w-0 space-y-1.5">
