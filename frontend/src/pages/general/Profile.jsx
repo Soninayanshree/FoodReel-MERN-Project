@@ -1,5 +1,6 @@
 import React from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import {
   LuMapPin,
   LuPhone,
@@ -14,6 +15,12 @@ import { useGetPartnerProfileQuery } from "../../store/apiSlice";
 
 const Profile = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const { role } = useSelector((state) => state.auth);
+  const isPartnerReturn = role === "partner" || location.state?.from === "dashboard";
+  const backTo = isPartnerReturn ? "/dashboard" : "/reels";
+  const backLabel = isPartnerReturn ? "Back to Dashboard" : "Back to Food Reels";
+
   const { data: profile, isLoading, error } = useGetPartnerProfileQuery(id, {
     skip: !id,
   });
@@ -30,11 +37,11 @@ const Profile = () => {
         {/* Back link */}
         <div className="mb-5">
           <Link
-            to="/reels"
+            to={backTo}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-navy/75 hover:text-brand-deep transition"
           >
             <LuArrowLeft className="w-4 h-4" />
-            <span>Back to Food Reels</span>
+            <span>{backLabel}</span>
           </Link>
         </div>
 

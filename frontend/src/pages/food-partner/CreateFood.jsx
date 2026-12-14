@@ -13,9 +13,10 @@ import { useCreateFoodMutation } from "../../store/apiSlice";
 const MAX_FILE_SIZE_MB = 50;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
-const CreateFood = () => {
+const CreateFood = ({ embedded = false, onSuccess }) => {
   const [foodName, setFoodName] = useState("");
   const [description, setDescription] = useState("");
+  const [status, setStatus] = useState("published");
   const [video, setVideo] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [isDragging, setIsDragging] = useState(false);
@@ -113,18 +114,24 @@ const CreateFood = () => {
       const formData = new FormData();
       formData.append("name", foodName);
       formData.append("description", description);
+      formData.append("status", status);
       formData.append("video", video);
 
       await createFood(formData).unwrap();
       setUploadProgress(100);
 
-      toast.success("Food reel published!");
+      toast.success(status === "draft" ? "Reel saved as draft!" : "Food reel published!");
       setMessage("Food item added successfully!");
       setFoodName("");
       setDescription("");
+      setStatus("published");
       handleRemoveVideo();
 
-      navigate("/");
+      if (embedded) {
+        onSuccess?.();
+      } else {
+        navigate("/my-reels");
+      }
     } catch (error) {
       const errMsg = error?.data?.message || "Failed to upload. Try again!";
       setMessage(errMsg);
@@ -133,9 +140,12 @@ const CreateFood = () => {
     }
   };
 
-  return (
-    <div className="min-h-[calc(100dvh-72px)] flex items-center justify-center bg-cream px-4 py-6 sm:py-8">
-      <div className="w-full max-w-4xl bg-white p-6 sm:p-8 rounded-2xl border border-[var(--color-border)] shadow-md">
+  const cardContent = (
+    <div
+      className={`w-full bg-white p-6 sm:p-8 rounded-2xl border border-[var(--color-border)] ${
+        embedded ? "shadow-xs" : "max-w-4xl shadow-md"
+      }`}
+    >
         
         {/* Header */}
         <div className="mb-6 pb-5 border-b border-[var(--color-border)]">
@@ -194,12 +204,41 @@ const CreateFood = () => {
               />
             </div>
 
+            <div>
+              <label className="block mb-2 text-sm font-semibold text-navy">
+                Visibility Status
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { value: "published", label: "Published" },
+                  { value: "featured", label: "Featured" },
+                  { value: "draft", label: "Draft" },
+                ].map((opt) => {
+                  const active = status === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setStatus(opt.value)}
+                      className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                        active
+                          ? "bg-navy text-white border-navy shadow-xs"
+                          : "bg-cream-light text-navy border-[var(--color-border)] hover:border-brand"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <button
               type="submit"
               disabled={loading}
               className="w-full py-3.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-60"
             >
-              {loading ? "Uploading..." : "Publish Reel"}
+              {loading ? "Uploading..." : status === "draft" ? "Save as Draft" : "Publish Reel"}
             </button>
           </div>
 
@@ -325,6 +364,15 @@ const CreateFood = () => {
           </div>
         </form>
       </div>
+  );
+
+  if (embedded) {
+    return cardContent;
+  }
+
+  return (
+    <div className="min-h-[calc(100dvh-72px)] flex items-center justify-center bg-cream px-4 py-6 sm:py-8">
+      {cardContent}
     </div>
   );
 };

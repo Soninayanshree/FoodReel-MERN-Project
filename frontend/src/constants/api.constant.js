@@ -16,7 +16,11 @@ export const API_ENDPOINTS = {
 
   FOOD: {
     GET_ALL: "/food",
+    MY_REELS: "/food/my-reels",
+    GET_BY_ID: (id) => `/food/${id}`,
     CREATE: "/food",
+    UPDATE: (id) => `/food/${id}`,
+    DELETE: (id) => `/food/${id}`,
     LIKE: "/food/like",
     SAVE: "/food/save",
     GET_SAVED: "/food/save",
@@ -29,5 +33,9 @@ export const API_ENDPOINTS = {
 
   FOOD_PARTNER: {
     GET_BY_ID: (id) => `/food-partner/${id}`,
+  },
+
+  CONTACT: {
+    SUBMIT: "/contact",
   },
 };

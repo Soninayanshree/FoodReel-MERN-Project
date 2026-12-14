@@ -117,6 +117,27 @@ const foodIdParamsSchema = z.object({
   }),
 });
 
+// Contact enquiry validation
+const contactEnquirySchema = z.object({
+  body: z.object({
+    name: z
+      .string({ required_error: "Name is required" })
+      .trim()
+      .min(2, "Name must be at least 2 characters"),
+    email: z
+      .string({ required_error: "Email is required" })
+      .trim()
+      .email("Please enter a valid email address"),
+    subject: z.enum(["General Enquiry", "Partnership", "Feedback", "Other"], {
+      errorMap: () => ({ message: "Please select a valid subject" }),
+    }),
+    message: z
+      .string({ required_error: "Message is required" })
+      .trim()
+      .min(10, "Message must be at least 10 characters"),
+  }),
+});
+
 module.exports = {
   registerFoodPartnerSchema,
   loginFoodPartnerSchema,
@@ -128,4 +149,5 @@ module.exports = {
   foodIdBodySchema,
   addCommentSchema,
   foodIdParamsSchema,
+  contactEnquirySchema,
 };

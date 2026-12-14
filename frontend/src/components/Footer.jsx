@@ -43,9 +43,9 @@ const Footer = () => {
           className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-gray-300"
           aria-label="Footer navigation"
         >
-          <Link to="/about" className="transition-colors hover:text-brand">
+          {/* <Link to="/about" className="transition-colors hover:text-brand">
             About
-          </Link>
+          </Link> */}
 
           <Link to="/privacy" className="transition-colors hover:text-brand">
             Privacy

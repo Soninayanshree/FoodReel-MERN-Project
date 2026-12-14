@@ -24,7 +24,13 @@ const fetchPaginatedFoods = async (filter, query) => {
   const searchTerm = (query.q || query.search || "").trim();
   if (searchTerm) {
     const regex = new RegExp(escapeRegex(searchTerm), "i");
-    queryFilter.$or = [{ name: regex }, { description: regex }];
+    const searchOr = [{ name: regex }, { description: regex }];
+    if (queryFilter.$or) {
+      queryFilter.$and = [{ $or: queryFilter.$or }, { $or: searchOr }];
+      delete queryFilter.$or;
+    } else {
+      queryFilter.$or = searchOr;
+    }
   }
 
   const [foodItems, totalItems] = await Promise.all([
@@ -104,11 +110,17 @@ const getFoodItems = asyncHandler(async (req, res) => {
     throw new ApiError(403, "Draft reels are not publicly accessible");
   }
 
-  const filter = {
-    status: status
-      ? status
-      : { $in: [FOOD_STATUS.PUBLISHED, FOOD_STATUS.FEATURED] },
-  };
+  // Include legacy reels without a status field alongside published/featured reels
+  const filter = status
+    ? status === FOOD_STATUS.PUBLISHED
+      ? {
+          $or: [
+            { status: FOOD_STATUS.PUBLISHED },
+            { status: { $exists: false } },
+          ],
+        }
+      : { status }
+    : { status: { $ne: FOOD_STATUS.DRAFT } };
 
   const result = await fetchPaginatedFoods(filter, req.query);
 

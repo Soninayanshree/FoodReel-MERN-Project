@@ -145,10 +145,14 @@ const Navbar = () => {
           )}
 
           {role === "partner" && (
-            <NavLink to="/create-food" className={navLinkClass}>
-              Create Food
+            <NavLink to="/dashboard" className={navLinkClass}>
+              Dashboard
             </NavLink>
           )}
+
+          <NavLink to="/contact" className={navLinkClass}>
+            Contact Us
+          </NavLink>
         </nav>
 
         {/* Desktop Search */}
@@ -335,7 +339,7 @@ const Navbar = () => {
 
               {role === "partner" && (
                 <NavLink
-                  to="/create-food"
+                  to="/dashboard"
                   onClick={closeMobileMenu}
                   className={({ isActive }) =>
                     `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
@@ -344,7 +348,7 @@ const Navbar = () => {
                     }`
                   }
                 >
-                  Create Food
+                  Dashboard
                 </NavLink>
               )}
 
@@ -362,6 +366,19 @@ const Navbar = () => {
                   Profile
                 </NavLink>
               )}
+
+              <NavLink
+                to="/contact"
+                onClick={closeMobileMenu}
+                className={({ isActive }) =>
+                  `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
+                    ? "bg-cream text-brand"
+                    : "text-navy hover:bg-cream/70"
+                  }`
+                }
+              >
+                Contact Us
+              </NavLink>
             </nav>
 
             {/* Authentication */}

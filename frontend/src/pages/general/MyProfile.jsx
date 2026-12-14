@@ -239,6 +239,13 @@ const MyProfile = () => {
                     <span>Create Food Reel</span>
                   </Link>
                   <Link
+                    to="/my-reels"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-cream border border-[var(--color-border)] text-navy font-bold text-xs sm:text-sm transition"
+                  >
+                    <LuClapperboard className="w-4 h-4 text-brand-deep" />
+                    <span>Manage My Reels</span>
+                  </Link>
+                  <Link
                     to="/reels"
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-cream border border-[var(--color-border)] text-navy font-bold text-xs sm:text-sm transition"
                   >
