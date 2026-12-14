@@ -140,7 +140,7 @@ const Navbar = () => {
 
           {role === "user" && (
             <NavLink to="/saved" className={navLinkClass}>
-              Saved Reels
+              My Collections
             </NavLink>
           )}
 
@@ -150,9 +150,11 @@ const Navbar = () => {
             </NavLink>
           )}
 
-          <NavLink to="/contact" className={navLinkClass}>
-            Contact Us
-          </NavLink>
+          {!role && (
+            <NavLink to="/contact" className={navLinkClass}>
+              Contact Us
+            </NavLink>
+          )}
         </nav>
 
         {/* Desktop Search */}
@@ -367,18 +369,20 @@ const Navbar = () => {
                 </NavLink>
               )}
 
-              <NavLink
-                to="/contact"
-                onClick={closeMobileMenu}
-                className={({ isActive }) =>
-                  `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
-                    ? "bg-cream text-brand"
-                    : "text-navy hover:bg-cream/70"
-                  }`
-                }
-              >
-                Contact Us
-              </NavLink>
+              {!role && (
+                <NavLink
+                  to="/contact"
+                  onClick={closeMobileMenu}
+                  className={({ isActive }) =>
+                    `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
+                      ? "bg-cream text-brand"
+                      : "text-navy hover:bg-cream/70"
+                    }`
+                  }
+                >
+                  Contact Us
+                </NavLink>
+              )}
             </nav>
 
             {/* Authentication */}
