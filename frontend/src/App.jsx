@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { Toaster } from "sonner";
 import "sonner/dist/styles.css";
 import AppRoutes from "./routes/AppRoutes.jsx";
-import CustomCursor from "./components/CustomCursor.jsx";
+// import CustomCursor from "./components/CustomCursor.jsx";
 import {
   useGetCurrentFoodPartnerQuery,
   useGetCurrentUserQuery,
@@ -28,7 +28,7 @@ function App() {
           },
         }}
       />
-      <CustomCursor />
+      {/* <CustomCursor /> */}
       <AppRoutes />
     </>
   );

@@ -123,7 +123,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
         }).unwrap();
         dispatch(setAuth({ role: "partner", user: res?.foodPartner || null }));
         toast.success("Welcome back, Partner!");
-        navigate("/create-food");
+        navigate("/dashboard", { replace: true });
       } else if (isRegister && !isPartner) {
         const res = await userRegister({
           fullName: name.trim(),
@@ -143,7 +143,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
         }).unwrap();
         dispatch(setAuth({ role: "partner", user: res?.foodPartner || null }));
         toast.success("Restaurant registered successfully!");
-        navigate("/create-food");
+        navigate("/dashboard", { replace: true });
       }
     } catch (err) {
       const errMsg =

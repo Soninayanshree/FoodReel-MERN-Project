@@ -1,5 +1,6 @@
 import React from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 
 import AuthPage from '../pages/auth/AuthPage'
 import MainLayout from '../layouts/MainLayout'
@@ -12,6 +13,20 @@ import CreateFood from '../pages/food-partner/CreateFood'
 import MyReels from '../pages/food-partner/MyReels'
 import PartnerDashboard from '../pages/food-partner/PartnerDashboard'
 import LandingPage from '../pages/landing/LandingPage'
+
+const PartnerRoute = ({ children }) => {
+  const { role } = useSelector((state) => state.auth);
+
+  if (!role) {
+    return <Navigate to="/food-partner/login" replace />;
+  }
+
+  if (role !== "partner") {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
 
 const AppRoutes = () => {
   return (
@@ -26,8 +41,15 @@ const AppRoutes = () => {
         <Route path="/food-partner/register" element={<AuthPage initialMode="register" initialRole="partner" />} />
         <Route path="/food-partner/login" element={<AuthPage initialMode="login" initialRole="partner" />} />
 
-        {/* Dedicated Food Partner Dashboard (standalone sidebar layout) */}
-        <Route path="/dashboard" element={<PartnerDashboard />} />
+        {/* Dedicated Food Partner Dashboard (standalone sidebar layout, partner-only) */}
+        <Route
+          path="/dashboard"
+          element={
+            <PartnerRoute>
+              <PartnerDashboard />
+            </PartnerRoute>
+          }
+        />
 
         <Route element={<MainLayout />}>
           {/* Public website routes */}
