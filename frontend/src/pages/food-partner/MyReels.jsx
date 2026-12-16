@@ -3,18 +3,16 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "sonner";
 import {
-  LuBookmark,
   LuChevronLeft,
   LuChevronRight,
   LuClapperboard,
-  LuHeart,
-  LuMessageCircle,
-  LuPencil,
+  LuLayoutGrid,
+  LuLayoutList,
   LuPlus,
   LuSearch,
-  LuTrash2,
   LuX,
 } from "react-icons/lu";
+import ReelManagementCard from "./dashboard/ReelManagementCard";
 import {
   useDeleteFoodMutation,
   useGetMyReelsQuery,
@@ -29,9 +27,21 @@ const STATUS_TABS = [
 ];
 
 const STATUS_BADGE_STYLES = {
-  published: "bg-emerald-500/90 text-white",
-  featured: "bg-brand text-white",
-  draft: "bg-navy/85 text-white",
+  published: {
+    pill: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+    dot: "bg-emerald-500",
+    label: "Published",
+  },
+  featured: {
+    pill: "bg-[#FBF1DC] text-[#B35E08] border-[#E08A2B]/35",
+    dot: "bg-[#E08A2B]",
+    label: "Featured",
+  },
+  draft: {
+    pill: "bg-amber-50 text-[#B35E08] border-amber-200/80",
+    dot: "bg-[#E08A2B]",
+    label: "Draft",
+  },
 };
 
 const MyReels = ({ embedded = false, onCreateClick }) => {
@@ -39,6 +49,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
   const isPartner = role === "partner";
 
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState("grid"); // "grid" | "list"
   const [statusFilter, setStatusFilter] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -156,7 +167,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
 
   const content = (
     <>
-      <div className={embedded ? "" : "max-w-7xl mx-auto"}>
+      <div className={embedded ? "" : "w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"}>
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
@@ -217,24 +228,62 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {STATUS_TABS.map((tab) => {
-              const active = statusFilter === tab.value;
-              return (
-                <button
-                  key={tab.value || "all"}
-                  type="button"
-                  onClick={() => handleStatusChange(tab.value)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                    active
-                      ? "bg-navy text-white shadow-xs"
-                      : "bg-cream-light text-navy border border-[var(--color-border)] hover:border-brand"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {STATUS_TABS.map((tab) => {
+                const active = statusFilter === tab.value;
+                return (
+                  <button
+                    key={tab.value || "all"}
+                    type="button"
+                    onClick={() => handleStatusChange(tab.value)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                      active
+                        ? "bg-navy text-white shadow-xs"
+                        : "bg-cream-light text-navy border border-[var(--color-border)] hover:border-brand"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Card / List View Switcher */}
+            <div
+              className="inline-flex items-center rounded-xl bg-cream-light p-1 border border-[var(--color-border)]"
+              role="group"
+              aria-label="View mode"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                aria-label="Card view"
+                title="Card view"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  viewMode === "grid"
+                    ? "bg-white text-navy shadow-2xs"
+                    : "text-muted-text hover:text-navy"
+                }`}
+              >
+                <LuLayoutGrid className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                aria-label="List view"
+                title="List view"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  viewMode === "list"
+                    ? "bg-white text-navy shadow-2xs"
+                    : "text-muted-text hover:text-navy"
+                }`}
+              >
+                <LuLayoutList className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">List</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -244,13 +293,13 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-2xl border border-[var(--color-border)] overflow-hidden animate-pulse"
+                className="bg-white rounded-2xl border border-[var(--color-border)] p-3.5 overflow-hidden animate-pulse"
               >
-                <div className="aspect-[9/12] bg-cream-light" />
-                <div className="p-4 space-y-2.5">
+                <div className="aspect-[16/10] rounded-xl bg-cream-light" />
+                <div className="pt-3 space-y-2">
                   <div className="h-4 bg-cream-light rounded w-2/3" />
                   <div className="h-3 bg-cream-light rounded w-full" />
-                  <div className="h-8 bg-cream-light rounded-xl w-full mt-3" />
+                  <div className="h-9 bg-cream-light rounded-xl w-full mt-3" />
                 </div>
               </div>
             ))}
@@ -289,107 +338,47 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
           </div>
         ) : (
           <>
-            <div
-              className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 transition-opacity ${
-                isFetching ? "opacity-70" : "opacity-100"
-              }`}
-            >
-              {reels.map((reel) => {
-                const statusKey = reel.status || "published";
-                const badgeClass =
-                  STATUS_BADGE_STYLES[statusKey] || STATUS_BADGE_STYLES.published;
-
-                return (
-                  <div
+            {viewMode === "list" ? (
+              <div
+                className={`bg-white rounded-2xl border border-[#E8DFCE] divide-y divide-[#E8DFCE] shadow-[0_4px_16px_rgba(38,38,90,0.04)] transition-opacity ${
+                  isFetching ? "opacity-70" : "opacity-100"
+                }`}
+              >
+                {reels.map((reel) => (
+                  <ReelManagementCard
                     key={reel._id}
-                    className="bg-white rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-xs flex flex-col"
-                  >
-                    <div className="relative aspect-[9/12] bg-navy/95 overflow-hidden">
-                      <video
-                        src={reel.video}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        controls
-                        className="w-full h-full object-cover"
-                      />
-                      <span
-                        className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide shadow-xs ${badgeClass}`}
-                      >
-                        {statusKey}
-                      </span>
-                    </div>
-
-                    <div className="p-4 flex flex-col flex-1">
-                      <h3 className="text-base font-bold text-navy line-clamp-1 mb-1">
-                        {reel.name}
-                      </h3>
-                      <p className="text-xs text-muted-text line-clamp-2 mb-3 flex-1">
-                        {reel.description}
-                      </p>
-
-                      <div className="flex items-center gap-4 text-xs font-semibold text-muted-text pb-3 mb-3 border-b border-[var(--color-border)]">
-                        <span className="inline-flex items-center gap-1">
-                          <LuHeart className="w-3.5 h-3.5 text-brand-deep" />
-                          {reel.likeCount ?? 0}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <LuBookmark className="w-3.5 h-3.5 text-navy" />
-                          {reel.savesCount ?? 0}
-                        </span>
-                        {typeof reel.commentsCount === "number" && (
-                          <span className="inline-flex items-center gap-1">
-                            <LuMessageCircle className="w-3.5 h-3.5 text-navy" />
-                            {reel.commentsCount}
-                          </span>
-                        )}
-                      </div>
-
-                      {deletingId === reel._id ? (
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={isDeleting}
-                            onClick={() => handleConfirmDelete(reel._id)}
-                            className="flex-1 py-2 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60"
-                          >
-                            {isDeleting ? "Deleting..." : "Confirm Delete"}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={isDeleting}
-                            onClick={() => setDeletingId(null)}
-                            className="py-2 px-3 rounded-xl border border-[var(--color-border)] bg-cream-light text-navy text-xs font-bold hover:bg-cream transition cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(reel)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-cream-light hover:bg-cream border border-[var(--color-border)] text-navy text-xs font-bold transition cursor-pointer"
-                          >
-                            <LuPencil className="w-3.5 h-3.5" />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeletingId(reel._id)}
-                            aria-label={`Delete ${reel.name}`}
-                            className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition cursor-pointer"
-                          >
-                            <LuTrash2 className="w-3.5 h-3.5" />
-                            Delete
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                    reel={reel}
+                    viewMode="list"
+                    isDeleting={isDeleting}
+                    isConfirmingDelete={deletingId === reel._id}
+                    onEdit={openEditModal}
+                    onRequestDelete={setDeletingId}
+                    onConfirmDelete={handleConfirmDelete}
+                    onCancelDelete={() => setDeletingId(null)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div
+                className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 transition-opacity ${
+                  isFetching ? "opacity-70" : "opacity-100"
+                }`}
+              >
+                {reels.map((reel) => (
+                  <ReelManagementCard
+                    key={reel._id}
+                    reel={reel}
+                    viewMode="grid"
+                    isDeleting={isDeleting}
+                    isConfirmingDelete={deletingId === reel._id}
+                    onEdit={openEditModal}
+                    onRequestDelete={setDeletingId}
+                    onConfirmDelete={handleConfirmDelete}
+                    onCancelDelete={() => setDeletingId(null)}
+                  />
+                ))}
+              </div>
+            )}
 
             {/* Pagination */}
             {pagination.totalPages > 1 && (
@@ -516,7 +505,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
   }
 
   return (
-    <div className="min-h-[calc(100dvh-72px)] bg-cream px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-[calc(100dvh-72px)] bg-cream py-6 sm:py-8">
       {content}
     </div>
   );

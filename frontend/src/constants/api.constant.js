@@ -35,6 +35,7 @@ export const API_ENDPOINTS = {
 
   FOOD_PARTNER: {
     GET_BY_ID: (id) => `/food-partner/${id}`,
+    DASHBOARD: "/food-partner/dashboard",
   },
 
   CONTACT: {

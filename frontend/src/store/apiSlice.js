@@ -39,7 +39,7 @@ const baseQueryWithAuth = async (args, api, extraOptions) => {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithAuth,
-  tagTypes: ["Food", "MyReels", "Comment", "Partner", "Saved", "Me"],
+  tagTypes: ["Food", "MyReels", "Comment", "Partner", "Saved", "Me", "Dashboard"],
   endpoints: (builder) => ({
     // --- AUTH ---
     userLogin: builder.mutation({
@@ -160,7 +160,7 @@ export const apiSlice = createApi({
           },
         };
       },
-      invalidatesTags: ["Food", "MyReels"],
+      invalidatesTags: ["Food", "MyReels", "Dashboard"],
     }),
     updateFood: builder.mutation({
       query: ({ id, ...body }) => ({
@@ -171,6 +171,7 @@ export const apiSlice = createApi({
       invalidatesTags: (result, error, { id }) => [
         "Food",
         "MyReels",
+        "Dashboard",
         { type: "Food", id },
       ],
     }),
@@ -179,7 +180,7 @@ export const apiSlice = createApi({
         url: API_ENDPOINTS.FOOD.DELETE(id),
         method: "DELETE",
       }),
-      invalidatesTags: ["Food", "MyReels", "Saved"],
+      invalidatesTags: ["Food", "MyReels", "Saved", "Dashboard"],
     }),
     likeFood: builder.mutation({
       query: (foodId) => ({
@@ -247,6 +248,16 @@ export const apiSlice = createApi({
       providesTags: (result, error, id) => [{ type: "Partner", id }],
     }),
 
+    // --- PARTNER DASHBOARD ---
+    getFoodPartnerDashboard: builder.query({
+      query: () => API_ENDPOINTS.FOOD_PARTNER.DASHBOARD,
+      transformResponse: (response) => ({
+        stats: response.stats,
+        recentReels: response.recentReels || [],
+      }),
+      providesTags: ["Dashboard"],
+    }),
+
     // --- CONTACT ---
     submitContactEnquiry: builder.mutation({
       query: (body) => ({
@@ -281,5 +292,6 @@ export const {
   useGetCommentsQuery,
   useAddCommentMutation,
   useGetPartnerProfileQuery,
+  useGetFoodPartnerDashboardQuery,
   useSubmitContactEnquiryMutation,
 } = apiSlice;

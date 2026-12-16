@@ -140,14 +140,9 @@ const CreateFood = ({ embedded = false, onSuccess }) => {
     }
   };
 
-  const cardContent = (
-    <div
-      className={`w-full bg-white p-6 sm:p-8 rounded-2xl border border-[var(--color-border)] ${
-        embedded ? "shadow-xs" : "max-w-4xl shadow-md"
-      }`}
-    >
-        
-        {/* Header */}
+  const formCard = (
+    <div className="w-full bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DFCE] shadow-[0_4px_20px_rgba(38,38,90,0.04)]">
+      {embedded && (
         <div className="mb-6 pb-5 border-b border-[var(--color-border)]">
           <p className="text-xs font-extrabold uppercase tracking-wider text-brand-deep mb-1.5">
             Make Every Bite a Story.
@@ -164,12 +159,13 @@ const CreateFood = ({ embedded = false, onSuccess }) => {
             Share your delicious creations and help food lovers discover your restaurant.
           </p>
         </div>
+      )}
 
-        {message && (
-          <p className="mb-5 rounded-xl bg-cream px-4 py-2.5 text-center text-sm font-semibold text-brand-deep">
-            {message}
-          </p>
-        )}
+      {message && (
+        <p className="mb-5 rounded-xl bg-cream px-4 py-2.5 text-center text-sm font-semibold text-brand-deep">
+          {message}
+        </p>
+      )}
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           {/* Left Column: Food Name, Description & Publish Reel Button */}
@@ -367,12 +363,28 @@ const CreateFood = ({ embedded = false, onSuccess }) => {
   );
 
   if (embedded) {
-    return cardContent;
+    return formCard;
   }
 
   return (
-    <div className="min-h-[calc(100dvh-72px)] flex items-center justify-center bg-cream px-4 py-6 sm:py-8">
-      {cardContent}
+    <div className="min-h-[calc(100dvh-72px)] bg-gradient-to-b from-[#FDF8EE] via-[#FBF1DC]/45 to-[#FDF8EE] py-6 sm:py-8">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Page Header aligned with PartnerDashboard & MyReels */}
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-brand-deep mb-1 flex items-center gap-1.5">
+            <LuClapperboard className="w-3.5 h-3.5" />
+            <span>Make Every Bite a Story.</span>
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">
+            Create Your Food Reel
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-muted-text max-w-2xl">
+            Share your delicious creations and help food lovers discover your restaurant.
+          </p>
+        </div>
+
+        {formCard}
+      </div>
     </div>
   );
 };

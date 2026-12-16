@@ -7,7 +7,6 @@ import MainLayout from '../layouts/MainLayout'
 import Home from '../pages/general/Home'
 import Saved from '../pages/general/Saved'
 import Profile from '../pages/general/Profile'
-import MyProfile from '../pages/general/MyProfile'
 import ContactUs from '../pages/general/ContactUs'
 import CreateFood from '../pages/food-partner/CreateFood'
 import MyReels from '../pages/food-partner/MyReels'
@@ -42,22 +41,32 @@ const AppRoutes = () => {
         <Route path="/food-partner/login" element={<AuthPage initialMode="login" initialRole="partner" />} />
 
         {/* Dedicated Food Partner Dashboard (standalone sidebar layout, partner-only) */}
-        <Route
+        {/* <Route
           path="/dashboard"
           element={
             <PartnerRoute>
               <PartnerDashboard />
             </PartnerRoute>
           }
-        />
+        /> */}
 
         <Route element={<MainLayout />}>
           {/* Public website routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/reels" element={<Home />} />
           <Route path="/saved" element={<Saved />} />
-          <Route path="/profile" element={<MyProfile />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/contact" element={<ContactUs />} />
+
+          {/* Food Partner Dashboard */}
+          <Route
+            path="/dashboard"
+            element={
+              <PartnerRoute>
+                <PartnerDashboard />
+              </PartnerRoute>
+            }
+          />
 
           {/* Other existing routes */}
           <Route path="/create-food" element={<CreateFood />} />

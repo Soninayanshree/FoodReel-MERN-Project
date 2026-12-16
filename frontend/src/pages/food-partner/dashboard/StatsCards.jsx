@@ -1,77 +1,149 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
-  LuBookmark,
-  LuCheck,
-  LuFileText,
+  LuBookmarkCheck,
+  LuCircleCheck,
+  LuFilePen,
+  LuFilm,
+  LuFlame,
   LuHeart,
-  LuMessageCircle,
-  LuPlay,
-  LuSparkles,
+  LuMessagesSquare,
 } from "react-icons/lu";
-import StatCard from "./StatCard";
+
 
 const STAT_ITEMS = [
   {
     key: "totalReels",
     label: "Total Reels",
-    value: "--",
-    icon: LuPlay,
-    iconStyle: "bg-amber-50 text-brand border-amber-200/70",
+    icon: LuFilm,
+    iconStyle: "bg-[#FBF1DC] text-[#E08A2B]",
   },
   {
-    key: "published",
+    key: "publishedReels",
     label: "Published",
-    value: "--",
-    icon: LuCheck,
-    iconStyle: "bg-emerald-50 text-emerald-600 border-emerald-200/70",
+    icon: LuCircleCheck,
+    iconStyle: "bg-[#FBF1DC] text-[#E08A2B]",
   },
   {
-    key: "drafts",
+    key: "draftReels",
     label: "Drafts",
-    value: "--",
-    icon: LuFileText,
-    iconStyle: "bg-slate-100 text-navy border-slate-200",
+    icon: LuFilePen,
+    iconStyle: "bg-[#FBF1DC] text-[#E08A2B]",
   },
   {
-    key: "featured",
+    key: "featuredReels",
     label: "Featured",
-    value: "--",
-    icon: LuSparkles,
-    iconStyle: "bg-orange-50 text-brand-deep border-orange-200/70",
+    icon: LuFlame,
+    iconStyle: "bg-[#FBF1DC] text-[#E08A2B]",
   },
   {
     key: "totalLikes",
     label: "Total Likes",
-    value: "--",
     icon: LuHeart,
-    iconStyle: "bg-rose-50 text-rose-500 border-rose-200/70",
+    iconStyle: "bg-[#FBF1DC] text-[#E08A2B]",
   },
   {
-    key: "saves",
+    key: "totalSaves",
     label: "Total Saves",
-    value: "--",
-    icon: LuBookmark,
-    iconStyle: "bg-violet-50 text-violet-600 border-violet-200/70",
+    icon: LuBookmarkCheck,
+    iconStyle: "bg-[#FBF1DC] text-[#E08A2B]",
   },
   {
-    key: "comments",
+    key: "totalComments",
     label: "Total Comments",
-    value: "--",
-    icon: LuMessageCircle,
-    iconStyle: "bg-sky-50 text-sky-600 border-sky-200/70",
+    icon: LuMessagesSquare,
+    iconStyle: "bg-[#FBF1DC] text-[#E08A2B]",
   },
 ];
 
-const StatsCards = () => {
+
+const StatCard = ({
+  label,
+  value = 0,
+  icon: Icon,
+  iconStyle,
+  waveColor,
+  isLoading,
+}) => {
+  const numericTarget = Number(value) || 0;
+  const [displayValue, setDisplayValue] = useState(numericTarget);
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setDisplayValue(numericTarget);
+      return;
+    }
+
+    if (numericTarget === 0) {
+      setDisplayValue(0);
+      return;
+    }
+
+    let rafId;
+    const duration = 550;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayValue(Math.round(numericTarget * eased));
+
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [numericTarget, isLoading]);
+
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+    <div className="group relative overflow-hidden rounded-2xl border border-[#E8DFCE]/85 bg-white px-4 py-4 pb-5 shadow-[0_6px_18px_rgba(38,38,90,0.05)] flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-1 hover:border-[#E08A2B]/45 hover:shadow-[0_12px_26px_rgba(38,38,90,0.09)]">
+
+      {/* Circular Pastel Icon */}
+      <span
+        className={`relative z-10 h-11 w-11 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 ${iconStyle}`}
+      >
+        <Icon className="w-5 h-5" />
+      </span>
+
+      {/* Bold Stat Count & Label */}
+      <div className="relative z-10 min-w-0">
+        {isLoading ? (
+          <div className="h-6 w-10 rounded bg-[#FBF1DC] animate-pulse mb-1" />
+        ) : (
+          <p className="text-2xl font-extrabold text-navy leading-none tracking-tight tabular-nums">
+            {displayValue}
+          </p>
+        )}
+        <p className="text-[11px] sm:text-xs font-semibold text-muted-text truncate mt-1">
+          {label}
+        </p>
+      </div>
+
+      <Icon className={`w-16 h-16 opacity-14 absolute -bottom-4 -right-4 ${iconStyle}`} />
+    </div>
+  );
+};
+
+const StatsCards = ({ stats, isLoading }) => {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3.5">
       {STAT_ITEMS.map((item) => (
         <StatCard
           key={item.key}
           label={item.label}
-          value={item.value}
+          value={stats?.[item.key] ?? 0}
           icon={item.icon}
           iconStyle={item.iconStyle}
+          // waveColor={item.waveColor}
+          isLoading={isLoading}
         />
       ))}
     </div>
