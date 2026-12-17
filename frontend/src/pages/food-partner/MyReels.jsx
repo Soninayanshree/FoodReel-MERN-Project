@@ -17,6 +17,7 @@ import {
   useDeleteFoodMutation,
   useGetMyReelsQuery,
   useUpdateFoodMutation,
+  useUpdateFoodStatusMutation,
 } from "../../store/apiSlice";
 
 const STATUS_TABS = [
@@ -58,6 +59,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
   const [editName, setEditName] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editStatus, setEditStatus] = useState("published");
+  const [editMode, setEditMode] = useState("full");
 
   const [deletingId, setDeletingId] = useState(null);
 
@@ -80,6 +82,8 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
   );
 
   const [updateFood, { isLoading: isUpdating }] = useUpdateFoodMutation();
+  const [updateFoodStatus, { isLoading: isUpdatingStatus }] =
+    useUpdateFoodStatusMutation();
   const [deleteFood, { isLoading: isDeleting }] = useDeleteFoodMutation();
 
   const reels = data?.foodItems || [];
@@ -101,6 +105,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
     setEditName(reel.name || "");
     setEditDescription(reel.description || "");
     setEditStatus(reel.status || "published");
+    setEditMode("full");
   };
 
   const closeEditModal = () => {
@@ -108,6 +113,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
     setEditName("");
     setEditDescription("");
     setEditStatus("published");
+    setEditMode("full");
   };
 
   const handleUpdateSubmit = async (e) => {
@@ -115,17 +121,36 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
     if (!editingReel) return;
 
     try {
-      await updateFood({
-        id: editingReel._id,
-        name: editName.trim(),
-        description: editDescription.trim(),
-        status: editStatus,
-      }).unwrap();
-      toast.success("Reel updated successfully!");
+      if (editMode === "status") {
+        await updateFoodStatus({
+          id: editingReel._id,
+          status: editStatus,
+        }).unwrap();
+      } else {
+        await updateFood({
+          id: editingReel._id,
+          name: editName.trim(),
+          description: editDescription.trim(),
+          status: editStatus,
+        }).unwrap();
+      }
+
+      toast.success(
+        editMode === "status"
+          ? "Reel status updated successfully!"
+          : "Reel updated successfully!"
+      );
+
       closeEditModal();
     } catch (err) {
       toast.error(err?.data?.message || "Failed to update reel");
     }
+  };
+
+  const openStatusModal = (reel) => {
+    setEditingReel(reel);
+    setEditStatus(reel.status || "published");
+    setEditMode("status");
   };
 
   const handleConfirmDelete = async (id) => {
@@ -237,11 +262,10 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
                     key={tab.value || "all"}
                     type="button"
                     onClick={() => handleStatusChange(tab.value)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                      active
-                        ? "bg-navy text-white shadow-xs"
-                        : "bg-cream-light text-navy border border-[var(--color-border)] hover:border-brand"
-                    }`}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${active
+                      ? "bg-navy text-white shadow-xs"
+                      : "bg-cream-light text-navy border border-[var(--color-border)] hover:border-brand"
+                      }`}
                   >
                     {tab.label}
                   </button>
@@ -260,11 +284,10 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
                 onClick={() => setViewMode("grid")}
                 aria-label="Card view"
                 title="Card view"
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  viewMode === "grid"
-                    ? "bg-white text-navy shadow-2xs"
-                    : "text-muted-text hover:text-navy"
-                }`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${viewMode === "grid"
+                  ? "bg-white text-navy shadow-2xs"
+                  : "text-muted-text hover:text-navy"
+                  }`}
               >
                 <LuLayoutGrid className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Cards</span>
@@ -274,11 +297,10 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
                 onClick={() => setViewMode("list")}
                 aria-label="List view"
                 title="List view"
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  viewMode === "list"
-                    ? "bg-white text-navy shadow-2xs"
-                    : "text-muted-text hover:text-navy"
-                }`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${viewMode === "list"
+                  ? "bg-white text-navy shadow-2xs"
+                  : "text-muted-text hover:text-navy"
+                  }`}
               >
                 <LuLayoutList className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">List</span>
@@ -340,9 +362,8 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
           <>
             {viewMode === "list" ? (
               <div
-                className={`bg-white rounded-2xl border border-[#E8DFCE] divide-y divide-[#E8DFCE] shadow-[0_4px_16px_rgba(38,38,90,0.04)] transition-opacity ${
-                  isFetching ? "opacity-70" : "opacity-100"
-                }`}
+                className={`bg-white rounded-2xl border border-[#E8DFCE] divide-y divide-[#E8DFCE] shadow-[0_4px_16px_rgba(38,38,90,0.04)] transition-opacity ${isFetching ? "opacity-70" : "opacity-100"
+                  }`}
               >
                 {reels.map((reel) => (
                   <ReelManagementCard
@@ -352,6 +373,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
                     isDeleting={isDeleting}
                     isConfirmingDelete={deletingId === reel._id}
                     onEdit={openEditModal}
+                    onUpdateStatus={openStatusModal}
                     onRequestDelete={setDeletingId}
                     onConfirmDelete={handleConfirmDelete}
                     onCancelDelete={() => setDeletingId(null)}
@@ -360,9 +382,8 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
               </div>
             ) : (
               <div
-                className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 transition-opacity ${
-                  isFetching ? "opacity-70" : "opacity-100"
-                }`}
+                className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 transition-opacity ${isFetching ? "opacity-70" : "opacity-100"
+                  }`}
               >
                 {reels.map((reel) => (
                   <ReelManagementCard
@@ -372,6 +393,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
                     isDeleting={isDeleting}
                     isConfirmingDelete={deletingId === reel._id}
                     onEdit={openEditModal}
+                    onUpdateStatus={openStatusModal}
                     onRequestDelete={setDeletingId}
                     onConfirmDelete={handleConfirmDelete}
                     onCancelDelete={() => setDeletingId(null)}
@@ -417,7 +439,9 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
         <div className="fixed inset-0 z-50 bg-navy/50 backdrop-blur-[2px] flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-white rounded-2xl border border-[var(--color-border)] shadow-xl p-6">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--color-border)]">
-              <h2 className="text-lg font-extrabold text-navy">Edit Reel</h2>
+              <h2 className="text-lg font-extrabold text-navy">
+                {editMode === "status" ? "Update Reel Status" : "Edit Reel"}
+              </h2>
               <button
                 type="button"
                 onClick={closeEditModal}
@@ -429,31 +453,35 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
             </div>
 
             <form onSubmit={handleUpdateSubmit} className="space-y-4">
-              <div>
-                <label className="block mb-1.5 text-xs font-bold text-navy">
-                  Food Name
-                </label>
-                <input
-                  type="text"
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] text-sm text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-                />
-              </div>
+              {editMode === "full" && (
+                <>
+                  <div>
+                    <label className="block mb-1.5 text-xs font-bold text-navy">
+                      Food Name
+                    </label>
+                    <input
+                      type="text"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      required
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] text-sm text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                    />
+                  </div>
 
-              <div>
-                <label className="block mb-1.5 text-xs font-bold text-navy">
-                  Description
-                </label>
-                <textarea
-                  rows="3"
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] text-sm text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 resize-none"
-                />
-              </div>
+                  <div>
+                    <label className="block mb-1.5 text-xs font-bold text-navy">
+                      Description
+                    </label>
+                    <textarea
+                      rows="3"
+                      value={editDescription}
+                      onChange={(e) => setEditDescription(e.target.value)}
+                      required
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] text-sm text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 resize-none"
+                    />
+                  </div>
+                </>
+              )}
 
               <div>
                 <label className="block mb-1.5 text-xs font-bold text-navy">
@@ -465,11 +493,10 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
                       key={opt}
                       type="button"
                       onClick={() => setEditStatus(opt)}
-                      className={`py-2 px-3 rounded-xl text-xs font-bold capitalize border transition cursor-pointer ${
-                        editStatus === opt
-                          ? "bg-navy text-white border-navy"
-                          : "bg-cream-light text-navy border-[var(--color-border)] hover:border-brand"
-                      }`}
+                      className={`py-2 px-3 rounded-xl text-xs font-bold capitalize border transition cursor-pointer ${editStatus === opt
+                        ? "bg-navy text-white border-navy"
+                        : "bg-cream-light text-navy border-[var(--color-border)] hover:border-brand"
+                        }`}
                     >
                       {opt}
                     </button>
@@ -487,10 +514,14 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
                 </button>
                 <button
                   type="submit"
-                  disabled={isUpdating}
+                  disabled={isUpdating || isUpdatingStatus}
                   className="flex-1 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm transition cursor-pointer disabled:opacity-60"
                 >
-                  {isUpdating ? "Saving..." : "Save Changes"}
+                  {isUpdating || isUpdatingStatus
+                    ? "Saving..."
+                    : editMode === "status"
+                      ? "Update Status"
+                      : "Save Changes"}
                 </button>
               </div>
             </form>

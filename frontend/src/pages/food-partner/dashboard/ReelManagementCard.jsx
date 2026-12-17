@@ -7,6 +7,7 @@ import {
   LuPencil,
   LuPlay,
   LuTrash2,
+  LuRefreshCw
 } from "react-icons/lu";
 
 const STATUS_BADGE_STYLES = {
@@ -40,6 +41,7 @@ const ReelManagementCard = ({
   isDeleting,
   isConfirmingDelete,
   onEdit,
+  onUpdateStatus,
   onRequestDelete,
   onConfirmDelete,
   onCancelDelete,
@@ -120,6 +122,15 @@ const ReelManagementCard = ({
         >
           <LuPencil className="w-3.5 h-3.5" />
           <span>Edit</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onUpdateStatus(reel)}
+          className={`${compact ? "px-3 py-2" : "flex-1 py-2.5 px-3"
+            } inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8DFCE] bg-white hover:bg-[#FBF1DC] text-navy text-xs font-bold transition cursor-pointer`}
+        >
+          <LuRefreshCw className="w-3.5 h-3.5" />
+          <span>Status</span>
         </button>
         <button
           type="button"

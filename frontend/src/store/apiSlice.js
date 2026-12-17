@@ -175,6 +175,14 @@ export const apiSlice = createApi({
         { type: "Food", id },
       ],
     }),
+    updateFoodStatus: builder.mutation({
+      query: ({ id, status }) => ({
+        url: API_ENDPOINTS.FOOD.UPDATE_STATUS(id),
+        method: "PATCH",
+        body: { status },
+      }),
+      invalidatesTags: (result, erro, { id }) => ["Food", "MyReels", "Dashboard", { type: "Food", id }],
+    }),
     deleteFood: builder.mutation({
       query: (id) => ({
         url: API_ENDPOINTS.FOOD.DELETE(id),
@@ -189,25 +197,6 @@ export const apiSlice = createApi({
         body: { foodId },
       }),
       invalidatesTags: ["Food", "MyReels"],
-    }),
-    updateFood: builder.mutation({
-      query: ({ id, ...body }) => ({
-        url: API_ENDPOINTS.FOOD.UPDATE(id),
-        method: "PATCH",
-        body,
-      }),
-      invalidatesTags: (result, error, { id }) => [
-        "Food",
-        "MyReels",
-        { type: "Food", id },
-      ],
-    }),
-    deleteFood: builder.mutation({
-      query: (id) => ({
-        url: API_ENDPOINTS.FOOD.DELETE(id),
-        method: "DELETE",
-      }),
-      invalidatesTags: ["Food", "MyReels", "Saved"],
     }),
     saveFood: builder.mutation({
       query: (foodId) => ({
@@ -285,6 +274,7 @@ export const {
   useGetFoodByIdQuery,
   useCreateFoodMutation,
   useUpdateFoodMutation,
+  useUpdateFoodStatusMutation,
   useDeleteFoodMutation,
   useLikeFoodMutation,
   useSaveFoodMutation,

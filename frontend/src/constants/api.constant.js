@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
     GET_BY_ID: (id) => `/food/${id}`,
     CREATE: "/food",
     UPDATE: (id) => `/food/${id}`,
+    UPDATE_STATUS: (id) => `/food/${id}/status`,
     DELETE: (id) => `/food/${id}`,
     LIKE: "/food/like",
     SAVE: "/food/save",
