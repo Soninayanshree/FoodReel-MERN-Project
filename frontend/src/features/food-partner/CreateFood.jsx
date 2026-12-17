@@ -141,7 +141,7 @@ const CreateFood = ({ embedded = false, onSuccess }) => {
   };
 
   const formCard = (
-    <div className="w-full bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DFCE] shadow-[0_4px_20px_rgba(38,38,90,0.04)]">
+    <div className="w-full bg-white p-6 sm:p-8 border border-[#E8DFCE] shadow-[0_4px_20px_rgba(38,38,90,0.04)]">
       {embedded && (
         <div className="mb-6 pb-5 border-b border-[var(--color-border)]">
           <p className="text-xs font-extrabold uppercase tracking-wider text-brand-deep mb-1.5">
@@ -167,199 +167,197 @@ const CreateFood = ({ embedded = false, onSuccess }) => {
         </p>
       )}
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-          {/* Left Column: Food Name, Description & Publish Reel Button */}
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="foodName" className="block mb-2 text-sm font-semibold text-navy">
-                Food Name
-              </label>
-              <input
-                type="text"
-                id="foodName"
-                value={foodName}
-                onChange={(e) => setFoodName(e.target.value)}
-                placeholder="e.g. Smoked Paneer Tikka"
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="description" className="block mb-2 text-sm font-semibold text-navy">
-                Description
-              </label>
-              <textarea
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe the flavors, ingredients, or price..."
-                rows="4"
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 resize-none"
-              />
-            </div>
-
-            <div>
-              <label className="block mb-2 text-sm font-semibold text-navy">
-                Visibility Status
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { value: "published", label: "Published" },
-                  { value: "featured", label: "Featured" },
-                  { value: "draft", label: "Draft" },
-                ].map((opt) => {
-                  const active = status === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setStatus(opt.value)}
-                      className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                        active
-                          ? "bg-navy text-white border-navy shadow-xs"
-                          : "bg-cream-light text-navy border-[var(--color-border)] hover:border-brand"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-60"
-            >
-              {loading ? "Uploading..." : status === "draft" ? "Save as Draft" : "Publish Reel"}
-            </button>
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        {/* Left Column: Food Name, Description & Publish Reel Button */}
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="foodName" className="block mb-2 text-sm font-semibold text-navy">
+              Food Name
+            </label>
+            <input
+              type="text"
+              id="foodName"
+              value={foodName}
+              onChange={(e) => setFoodName(e.target.value)}
+              placeholder="e.g. Smoked Paneer Tikka"
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+            />
           </div>
 
-          {/* Right Column: Video Upload Area & Preview */}
           <div>
-            <label htmlFor="video" className="block mb-2 text-sm font-semibold text-navy">
-              Upload Food Reel
+            <label htmlFor="description" className="block mb-2 text-sm font-semibold text-navy">
+              Description
             </label>
+            <textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe the flavors, ingredients, or price..."
+              rows="4"
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 resize-none"
+            />
+          </div>
 
-            {!video ? (
-              <div
-                onClick={triggerFileInput}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center cursor-pointer transition-all min-h-[252px] flex flex-col items-center justify-center ${
-                  isDragging
-                    ? "border-brand bg-cream/80 scale-[1.01]"
-                    : "border-[var(--color-border)] bg-cream-light/60 hover:border-brand hover:bg-cream-light"
+          <div>
+            <label className="block mb-2 text-sm font-semibold text-navy">
+              Visibility Status
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { value: "published", label: "Published" },
+                { value: "featured", label: "Featured" },
+                { value: "draft", label: "Draft" },
+              ].map((opt) => {
+                const active = status === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setStatus(opt.value)}
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${active
+                      ? "bg-navy text-white border-navy shadow-xs"
+                      : "bg-cream-light text-navy border-[var(--color-border)] hover:border-brand"
+                      }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3.5 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-60"
+          >
+            {loading ? "Uploading..." : status === "draft" ? "Save as Draft" : "Publish Reel"}
+          </button>
+        </div>
+
+        {/* Right Column: Video Upload Area & Preview */}
+        <div>
+          <label htmlFor="video" className="block mb-2 text-sm font-semibold text-navy">
+            Upload Food Reel
+          </label>
+
+          {!video ? (
+            <div
+              onClick={triggerFileInput}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center cursor-pointer transition-all min-h-[252px] flex flex-col items-center justify-center ${isDragging
+                ? "border-brand bg-cream/80 scale-[1.01]"
+                : "border-[var(--color-border)] bg-cream-light/60 hover:border-brand hover:bg-cream-light"
                 }`}
-              >
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-cream border border-brand/25 text-brand-deep">
-                  <LuCloudUpload className="w-6 h-6" />
-                </div>
-
-                <p className="text-sm font-bold text-navy">
-                  Drag &amp; drop your video here
-                </p>
-                <p className="mt-0.5 text-xs text-muted-text">
-                  or browse files from your device
-                </p>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    triggerFileInput();
-                  }}
-                  className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-brand hover:bg-brand-hover text-white px-5 py-2 text-xs font-bold shadow-xs transition cursor-pointer"
-                >
-                  Choose Video
-                </button>
-
-                <p className="mt-2.5 text-[11px] font-medium text-muted-text">
-                  MP4, MOV, WebM · Maximum {MAX_FILE_SIZE_MB} MB
-                </p>
+            >
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-cream border border-brand/25 text-brand-deep">
+                <LuCloudUpload className="w-6 h-6" />
               </div>
-            ) : (
-              <div className="rounded-2xl overflow-hidden border border-[var(--color-border)] bg-cream-light">
-                <div className="relative bg-black">
-                  <video
-                    src={previewUrl}
-                    controls
-                    playsInline
-                    className="w-full max-h-56 object-contain mx-auto"
-                  />
-                </div>
 
-                <div className="p-3 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cream text-brand-deep">
-                        <LuVideo className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-navy truncate">
-                          {video.name}
-                        </p>
-                        <p className="text-[11px] text-muted-text">
-                          {(video.size / (1024 * 1024)).toFixed(1)} MB
-                        </p>
-                      </div>
-                    </div>
+              <p className="text-sm font-bold text-navy">
+                Drag &amp; drop your video here
+              </p>
+              <p className="mt-0.5 text-xs text-muted-text">
+                or browse files from your device
+              </p>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={triggerFileInput}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-border)] bg-white hover:bg-cream px-2.5 py-1.5 text-[11px] font-bold text-navy transition cursor-pointer disabled:opacity-50"
-                      >
-                        <LuRotateCw className="w-3 h-3" />
-                        <span>Replace</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={handleRemoveVideo}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white hover:bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-red-600 transition cursor-pointer disabled:opacity-50"
-                      >
-                        <LuTrash2 className="w-3 h-3" />
-                        <span>Remove</span>
-                      </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  triggerFileInput();
+                }}
+                className="mt-3.5 inline-flex items-center gap-1.5 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white px-5 py-2 text-xs font-bold shadow-xs transition cursor-pointer"
+              >
+                Choose Video
+              </button>
+
+              <p className="mt-2.5 text-[11px] font-medium text-muted-text">
+                MP4, MOV, WebM · Maximum {MAX_FILE_SIZE_MB} MB
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-2xl overflow-hidden border border-[var(--color-border)] bg-cream-light">
+              <div className="relative bg-black">
+                <video
+                  src={previewUrl}
+                  controls
+                  playsInline
+                  className="w-full max-h-56 object-contain mx-auto"
+                />
+              </div>
+
+              <div className="p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cream text-brand-deep">
+                      <LuVideo className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-navy truncate">
+                        {video.name}
+                      </p>
+                      <p className="text-[11px] text-muted-text">
+                        {(video.size / (1024 * 1024)).toFixed(1)} MB
+                      </p>
                     </div>
                   </div>
 
-                  {loading && (
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-[11px] font-semibold text-navy">
-                        <span>Uploading reel...</span>
-                        <span>{uploadProgress}%</span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-cream overflow-hidden">
-                        <div
-                          className="h-full bg-brand transition-all duration-300 rounded-full"
-                          style={{ width: `${uploadProgress}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={triggerFileInput}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-border)] bg-white hover:bg-cream px-2.5 py-1.5 text-[11px] font-bold text-navy transition cursor-pointer disabled:opacity-50"
+                    >
+                      <LuRotateCw className="w-3 h-3" />
+                      <span>Replace</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={handleRemoveVideo}
+                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white hover:bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-red-600 transition cursor-pointer disabled:opacity-50"
+                    >
+                      <LuTrash2 className="w-3 h-3" />
+                      <span>Remove</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              id="video"
-              accept="video/*"
-              onChange={handleVideoChange}
-              className="hidden"
-            />
-          </div>
-        </form>
-      </div>
+                {loading && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] font-semibold text-navy">
+                      <span>Uploading reel...</span>
+                      <span>{uploadProgress}%</span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-cream overflow-hidden">
+                      <div
+                        className="h-full bg-brand transition-all duration-300 rounded-full"
+                        style={{ width: `${uploadProgress}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            id="video"
+            accept="video/*"
+            onChange={handleVideoChange}
+            className="hidden"
+          />
+        </div>
+      </form>
+    </div>
   );
 
   if (embedded) {

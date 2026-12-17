@@ -31,17 +31,17 @@ const RecentReels = ({ recentReels = [], isLoading, isError }) => {
   const latestReels = recentReels.slice(0, 6);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E8DFCE] p-5 sm:p-6 shadow-[0_4px_20px_rgba(38,38,90,0.04)]">
+    <div className="bg-white  border border-[#E8DFCE] p-5 sm:p-6 shadow-[0_4px_20px_rgba(38,38,90,0.04)]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-2 border-b border-[#E8DFCE]">
         <div className="flex items-start gap-3">
-          <span className="h-10 w-10 rounded-2xl bg-[#FBF1DC] border border-[#E8DFCE] text-[#E08A2B] flex items-center justify-center shrink-0 mt-0.5">
-            <LuClapperboard className="w-4 h-4" />
+          <span className="h-10 w-10 rounded-tl-xl rounded-br-xl bg-[#FBF1DC]  text-[#E08A2B] flex items-center justify-center shrink-0 mt-0.5">
+            <LuClapperboard className="w-5 h-5" />
           </span>
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#B35E08]">
               Latest Content
             </p>
-            <h2 className="text-lg font-extrabold text-navy leading-snug">
+            <h2 className="text-xl font-extrabold text-navy leading-snug">
               Recent Reels
             </h2>
             <p className="text-xs text-muted-text mt-0.5">
@@ -52,7 +52,7 @@ const RecentReels = ({ recentReels = [], isLoading, isError }) => {
 
         <Link
           to="/my-reels"
-          className="self-start sm:self-auto px-4 py-2 rounded-full bg-[#FDF8EE] hover:bg-[#FBF1DC] border border-[#E8DFCE] text-xs font-bold text-navy transition hover:-translate-y-0.5"
+          className="self-start sm:self-auto px-4 py-2 rounded-tl-full rounded-bl-full bg-[#FDF8EE] hover:bg-[#FBF1DC] border border-[#E8DFCE] text-xs font-bold text-navy transition hover:-translate-y-0.5"
         >
           Manage My Reels →
         </Link>
@@ -95,7 +95,7 @@ const RecentReels = ({ recentReels = [], isLoading, isError }) => {
                 className="group py-3.5 px-2.5 -mx-2.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-colors hover:bg-[#FDF8EE]/90"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="h-16 w-24 sm:h-[72px] sm:w-28 rounded-xl bg-[#FBF1DC] border border-[#E8DFCE] overflow-hidden shrink-0 flex items-center justify-center text-[#E08A2B] shadow-2xs">
+                  <div className="h-20 w-28 sm:h-24 sm:w-36 rounded-tl-2xl rounded-br-2xl rounded-tr-sm rounded-bl-sm bg-[#FBF1DC] border border-[#E8DFCE] overflow-hidden shrink-0 flex items-center justify-center text-[#E08A2B]">
                     {reel.thumbnail ? (
                       <img
                         src={reel.thumbnail}
@@ -174,7 +174,7 @@ const RecentReels = ({ recentReels = [], isLoading, isError }) => {
 
           <Link
             to="/create-food"
-            className="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#E08A2B] hover:bg-brand-hover text-white font-bold text-xs shadow-xs transition"
+            className="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-tl-full rounded-bl-full bg-[#E08A2B] hover:bg-brand-hover text-white font-bold text-xs shadow-xs transition"
           >
             <LuPlus className="w-4 h-4" />
             <span>Create Your First Reel</span>

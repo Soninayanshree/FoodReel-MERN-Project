@@ -214,7 +214,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
             <button
               type="button"
               onClick={onCreateClick}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-sm transition self-start sm:self-auto cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-sm transition self-start sm:self-auto cursor-pointer"
             >
               <LuPlus className="w-4 h-4" />
               Create Food Reel
@@ -222,7 +222,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
           ) : (
             <Link
               to="/create-food"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-sm transition self-start sm:self-auto"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-sm transition self-start sm:self-auto"
             >
               <LuPlus className="w-4 h-4" />
               Create Food Reel
@@ -231,7 +231,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
         </div>
 
         {/* Search & Status Filters */}
-        <div className="bg-white rounded-2xl border border-[var(--color-border)] p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+        <div className="bg-white border border-[var(--color-border)] p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
           <div className="relative flex-1 max-w-md">
             <LuSearch className="w-4 h-4 text-muted-text absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -239,7 +239,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search your reels by name or description..."
-              className="w-full pl-10 pr-9 py-2 rounded-xl border border-[var(--color-border)] bg-cream-light/50 text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
+              className="w-full pl-10 pr-9 py-2 rounded-tl-full rounded-bl-full border border-[var(--color-border)] bg-cream-light/50 text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
             />
             {searchInput && (
               <button
@@ -262,7 +262,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
                     key={tab.value || "all"}
                     type="button"
                     onClick={() => handleStatusChange(tab.value)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${active
+                    className={`px-3.5 py-1.5 rounded-tl-full rounded-bl-full text-xs font-bold transition cursor-pointer ${active
                       ? "bg-navy text-white shadow-xs"
                       : "bg-cream-light text-navy border border-[var(--color-border)] hover:border-brand"
                       }`}
@@ -275,7 +275,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
 
             {/* Card / List View Switcher */}
             <div
-              className="inline-flex items-center rounded-xl bg-cream-light p-1 border border-[var(--color-border)]"
+              className="inline-flex items-center rounded-full bg-cream-light p-1 border border-[var(--color-border)]"
               role="group"
               aria-label="View mode"
             >
@@ -315,7 +315,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-2xl border border-[var(--color-border)] p-3.5 overflow-hidden animate-pulse"
+                className="bg-white border border-[var(--color-border)] p-3.5 overflow-hidden animate-pulse"
               >
                 <div className="aspect-[16/10] rounded-xl bg-cream-light" />
                 <div className="pt-3 space-y-2">
@@ -327,7 +327,7 @@ const MyReels = ({ embedded = false, onCreateClick }) => {
             ))}
           </div>
         ) : isError ? (
-          <div className="bg-white rounded-2xl border border-[var(--color-border)] p-8 text-center">
+          <div className="bg-white rounded-xl border border-[var(--color-border)] p-8 text-center">
             <p className="text-sm font-semibold text-red-600 mb-2">
               {error?.data?.message || "Could not load your reels."}
             </p>

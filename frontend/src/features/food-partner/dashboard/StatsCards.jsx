@@ -104,7 +104,7 @@ const StatCard = ({
   }, [numericTarget, isLoading]);
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-[#E8DFCE]/85 bg-white px-4 py-4 pb-5 shadow-[0_6px_18px_rgba(38,38,90,0.05)] flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-1 hover:border-[#E08A2B]/45 hover:shadow-[0_12px_26px_rgba(38,38,90,0.09)]">
+    <div className="group relative overflow-hidden rounded-tl-lg rounded-br-lg border border-[#E8DFCE]/85 bg-white px-4 py-4 pb-5 shadow-[0_6px_18px_rgba(38,38,90,0.05)] flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-1  hover:shadow-[0_12px_26px_rgba(38,38,90,0.09)]">
 
       {/* Circular Pastel Icon */}
       <span
@@ -127,7 +127,7 @@ const StatCard = ({
         </p>
       </div>
 
-      <Icon className={`w-16 h-16 opacity-14 absolute -bottom-4 -right-4 ${iconStyle}`} />
+      {/* <Icon className={`w-16 h-16 opacity-14 absolute -bottom-4 -right-4 ${iconStyle}`} /> */}
     </div>
   );
 };
