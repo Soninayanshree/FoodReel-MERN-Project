@@ -405,8 +405,8 @@ const Profile = () => {
                   key={to}
                   to={to}
                   className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm transition ${primary
-                      ? "bg-brand hover:bg-brand-hover text-white"
-                      : "bg-white hover:bg-cream border border-[var(--color-border)] text-navy"
+                    ? "bg-brand hover:bg-brand-hover text-white"
+                    : "bg-white hover:bg-cream border border-[var(--color-border)] text-navy"
                     }`}
                 >
                   <Icon className={`w-4 h-4 ${primary ? "" : "text-brand-deep"}`} />
