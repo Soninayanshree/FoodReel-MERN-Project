@@ -80,15 +80,24 @@ const foodUpdateSchema = z.object({
         .trim()
         .min(1, "Food description cannot be empty")
         .optional(),
-      status: z.enum(Object.values(FOOD_STATUS)).optional(),
     })
+    .strict()
     .refine(
       (data) =>
         data.name !== undefined ||
-        data.description !== undefined ||
-        data.status !== undefined,
-      "At least one field (name, description, or status) must be provided"
+        data.description !== undefined,
+      "At least one field (name or description) must be provided"
     ),
+});
+
+// Food reel status update validation
+const foodStatusSchema = z.object({
+  params: z.object({
+    id: foodIdSchema,
+  }),
+  body: z.object({
+    status: z.enum(Object.values(FOOD_STATUS)),
+  }).strict(),
 });
 
 // Like and Save validation
@@ -185,6 +194,7 @@ module.exports = {
   foodQuerySchema,
   idParamsSchema,
   foodUpdateSchema,
+  foodStatusSchema,
   foodIdBodySchema,
   addCommentSchema,
   foodIdParamsSchema,

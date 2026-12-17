@@ -114,11 +114,11 @@ const getFoodItems = asyncHandler(async (req, res) => {
   const filter = status
     ? status === FOOD_STATUS.PUBLISHED
       ? {
-          $or: [
-            { status: FOOD_STATUS.PUBLISHED },
-            { status: { $exists: false } },
-          ],
-        }
+        $or: [
+          { status: FOOD_STATUS.PUBLISHED },
+          { status: { $exists: false } },
+        ],
+      }
       : { status }
     : { status: { $ne: FOOD_STATUS.DRAFT } };
 
@@ -182,6 +182,30 @@ const updateFood = asyncHandler(async (req, res) => {
 
   res.status(200).json({
     message: "Food item updated successfully",
+    food,
+  });
+});
+
+//update food reel status (owner Food Partner only)
+const updateFoodStatus = asyncHandler(async (req, res) => {
+  const food = await foodModel.findById(req.params.id);
+
+  if (!food) {
+    throw new ApiError(404, "Food item not found");
+  }
+
+  // Verify that the logged-in partner owns this reel
+  if (food.foodPartner.toString() !== req.foodPartner._id.toString()) {
+    throw new ApiError(403, "You are not authorized to update this reel");
+  }
+
+  // Update only the reel status
+  food.status = req.body.status;
+
+  await food.save();
+
+  res.status(200).json({
+    message: "Food reel status updated successfully",
     food,
   });
 });
@@ -340,6 +364,7 @@ module.exports = {
   getMyReels,
   getFoodById,
   updateFood,
+  updateFoodStatus,
   deleteFood,
   likeFood,
   saveFood,
