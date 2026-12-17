@@ -300,7 +300,7 @@ const LandingPage = () => {
                     }}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-transparent pointer-events-none" />
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                     <div className="h-10 w-10 rounded-full bg-brand/90 text-white flex items-center justify-center shadow">
                       <LuPlay className="w-4 h-4 fill-current ml-0.5" />

@@ -5,11 +5,8 @@ import {
   LuArrowRight,
   LuClapperboard,
   LuLayoutDashboard,
-  LuPlus,
+  LuMessageCircle,
   LuUser,
-  LuZap,
-  LuMousePointerClick,
-
 } from "react-icons/lu";
 import {
   useGetCurrentFoodPartnerQuery,
@@ -18,6 +15,22 @@ import {
 import DashboardHeader from "./dashboard/DashboardHeader";
 import StatsCards from "./dashboard/StatsCards";
 import RecentReels from "./dashboard/RecentReels";
+
+const formatRelativeTime = (dateValue) => {
+  if (!dateValue) return "";
+  const diffSeconds = Math.floor((Date.now() - new Date(dateValue).getTime()) / 1000);
+  if (Number.isNaN(diffSeconds) || diffSeconds < 60) return "Just now";
+  const mins = Math.floor(diffSeconds / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(dateValue).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+  });
+};
 
 const PartnerDashboard = () => {
   const { role, user } = useSelector((state) => state.auth);
@@ -41,6 +54,7 @@ const PartnerDashboard = () => {
     partnerProfile?.name || user?.name || user?.fullName || "Food Partner";
   const partnerInitial = partnerName.charAt(0).toUpperCase() || "P";
   const partnerAvatar = partnerProfile?.profileImage || user?.profileImage || "";
+  const recentComments = (dashboardData?.recentComments || []).slice(0, 5);
 
   if (!isPartner) {
     return (
@@ -103,7 +117,7 @@ const PartnerDashboard = () => {
           isLoading={isDashboardLoading}
         />
 
-        {/* C & D. Recent Reels (Left) + Quick Actions & Profile (Right) */}
+        {/* C & D. Recent Reels (Left) + Recent Comments & Profile (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
           <RecentReels
             recentReels={dashboardData?.recentReels || []}
@@ -111,39 +125,76 @@ const PartnerDashboard = () => {
             isError={isDashboardError}
           />
 
-
           <aside className="space-y-4">
-
-            {/* Quick Actions */}
+            {/* Recent Comments */}
             <section className="bg-white border border-[#E8DFCE] p-5 shadow-[0_2px_12px_rgba(38,38,90,0.03)]">
-
-              <div className="mb-5">
+              <div className="mb-4">
                 <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#B35E08]">
-                  Shortcuts
+                  Engagement
                 </p>
                 <h2 className="text-base font-bold text-navy flex items-center gap-2 mt-1">
-                  <LuMousePointerClick className="w-4 h-4 text-[#B35E08]" />
-                  Quick Actions
+                  <LuMessageCircle className="w-4 h-4 text-[#B35E08]" />
+                  <span>Recent Comments</span>
                 </h2>
               </div>
 
-              <div className="space-y-3">
-                <Link
-                  to="/create-food"
-                  className="w-full min-h-12 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-tl-full rounded-bl-full bg-[#E08A2B] hover:bg-brand-hover text-white font-bold text-sm transition-colors"
-                >
-                  <LuPlus className="w-5 h-5" />
-                  Create a New Reel
-                </Link>
+              {isDashboardLoading ? (
+                <div className="max-h-[320px] overflow-y-auto pr-1.5 divide-y divide-[#E8DFCE]/70 scroll-smooth [scrollbar-width:thin] [scrollbar-color:#E8DFCE_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#E8DFCE] hover:[&::-webkit-scrollbar-thumb]:bg-[#E08A2B]/60">
+                  {Array.from({ length: 3 }).map((_, idx) => (
+                    <div key={idx} className="py-3 space-y-2 animate-pulse">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="h-3.5 w-24 rounded bg-[#FBF1DC]" />
+                        <div className="h-3 w-12 rounded bg-[#FDF8EE]" />
+                      </div>
+                      <div className="h-3 w-full rounded bg-[#FDF8EE]" />
+                      <div className="h-3 w-20 rounded bg-[#FBF1DC]" />
+                    </div>
+                  ))}
+                </div>
+              ) : recentComments.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#E8DFCE] bg-[#FDF8EE] px-4 py-6 text-center">
+                  <LuMessageCircle className="w-6 h-6 text-[#E08A2B] mx-auto mb-2" />
+                  <p className="text-xs font-bold text-navy">No comments yet</p>
+                  <p className="text-[11px] text-muted-text mt-0.5">
+                    Comments from food lovers on your reels will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="max-h-[320px] overflow-y-auto pr-1.5 divide-y divide-[#E8DFCE]/70 scroll-smooth [scrollbar-width:thin] [scrollbar-color:#E8DFCE_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#E8DFCE] hover:[&::-webkit-scrollbar-thumb]:bg-[#E08A2B]/60">
+                  {recentComments.map((item) => {
+                    const authorName = item.user?.fullName || "Food Lover";
+                    const authorInitial = authorName.charAt(0).toUpperCase();
+                    const reelName = item.food?.name || "Food Reel";
 
-                <Link
-                  to="/my-reels"
-                  className="w-full min-h-12 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-tl-full rounded-bl-full bg-[#FDF8EE] hover:bg-[#FBF1DC] border border-[#E8DFCE] text-navy font-bold text-sm transition-colors"
-                >
-                  <LuClapperboard className="w-5 h-5" />
-                  Manage All Reels
-                </Link>
-              </div>
+                    return (
+                      <div key={item._id} className="py-3 first:pt-0 last:pb-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="h-6 w-6 rounded-full bg-[#FBF1DC] border border-[#E8DFCE] text-[#B35E08] text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                              {authorInitial}
+                            </span>
+                            <p className="text-xs font-bold text-navy truncate">
+                              {authorName}
+                            </p>
+                          </div>
+                          <span className="text-[11px] font-medium text-muted-text shrink-0">
+                            {formatRelativeTime(item.createdAt)}
+                          </span>
+                        </div>
+
+                        <p className="mt-1.5 text-xs text-navy/85 leading-relaxed line-clamp-2">
+                          {item.text}
+                        </p>
+
+                        <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#B35E08] max-w-full">
+                          <LuClapperboard className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{reelName}</span>
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </section>
 
             {/* Your Profile */}

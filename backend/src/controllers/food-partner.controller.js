@@ -1,5 +1,6 @@
 const foodPartnerModel = require('../models/foodpartner.model');
 const foodModel = require('../models/food.model');
+const commentModel = require("../models/comment.model");
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -28,56 +29,71 @@ const getFoodPartnerById = asyncHandler(async (req, res) => {
 const getFoodPartnerDashboard = asyncHandler(async (req, res) => {
     const foodPartnerId = req.foodPartner._id;
 
-    const [dashboardStats] = await foodModel.aggregate([
-        {
-            $match: {
-                foodPartner: foodPartnerId
-            }
-        },
-        {
-            $group: {
-                _id: null,
+    const [[dashboardStats], recentReels, partnerFoodIds] = await Promise.all([
+        foodModel.aggregate([
+            {
+                $match: {
+                    foodPartner: foodPartnerId
+                }
+            },
+            {
+                $group: {
+                    _id: null,
 
-                // Total reels created by this food partner
-                totalReels: { $sum: 1 },
+                    // Total reels created by this food partner
+                    totalReels: { $sum: 1 },
 
-                // Count reels based on their status
-                publishedReels: {
-                    $sum: {
-                        $cond: [{ $eq: ["$status", "published"] }, 1, 0]
-                    }
-                },
-                featuredReels: {
-                    $sum: {
-                        $cond: [{ $eq: ["$status", "featured"] }, 1, 0]
-                    }
-                },
-                draftReels: {
-                    $sum: {
-                        $cond: [{ $eq: ["$status", "draft"] }, 1, 0]
-                    }
-                },
+                    // Count reels based on their status
+                    publishedReels: {
+                        $sum: {
+                            $cond: [{ $eq: ["$status", "published"] }, 1, 0]
+                        }
+                    },
+                    featuredReels: {
+                        $sum: {
+                            $cond: [{ $eq: ["$status", "featured"] }, 1, 0]
+                        }
+                    },
+                    draftReels: {
+                        $sum: {
+                            $cond: [{ $eq: ["$status", "draft"] }, 1, 0]
+                        }
+                    },
 
-                // Calculate total engagement
-                totalLikes: { $sum: "$likeCount" },
-                totalSaves: { $sum: "$savesCount" },
-                totalComments: { $sum: "$commentCount" }
+                    // Calculate total engagement
+                    totalLikes: { $sum: "$likeCount" },
+                    totalSaves: { $sum: "$savesCount" },
+                    totalComments: { $sum: "$commentCount" }
+                }
+            },
+            {
+                $project: {
+                    _id: 0
+                }
             }
-        },
-        {
-            $project: {
-                _id: 0
-            }
-        }
+        ]),
+        foodModel
+            .find({ foodPartner: foodPartnerId })
+            .sort({ createdAt: -1 })
+            .limit(6)
+            .lean(),
+        foodModel.distinct("_id", {
+            foodPartner: foodPartnerId
+        })
     ]);
 
-    // Fetch latest 6 reels created by the logged-in food partner
-    const recentReels = await foodModel
-        .find({ foodPartner: foodPartnerId })
-        .sort({ createdAt: -1 })
-        .limit(6);
+    // Fetch latest 5 comments across all partner reels
+    const recentComments = partnerFoodIds.length > 0
+        ? await commentModel
+            .find({ food: { $in: partnerFoodIds } })
+            .populate("user", "fullName")
+            .populate("food", "name")
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .lean()
+        : [];
 
-    res.status(200).json({
+    return res.status(200).json({
         success: true,
         message: "Dashboard stats retrieved successfully",
         stats: dashboardStats || {
@@ -89,7 +105,8 @@ const getFoodPartnerDashboard = asyncHandler(async (req, res) => {
             totalSaves: 0,
             totalComments: 0
         },
-        recentReels
+        recentReels,
+        recentComments
     });
 });
 

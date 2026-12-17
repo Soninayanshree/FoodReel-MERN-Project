@@ -243,6 +243,7 @@ export const apiSlice = createApi({
       transformResponse: (response) => ({
         stats: response.stats,
         recentReels: response.recentReels || [],
+        recentComments: response.recentComments || [],
       }),
       providesTags: ["Dashboard"],
     }),
