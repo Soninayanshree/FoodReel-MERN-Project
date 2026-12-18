@@ -82,7 +82,7 @@ const LandingPage = () => {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 items-center">
           {/* Hero Left: Tagline, Copy & CTAs */}
           <div>
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cream/90 border border-brand/30 shadow-xs backdrop-blur-xs">
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-tl-full rounded-bl-full  bg-cream/90 border border-brand/30 shadow-xs backdrop-blur-xs">
               <span className="relative flex h-2.5 w-2.5 items-center justify-center">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-brand/35 animate-ping" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-brand" />
@@ -127,7 +127,7 @@ const LandingPage = () => {
             <div className="mt-8 font-sans flex flex-wrap items-center gap-4">
               <Link
                 to="/reels"
-                className="inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all active:scale-95"
+                className="inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-tl-full rounded-bl-full  bg-brand hover:bg-brand-hover text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all active:scale-95"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25 text-white">
                   <LuPlay className="w-3 h-3 fill-current ml-0.5" />
@@ -138,7 +138,7 @@ const LandingPage = () => {
               {!role && (
                 <Link
                   to="/auth?mode=register&role=partner"
-                  className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-white hover:bg-cream border border-[var(--color-border)] text-navy font-bold text-sm sm:text-base shadow-2xs transition-all active:scale-95"
+                  className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-tl-full rounded-bl-full  bg-white hover:bg-cream border border-[var(--color-border)] text-navy font-bold text-sm sm:text-base shadow-2xs transition-all active:scale-95"
                 >
                   List Your Restaurant
                 </Link>
@@ -200,7 +200,7 @@ const LandingPage = () => {
 
           <Link
             to="/reels"
-            className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95"
+            className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-tl-full rounded-bl-full  bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95"
           >
             <span>Start Exploring</span>
             <LuArrowRight className="w-4 h-4" />
@@ -321,7 +321,7 @@ const LandingPage = () => {
           {!role && (
             <div
               data-partner-banner
-              className="rounded-2xl bg-[#18183E] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md border border-white/10"
+              className="rounded-tl-4xl rounded-br-4xl  bg-[#18183E] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md border border-white/10"
             >
               <div className="max-w-xl">
                 <h4 className="text-xl sm:text-2xl font-extrabold text-white">
@@ -333,7 +333,7 @@ const LandingPage = () => {
                 <div className="mt-5">
                   <Link
                     to="/food-partner/register"
-                    className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-tl-full rounded-bl-full  bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95"
                   >
                     Partner with Us →
                   </Link>

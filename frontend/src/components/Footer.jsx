@@ -23,7 +23,7 @@ const Footer = () => {
           to="/"
           aria-label="RasaRoute Home"
           className="group inline-flex items-center justify-center
-    rounded-2xl border border-[#E8D8B8]
+    rounded-tl-full rounded-br-full  border border-[#E8D8B8]
     bg-gradient-to-br from-[#FFFDF6] via-[#F8EEDB] to-[#EAD9B8]
     px-4 py-2
     shadow-[0_4px_15px_rgba(0,0,0,0.18)]
@@ -47,11 +47,11 @@ const Footer = () => {
             About
           </Link> */}
 
-          <Link to="/privacy" className="transition-colors hover:text-brand">
+          <Link to="/#" className="transition-colors hover:text-brand">
             Privacy
           </Link>
 
-          <Link to="/terms" className="transition-colors hover:text-brand">
+          <Link to="/#" className="transition-colors hover:text-brand">
             Terms
           </Link>
 

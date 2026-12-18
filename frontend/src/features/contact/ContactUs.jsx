@@ -120,7 +120,7 @@ const ContactUs = () => {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cream border border-brand/30 shadow-xs">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-tl-full rounded-bl-full  bg-cream border border-brand/30 shadow-xs">
               <LuMessageSquare className="w-3.5 h-3.5 text-brand-deep" />
               <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-navy">
                 CONTACT {BRAND.name}
@@ -145,7 +145,7 @@ const ContactUs = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-start">
           {/* Contact Form Card */}
-          <div className="bg-white rounded-2xl border border-[var(--color-border)] p-6 sm:p-8 shadow-sm">
+          <div className="bg-white rounded-tl-4xl  border border-[var(--color-border)] p-6 sm:p-8 shadow-sm">
             <div className="mb-6 pb-4 border-b border-[var(--color-border)]">
               <p className="text-xs font-extrabold uppercase tracking-wider text-brand-deep mb-1">
                 Send an Enquiry
@@ -174,11 +174,10 @@ const ContactUs = () => {
                       onChange={handleChange("name")}
                       placeholder="Enter your full name"
                       aria-invalid={Boolean(errors.name)}
-                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:ring-2 ${
-                        errors.name
-                          ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                          : "border-[var(--color-border)] focus:border-brand focus:ring-brand/20"
-                      }`}
+                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:ring-2 ${errors.name
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-200"
+                        : "border-[var(--color-border)] focus:border-brand focus:ring-brand/20"
+                        }`}
                     />
                   </div>
                   {errors.name && (
@@ -205,11 +204,10 @@ const ContactUs = () => {
                       onChange={handleChange("email")}
                       placeholder="you@example.com"
                       aria-invalid={Boolean(errors.email)}
-                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:ring-2 ${
-                        errors.email
-                          ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                          : "border-[var(--color-border)] focus:border-brand focus:ring-brand/20"
-                      }`}
+                      className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm text-navy placeholder:text-muted-text/70 outline-none transition focus:ring-2 ${errors.email
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-200"
+                        : "border-[var(--color-border)] focus:border-brand focus:ring-brand/20"
+                        }`}
                     />
                   </div>
                   {errors.email && (
@@ -262,11 +260,10 @@ const ContactUs = () => {
                   onChange={handleChange("message")}
                   placeholder="Tell us what's on your mind..."
                   aria-invalid={Boolean(errors.message)}
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-navy placeholder:text-muted-text/70 outline-none transition resize-none focus:ring-2 ${
-                    errors.message
-                      ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                      : "border-[var(--color-border)] focus:border-brand focus:ring-brand/20"
-                  }`}
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-navy placeholder:text-muted-text/70 outline-none transition resize-none focus:ring-2 ${errors.message
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-200"
+                    : "border-[var(--color-border)] focus:border-brand focus:ring-brand/20"
+                    }`}
                 />
                 {errors.message && (
                   <p className="mt-1 text-xs font-medium text-red-600">
@@ -278,7 +275,7 @@ const ContactUs = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-tl-full rounded-bl-full  bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <LuSend className="w-4 h-4" />
                 <span>{isLoading ? "Sending Enquiry..." : "Send Message"}</span>
@@ -289,7 +286,7 @@ const ContactUs = () => {
           {/* Right Column: Contact Information + Restaurant Partnership CTA */}
           <div className="space-y-6">
             {/* Platform Info Card */}
-            <div className="rounded-2xl bg-cream-light border border-[var(--color-border)] p-6 sm:p-7 space-y-5">
+            <div className="rounded-tl-4xl bg-cream-light border border-[var(--color-border)] p-6 sm:p-7 space-y-5">
               <div>
                 <p className="text-xs font-extrabold uppercase tracking-wider text-brand-deep mb-1">
                   Platform Info
@@ -351,7 +348,7 @@ const ContactUs = () => {
             </div>
 
             {/* Dedicated Restaurant Partnership CTA */}
-            <div className="rounded-2xl bg-[#18183E] text-white p-6 sm:p-7 shadow-md border border-white/10">
+            <div className="rounded-tl-4xl bg-[#18183E] text-white p-6 sm:p-7 shadow-md border border-white/10">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-brand text-[11px] font-bold uppercase tracking-wider mb-3">
                 <LuStore className="w-3.5 h-3.5" />
                 Restaurant Partnership
@@ -380,7 +377,7 @@ const ContactUs = () => {
               <div className="mt-6">
                 <Link
                   to="/food-partner/register"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-tl-full rounded-bl-full  bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95"
                 >
                   <span>Partner with Us</span>
                   <LuArrowRight className="w-4 h-4" />

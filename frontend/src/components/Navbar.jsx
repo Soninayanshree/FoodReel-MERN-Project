@@ -258,7 +258,7 @@ const Navbar = () => {
           ) : (
             <Link
               to="/auth"
-              className="whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover hover:shadow-md active:scale-95"
+              className="whitespace-nowrap rounded-tl-full rounded-bl-full  bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover hover:shadow-md active:scale-95"
             >
               Get Started
             </Link>
@@ -287,7 +287,7 @@ const Navbar = () => {
           ) : (
             <Link
               to="/auth"
-              className="hidden rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:inline-flex"
+              className="hidden rounded-tl-full rounded-bl-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:inline-flex"
             >
               Get Started
             </Link>

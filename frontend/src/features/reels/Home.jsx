@@ -130,7 +130,7 @@ const Home = () => {
           const video = entry.target;
           const reelId = video.dataset.reelId;
           if (entry.isIntersecting) {
-            video.play().catch(() => {});
+            video.play().catch(() => { });
             if (reelId) setActiveReelId(reelId);
           } else {
             video.pause();
@@ -220,7 +220,7 @@ const Home = () => {
     const vid = videoRefs.current.get(id);
     if (!vid) return;
     if (vid.paused) {
-      vid.play().catch(() => {});
+      vid.play().catch(() => { });
     } else {
       vid.pause();
     }
@@ -253,7 +253,7 @@ const Home = () => {
     <>
       <div className="h-[100dvh] lg:h-[calc(100dvh-72px)] w-full bg-cream overflow-hidden flex flex-col">
         <div className="w-full max-w-7xl mx-auto flex-1 min-h-0 lg:px-6 lg:grid lg:grid-cols-[260px_340px_290px] lg:justify-center lg:gap-7 lg:items-center">
-          
+
           {/* ==============================================================
               1. LEFT PANEL – DISCOVER CARD (Desktop 260px, no bottom nav)
           ============================================================== */}
@@ -298,11 +298,10 @@ const Home = () => {
                           key={cat}
                           type="button"
                           onClick={() => setSelectedCategory(cat)}
-                          className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                            active
-                              ? "bg-brand text-white shadow-xs"
-                              : "bg-cream-light text-navy/80 hover:bg-cream hover:text-navy"
-                          }`}
+                          className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${active
+                            ? "bg-brand text-white shadow-xs"
+                            : "bg-cream-light text-navy/80 hover:bg-cream hover:text-navy"
+                            }`}
                         >
                           {cat}
                         </button>
@@ -335,11 +334,10 @@ const Home = () => {
                             key={trend._id}
                             type="button"
                             onClick={() => scrollToReel(trend._id)}
-                            className={`w-full flex items-center gap-2.5 p-1.5 rounded-xl text-left transition cursor-pointer ${
-                              isActive
-                                ? "bg-cream-light ring-1 ring-brand/35"
-                                : "hover:bg-cream-light/70"
-                            }`}
+                            className={`w-full flex items-center gap-2.5 p-1.5 rounded-xl text-left transition cursor-pointer ${isActive
+                              ? "bg-cream-light ring-1 ring-brand/35"
+                              : "hover:bg-cream-light/70"
+                              }`}
                           >
                             <video
                               src={trend.video}
@@ -399,14 +397,14 @@ const Home = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedCategory("All")}
-                    className="mt-4 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm transition cursor-pointer"
+                    className="mt-4 px-5 py-2.5 rounded-tl-full rounded-bl-full  bg-brand hover:bg-brand-hover text-white font-bold text-sm transition cursor-pointer"
                   >
                     Show All Reels
                   </button>
                 ) : (
                   <Link
                     to="/create-food"
-                    className="mt-4 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm transition"
+                    className="mt-4 px-5 py-2.5 rounded-tl-full rounded-bl-full  bg-brand hover:bg-brand-hover text-white font-bold text-sm transition"
                   >
                     Upload a Reel
                   </Link>
@@ -463,11 +461,10 @@ const Home = () => {
                             aria-label="Like reel"
                           >
                             <LuHeart
-                              className={`w-5 h-5 ${
-                                likes[item._id]
-                                  ? "text-red-500 fill-red-500"
-                                  : "text-white"
-                              }`}
+                              className={`w-5 h-5 ${likes[item._id]
+                                ? "text-red-500 fill-red-500"
+                                : "text-white"
+                                }`}
                             />
                           </button>
                           <span className="mt-1 px-2 py-0.5 rounded-full bg-black/45 text-[11px] text-white text-center font-bold">
@@ -483,11 +480,10 @@ const Home = () => {
                             aria-label="Save reel"
                           >
                             <LuBookmark
-                              className={`w-5 h-5 ${
-                                saved[item._id]
-                                  ? "text-brand fill-brand"
-                                  : "text-white"
-                              }`}
+                              className={`w-5 h-5 ${saved[item._id]
+                                ? "text-brand fill-brand"
+                                : "text-white"
+                                }`}
                             />
                           </button>
                           <span className="mt-1 px-2 py-0.5 rounded-full bg-black/45 text-[11px] text-white text-center font-bold">

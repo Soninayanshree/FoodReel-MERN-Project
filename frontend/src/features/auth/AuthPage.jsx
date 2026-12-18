@@ -156,7 +156,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-cream px-3 py-4 sm:px-4 sm:py-6">
-      <div className="w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-xl border border-[var(--color-border)] grid md:grid-cols-[0.92fr_1.08fr]">
+      <div className="w-full max-w-4xl bg-white rounded-tl-4xl rounded-br-4xl  overflow-hidden shadow-xl border border-[var(--color-border)] grid md:grid-cols-[0.92fr_1.08fr]">
 
         {/* ============================================================
             LEFT PANEL: Compact Cream Showcase
@@ -330,7 +330,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => switchRole(r)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${selected
+                    className={`flex items-center gap-2 px-3 py-2 rounded-tl-full rounded-bl-full  border text-left transition-all cursor-pointer ${selected
                       ? "border-brand bg-cream/65 shadow-2xs ring-1 ring-brand/30"
                       : "border-[var(--color-border)] bg-white hover:bg-cream-light"
                       }`}
@@ -382,7 +382,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                     placeholder={
                       isPartner ? "Restaurant / Owner Name" : "Full Name"
                     }
-                    className="w-full pl-9 pr-20 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                    className="w-full pl-9 pr-20 py-2 rounded-tl-full rounded-bl-full  border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
                   />
                   {!isRegister && isPartner && (
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-text pointer-events-none">
@@ -403,7 +403,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                   autoComplete="email"
                   required
                   placeholder="Email Address"
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                  className="w-full pl-9 pr-3 py-2 rounded-tl-full rounded-bl-full  border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -419,7 +419,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                       onChange={(e) => setContact(e.target.value)}
                       required
                       placeholder="Contact Number"
-                      className="w-full pl-9 pr-24 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                      className="w-full pl-9 pr-24 py-2 rounded-tl-full rounded-bl-full  border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-text pointer-events-none">
                       (For Food Partner)
@@ -436,7 +436,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                       onChange={(e) => setAddress(e.target.value)}
                       required
                       placeholder="Restaurant Address"
-                      className="w-full pl-9 pr-24 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                      className="w-full pl-9 pr-24 py-2 rounded-tl-full rounded-bl-full  border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-text pointer-events-none">
                       (For Food Partner)
@@ -456,7 +456,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                   autoComplete={isRegister ? "new-password" : "current-password"}
                   required
                   placeholder="Password"
-                  className="w-full pl-9 pr-10 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                  className="w-full pl-9 pr-10 py-2 rounded-tl-full rounded-bl-full  border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
                 />
                 <button
                   type="button"
@@ -493,7 +493,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-extrabold text-sm transition shadow-sm hover:shadow active:scale-[0.99] disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-tl-full rounded-bl-full  bg-brand hover:bg-brand-hover text-white font-extrabold text-sm transition shadow-sm hover:shadow active:scale-[0.99] disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
             >
               <span>
                 {loading
