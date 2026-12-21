@@ -5,6 +5,7 @@ const authRoutes = require("./auth.routes");
 const foodRoutes = require("./food.routes");
 const commentRoutes = require("./comment.routes");
 const foodPartnerRoutes = require("./food-partner.routes");
+const contactRoutes = require("./contact.routes");
 
 const router = express.Router();
 
@@ -19,5 +20,8 @@ router.use("/food-partner", foodPartnerRoutes);
 
 // Comments
 router.use("/", commentRoutes);
+
+// Contact enquiries
+router.use("/contact", contactRoutes);
 
 module.exports = router;

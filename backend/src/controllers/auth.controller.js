@@ -6,6 +6,8 @@ const jwt = require("jsonwebtoken");//import jwt for token generation
 const { ROLES } = require("../../constants/enums");//import roles
 const asyncHandler = require("../utils/asyncHandler");//import async handler
 const ApiError = require("../utils/ApiError");//import api error handler
+const storageService = require("../services/storage.service");
+const { v4: uuid } = require("uuid");
 
 //register user function
 const registerUser = asyncHandler(async (req, res) => {
@@ -80,6 +82,7 @@ const loginUser = asyncHandler(async (req, res) => {
             _id: user._id,
             email: user.email,
             fullName: user.fullName,
+            profileImage: user.profileImage || "",
             token
         }
     })
@@ -200,8 +203,49 @@ const getCurrentUser = asyncHandler(async (req, res) => {
             _id: user._id,
             fullName: user.fullName,
             email: user.email,
+            profileImage: user.profileImage || "",
             createdAt: user.createdAt,
             updatedAt: user.updatedAt,
+        },
+    });
+});
+
+//update logged-in user profile (fullName, profileImage)
+const updateCurrentUser = asyncHandler(async (req, res) => {
+    const updates = {};
+    if (req.body.fullName !== undefined) updates.fullName = req.body.fullName;
+
+    if (req.file) {
+        const uploadResult = await storageService.uploadFile(
+            req.file.buffer,
+            uuid()
+        );
+        updates.profileImage = uploadResult.url;
+    }
+
+    if (Object.keys(updates).length === 0) {
+        throw new ApiError(400, "At least one profile field or image must be provided");
+    }
+
+    const updatedUser = await userModel.findByIdAndUpdate(
+        req.user._id,
+        updates,
+        { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+        throw new ApiError(404, "User not found");
+    }
+
+    res.status(200).json({
+        message: "Profile updated successfully",
+        user: {
+            _id: updatedUser._id,
+            fullName: updatedUser.fullName,
+            email: updatedUser.email,
+            profileImage: updatedUser.profileImage || "",
+            createdAt: updatedUser.createdAt,
+            updatedAt: updatedUser.updatedAt,
         },
     });
 });
@@ -218,6 +262,52 @@ const getCurrentFoodPartner = asyncHandler(async (req, res) => {
             email: foodPartner.email,
             contact: foodPartner.contact,
             address: foodPartner.address,
+            profileImage: foodPartner.profileImage || "",
+            createdAt: foodPartner.createdAt,
+        },
+    });
+});
+
+//update logged-in food partner profile (name, contact, address, profileImage)
+const updateCurrentFoodPartner = asyncHandler(async (req, res) => {
+    const updates = {};
+    if (req.body.name !== undefined) updates.name = req.body.name;
+    if (req.body.contact !== undefined) updates.contact = req.body.contact;
+    if (req.body.address !== undefined) updates.address = req.body.address;
+
+    if (req.file) {
+        const uploadResult = await storageService.uploadFile(
+            req.file.buffer,
+            uuid()
+        );
+        updates.profileImage = uploadResult.url;
+    }
+
+    if (Object.keys(updates).length === 0) {
+        throw new ApiError(400, "At least one profile field or image must be provided");
+    }
+
+    const updatedPartner = await foodPartnerModel.findByIdAndUpdate(
+        req.foodPartner._id,
+        updates,
+        { new: true, runValidators: true }
+    );
+
+    if (!updatedPartner) {
+        throw new ApiError(404, "Food partner not found");
+    }
+
+    res.status(200).json({
+        message: "Food partner profile updated successfully",
+        foodPartner: {
+            _id: updatedPartner._id,
+            name: updatedPartner.name,
+            email: updatedPartner.email,
+            contact: updatedPartner.contact,
+            address: updatedPartner.address,
+            profileImage: updatedPartner.profileImage || "",
+            createdAt: updatedPartner.createdAt,
+            updatedAt: updatedPartner.updatedAt,
         },
     });
 });
@@ -230,5 +320,7 @@ module.exports = {
     loginFoodPartner,
     logoutFoodPartner,
     getCurrentUser,
+    updateCurrentUser,
     getCurrentFoodPartner,
+    updateCurrentFoodPartner,
 }

@@ -80,15 +80,24 @@ const foodUpdateSchema = z.object({
         .trim()
         .min(1, "Food description cannot be empty")
         .optional(),
-      status: z.enum(Object.values(FOOD_STATUS)).optional(),
     })
+    .strict()
     .refine(
       (data) =>
         data.name !== undefined ||
-        data.description !== undefined ||
-        data.status !== undefined,
-      "At least one field (name, description, or status) must be provided"
+        data.description !== undefined,
+      "At least one field (name or description) must be provided"
     ),
+});
+
+// Food reel status update validation
+const foodStatusSchema = z.object({
+  params: z.object({
+    id: foodIdSchema,
+  }),
+  body: z.object({
+    status: z.enum(Object.values(FOOD_STATUS)),
+  }).strict(),
 });
 
 // Like and Save validation
@@ -117,6 +126,67 @@ const foodIdParamsSchema = z.object({
   }),
 });
 
+// Contact enquiry validation
+const contactEnquirySchema = z.object({
+  body: z.object({
+    name: z
+      .string({ error: "Name is required" })
+      .trim()
+      .min(2, "Name must be at least 2 characters"),
+    email: z
+      .string({ error: "Email is required" })
+      .trim()
+      .email("Please enter a valid email address"),
+    subject: z.enum(["General Enquiry", "Partnership", "Feedback", "Other"], {
+      error: "Please select a valid subject",
+    }),
+    message: z
+      .string({ error: "Message is required" })
+      .trim()
+      .min(10, "Message must be at least 10 characters"),
+  }),
+});
+
+// User profile update validation
+const updateUserProfileSchema = z.object({
+  body: z
+    .object({
+      fullName: z
+        .string()
+        .trim()
+        .min(2, "Full name must be at least 2 characters")
+        .max(80, "Full name must be under 80 characters")
+        .optional(),
+    })
+    .strict(),
+});
+
+// Food partner profile update validation
+const updateFoodPartnerProfileSchema = z.object({
+  body: z
+    .object({
+      name: z
+        .string()
+        .trim()
+        .min(2, "Restaurant name must be at least 2 characters")
+        .max(80, "Restaurant name must be under 80 characters")
+        .optional(),
+      contact: z
+        .string()
+        .trim()
+        .min(5, "Contact number must be at least 5 characters")
+        .max(20, "Contact number must be under 20 characters")
+        .optional(),
+      address: z
+        .string()
+        .trim()
+        .min(3, "Address must be at least 3 characters")
+        .max(200, "Address must be under 200 characters")
+        .optional(),
+    })
+    .strict(),
+});
+
 module.exports = {
   registerFoodPartnerSchema,
   loginFoodPartnerSchema,
@@ -125,7 +195,11 @@ module.exports = {
   foodQuerySchema,
   idParamsSchema,
   foodUpdateSchema,
+  foodStatusSchema,
   foodIdBodySchema,
   addCommentSchema,
   foodIdParamsSchema,
+  contactEnquirySchema,
+  updateUserProfileSchema,
+  updateFoodPartnerProfileSchema,
 };

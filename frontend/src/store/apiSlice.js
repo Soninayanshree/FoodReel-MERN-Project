@@ -1,13 +1,45 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { toast } from "sonner";
 import { API_BASE_URL, API_ENDPOINTS } from "../constants/api.constant";
+import { clearAuth } from "./authSlice";
+
+const AUTH_EXEMPT_PATHS = new Set([
+  API_ENDPOINTS.AUTH.USER_LOGIN,
+  API_ENDPOINTS.AUTH.USER_REGISTER,
+  API_ENDPOINTS.AUTH.PARTNER_LOGIN,
+  API_ENDPOINTS.AUTH.PARTNER_REGISTER,
+]);
+
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: API_BASE_URL,
+  credentials: "include",
+});
+
+const baseQueryWithAuth = async (args, api, extraOptions) => {
+  const result = await rawBaseQuery(args, api, extraOptions);
+
+  if (result?.error?.status === 401) {
+    const requestUrl = typeof args === "string" ? args : args?.url || "";
+    const isAuthAttempt = AUTH_EXEMPT_PATHS.has(requestUrl);
+    const hasActiveSession = Boolean(api.getState()?.auth?.role);
+
+    if (!isAuthAttempt && hasActiveSession) {
+      const errorMessage =
+        result.error?.data?.message || "Session expired. Please login again.";
+
+      api.dispatch(clearAuth());
+      api.dispatch(apiSlice.util.resetApiState());
+      toast.error(errorMessage, { id: "auth-session-expired" });
+    }
+  }
+
+  return result;
+};
 
 export const apiSlice = createApi({
   reducerPath: "api",
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_BASE_URL,
-    credentials: "include",
-  }),
-  tagTypes: ["Food", "Comment", "Partner", "Saved", "Me"],
+  baseQuery: baseQueryWithAuth,
+  tagTypes: ["Food", "MyReels", "Comment", "Partner", "Saved", "Me", "Dashboard"],
   endpoints: (builder) => ({
     // --- AUTH ---
     userLogin: builder.mutation({
@@ -61,10 +93,26 @@ export const apiSlice = createApi({
       transformResponse: (response) => response.user,
       providesTags: ["Me"],
     }),
+    updateCurrentUser: builder.mutation({
+      query: (body) => ({
+        url: API_ENDPOINTS.AUTH.USER_UPDATE_ME,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Me"],
+    }),
     getCurrentFoodPartner: builder.query({
       query: () => API_ENDPOINTS.AUTH.PARTNER_ME,
       transformResponse: (response) => response.foodPartner,
       providesTags: ["Me"],
+    }),
+    updateCurrentFoodPartner: builder.mutation({
+      query: (body) => ({
+        url: API_ENDPOINTS.AUTH.PARTNER_UPDATE_ME,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Me", "Partner"],
     }),
 
     // --- FOOD / REELS ---
@@ -72,6 +120,26 @@ export const apiSlice = createApi({
       query: () => API_ENDPOINTS.FOOD.GET_ALL,
       transformResponse: (response) => response.foodItems || response || [],
       providesTags: ["Food"],
+    }),
+    getMyReels: builder.query({
+      query: ({ page = 1, limit = 8, q = "", status = "" } = {}) => {
+        const params = new URLSearchParams();
+        params.set("page", String(page));
+        params.set("limit", String(limit));
+        if (q.trim()) params.set("q", q.trim());
+        if (status) params.set("status", status);
+        return `${API_ENDPOINTS.FOOD.MY_REELS}?${params.toString()}`;
+      },
+      transformResponse: (response) => ({
+        foodItems: response.foodItems || [],
+        pagination: response.pagination || null,
+      }),
+      providesTags: ["MyReels"],
+    }),
+    getFoodById: builder.query({
+      query: (id) => API_ENDPOINTS.FOOD.GET_BY_ID(id),
+      transformResponse: (response) => response.food,
+      providesTags: (result, error, id) => [{ type: "Food", id }],
     }),
     createFood: builder.mutation({
       query: (arg) => {
@@ -92,7 +160,35 @@ export const apiSlice = createApi({
           },
         };
       },
-      invalidatesTags: ["Food"],
+      invalidatesTags: ["Food", "MyReels", "Dashboard"],
+    }),
+    updateFood: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: API_ENDPOINTS.FOOD.UPDATE(id),
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        "Food",
+        "MyReels",
+        "Dashboard",
+        { type: "Food", id },
+      ],
+    }),
+    updateFoodStatus: builder.mutation({
+      query: ({ id, status }) => ({
+        url: API_ENDPOINTS.FOOD.UPDATE_STATUS(id),
+        method: "PATCH",
+        body: { status },
+      }),
+      invalidatesTags: (result, erro, { id }) => ["Food", "MyReels", "Dashboard", { type: "Food", id }],
+    }),
+    deleteFood: builder.mutation({
+      query: (id) => ({
+        url: API_ENDPOINTS.FOOD.DELETE(id),
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Food", "MyReels", "Saved", "Dashboard"],
     }),
     likeFood: builder.mutation({
       query: (foodId) => ({
@@ -100,7 +196,7 @@ export const apiSlice = createApi({
         method: "POST",
         body: { foodId },
       }),
-      invalidatesTags: ["Food"],
+      invalidatesTags: ["Food", "MyReels"],
     }),
     saveFood: builder.mutation({
       query: (foodId) => ({
@@ -140,6 +236,26 @@ export const apiSlice = createApi({
       transformResponse: (response) => response.foodPartner,
       providesTags: (result, error, id) => [{ type: "Partner", id }],
     }),
+
+    // --- PARTNER DASHBOARD ---
+    getFoodPartnerDashboard: builder.query({
+      query: () => API_ENDPOINTS.FOOD_PARTNER.DASHBOARD,
+      transformResponse: (response) => ({
+        stats: response.stats,
+        recentReels: response.recentReels || [],
+        recentComments: response.recentComments || [],
+      }),
+      providesTags: ["Dashboard"],
+    }),
+
+    // --- CONTACT ---
+    submitContactEnquiry: builder.mutation({
+      query: (body) => ({
+        url: API_ENDPOINTS.CONTACT.SUBMIT,
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -151,13 +267,22 @@ export const {
   useUserLogoutMutation,
   usePartnerLogoutMutation,
   useGetCurrentUserQuery,
+  useUpdateCurrentUserMutation,
   useGetCurrentFoodPartnerQuery,
+  useUpdateCurrentFoodPartnerMutation,
   useGetFoodsQuery,
+  useGetMyReelsQuery,
+  useGetFoodByIdQuery,
   useCreateFoodMutation,
+  useUpdateFoodMutation,
+  useUpdateFoodStatusMutation,
+  useDeleteFoodMutation,
   useLikeFoodMutation,
   useSaveFoodMutation,
   useGetSavedFoodsQuery,
   useGetCommentsQuery,
   useAddCommentMutation,
   useGetPartnerProfileQuery,
+  useGetFoodPartnerDashboardQuery,
+  useSubmitContactEnquiryMutation,
 } = apiSlice;

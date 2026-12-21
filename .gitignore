@@ -15,3 +15,6 @@ yarn-error.log
 # OS generated files
 Thumbs.db
 Desktop.ini
+
+# Frontend build files
+/frontend/dist/

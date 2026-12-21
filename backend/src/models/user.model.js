@@ -17,6 +17,10 @@ const userSchema = new mongoose.Schema({//user schema is created
         type : String,
         required : true,
     },
+    profileImage : {
+        type : String,
+        default : "",
+    },
     isActive : {
         type : Boolean,
         default : true

@@ -8,15 +8,22 @@ export const API_ENDPOINTS = {
     USER_LOGIN: "/auth/user/login",
     USER_LOGOUT: "/auth/user/logout",
     USER_ME: "/auth/user/me",
+    USER_UPDATE_ME: "/auth/user/me",
     PARTNER_REGISTER: "/auth/food-partner/register",
     PARTNER_LOGIN: "/auth/food-partner/login",
     PARTNER_LOGOUT: "/auth/food-partner/logout",
     PARTNER_ME: "/auth/food-partner/me",
+    PARTNER_UPDATE_ME: "/auth/food-partner/me",
   },
 
   FOOD: {
     GET_ALL: "/food",
+    MY_REELS: "/food/my-reels",
+    GET_BY_ID: (id) => `/food/${id}`,
     CREATE: "/food",
+    UPDATE: (id) => `/food/${id}`,
+    UPDATE_STATUS: (id) => `/food/${id}/status`,
+    DELETE: (id) => `/food/${id}`,
     LIKE: "/food/like",
     SAVE: "/food/save",
     GET_SAVED: "/food/save",
@@ -29,5 +36,10 @@ export const API_ENDPOINTS = {
 
   FOOD_PARTNER: {
     GET_BY_ID: (id) => `/food-partner/${id}`,
+    DASHBOARD: "/food-partner/dashboard",
+  },
+
+  CONTACT: {
+    SUBMIT: "/contact",
   },
 };
