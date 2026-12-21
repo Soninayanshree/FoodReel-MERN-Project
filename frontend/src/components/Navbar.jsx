@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { LuUser, LuLogOut, LuChevronDown } from "react-icons/lu";
 import {
   useGetCurrentFoodPartnerQuery,
+  useGetCurrentUserQuery,
   useUserLogoutMutation,
   usePartnerLogoutMutation,
 } from "../store/apiSlice";
@@ -22,6 +23,9 @@ const Navbar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { role, user } = useSelector((state) => state.auth);
+  const { data: userProfile } = useGetCurrentUserQuery(undefined, {
+    skip: role !== "user",
+  });
   const { data: partnerProfile } = useGetCurrentFoodPartnerQuery(undefined, {
     skip: role !== "partner",
   });
@@ -45,10 +49,15 @@ const Navbar = () => {
 
   const userInitial =
     partnerProfile?.name?.charAt(0)?.toUpperCase() ||
+    userProfile?.fullName?.charAt(0)?.toUpperCase() ||
     user?.fullName?.charAt(0)?.toUpperCase() ||
     user?.name?.charAt(0)?.toUpperCase() ||
     "";
-  const profileImage = partnerProfile?.profileImage || user?.profileImage || "";
+  const profileImage =
+    partnerProfile?.profileImage ||
+    userProfile?.profileImage ||
+    user?.profileImage ||
+    "";
 
   const openLogoutModal = () => {
     closeProfileMenu();

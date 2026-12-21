@@ -28,7 +28,7 @@ const Saved = () => {
   return (
     <div className="min-h-[calc(100dvh-72px)] bg-cream pt-8 pb-16 md:pt-12 md:pb-20">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
@@ -43,7 +43,7 @@ const Saved = () => {
 
           <Link
             to="/reels"
-            className="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition"
+            className="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition"
           >
             <LuPlay className="w-3.5 h-3.5 fill-current" />
             <span>Explore Reels</span>
@@ -127,7 +127,7 @@ const Saved = () => {
                       playsInline
                       loop
                       preload="metadata"
-                      onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                      onMouseEnter={(e) => e.currentTarget.play().catch(() => { })}
                       onMouseLeave={(e) => {
                         e.currentTarget.pause();
                         e.currentTarget.currentTime = 0;
@@ -176,7 +176,7 @@ const Saved = () => {
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--color-border)]">
                       <Link
                         to={`/food-partner/${food.foodPartner}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs transition"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white font-bold text-xs transition"
                       >
                         <LuStore className="w-3.5 h-3.5" />
                         <span>Visit Store</span>

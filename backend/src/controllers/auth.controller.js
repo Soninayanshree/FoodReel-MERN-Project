@@ -82,6 +82,7 @@ const loginUser = asyncHandler(async (req, res) => {
             _id: user._id,
             email: user.email,
             fullName: user.fullName,
+            profileImage: user.profileImage || "",
             token
         }
     })
@@ -202,17 +203,33 @@ const getCurrentUser = asyncHandler(async (req, res) => {
             _id: user._id,
             fullName: user.fullName,
             email: user.email,
+            profileImage: user.profileImage || "",
             createdAt: user.createdAt,
             updatedAt: user.updatedAt,
         },
     });
 });
 
-//update logged-in user profile (fullName only)
+//update logged-in user profile (fullName, profileImage)
 const updateCurrentUser = asyncHandler(async (req, res) => {
+    const updates = {};
+    if (req.body.fullName !== undefined) updates.fullName = req.body.fullName;
+
+    if (req.file) {
+        const uploadResult = await storageService.uploadFile(
+            req.file.buffer,
+            uuid()
+        );
+        updates.profileImage = uploadResult.url;
+    }
+
+    if (Object.keys(updates).length === 0) {
+        throw new ApiError(400, "At least one profile field or image must be provided");
+    }
+
     const updatedUser = await userModel.findByIdAndUpdate(
         req.user._id,
-        { fullName: req.body.fullName },
+        updates,
         { new: true, runValidators: true }
     );
 
@@ -226,6 +243,7 @@ const updateCurrentUser = asyncHandler(async (req, res) => {
             _id: updatedUser._id,
             fullName: updatedUser.fullName,
             email: updatedUser.email,
+            profileImage: updatedUser.profileImage || "",
             createdAt: updatedUser.createdAt,
             updatedAt: updatedUser.updatedAt,
         },

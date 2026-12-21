@@ -20,6 +20,7 @@ router.get("/user/me", authMiddleware.authUserMiddleware, authController.getCurr
 router.patch(
   "/user/me",
   authMiddleware.authUserMiddleware,
+  uploadImage.single("profileImage"),
   validateRequest(updateUserProfileSchema),
   authController.updateCurrentUser
 );

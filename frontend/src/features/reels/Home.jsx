@@ -259,7 +259,7 @@ const Home = () => {
           ============================================================== */}
           <aside className="hidden lg:flex flex-col justify-center w-[260px] h-[calc(100dvh-96px)]">
             {/* Discover White Card */}
-            <div className="bg-white rounded-3xl p-5 shadow-md max-h-full overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div className="bg-white rounded-tl-4xl rounded-br-4xl p-5 shadow-md max-h-full overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               <div className="space-y-4">
                 {/* Discover Heading with Compass Icon */}
                 <div>
@@ -298,7 +298,7 @@ const Home = () => {
                           key={cat}
                           type="button"
                           onClick={() => setSelectedCategory(cat)}
-                          className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${active
+                          className={`px-3 py-1.5 rounded-tl-full rounded-bl-full text-xs font-bold transition cursor-pointer ${active
                             ? "bg-brand text-white shadow-xs"
                             : "bg-cream-light text-navy/80 hover:bg-cream hover:text-navy"
                             }`}
@@ -533,7 +533,7 @@ const Home = () => {
                           </p>
                         )}
                         <Link
-                          className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-full font-bold text-xs shadow-lg transition active:scale-95"
+                          className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-tl-full rounded-bl-full font-bold text-xs shadow-lg transition active:scale-95"
                           to={"/food-partner/" + item.foodPartner}
                         >
                           <LuStore className="w-3.5 h-3.5" />
@@ -577,7 +577,7 @@ const Home = () => {
           ============================================================== */}
           <aside className="hidden lg:flex flex-col justify-center w-[290px]">
             {activeReel ? (
-              <div className="bg-white rounded-3xl p-5 shadow-md space-y-4">
+              <div className="bg-white rounded-tl-4xl rounded-br-4xl p-5 shadow-md space-y-4">
                 {/* Partner Header */}
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 shrink-0 rounded-full bg-navy flex items-center justify-center text-brand shadow-xs">
@@ -676,7 +676,7 @@ const Home = () => {
                 <div className="space-y-2">
                   <Link
                     to={"/food-partner/" + activeReel.foodPartner}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-sm transition"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-sm transition"
                   >
                     <LuStore className="w-3.5 h-3.5" />
                     <span>Visit Store</span>
@@ -689,7 +689,7 @@ const Home = () => {
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-white hover:bg-cream-light border border-[var(--color-border)] text-navy font-bold text-xs transition"
+                      className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-tl-full rounded-bl-full bg-white hover:bg-cream-light border border-[var(--color-border)] text-navy font-bold text-xs transition"
                     >
                       <LuNavigation className="w-3.5 h-3.5 text-brand-deep" />
                       <span>Get Directions</span>

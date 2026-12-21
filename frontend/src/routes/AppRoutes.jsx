@@ -7,6 +7,7 @@ import MainLayout from '../layouts/MainLayout'
 import Home from '../features/reels/Home'
 import Saved from '../features/saved/Saved'
 import Profile from '../features/profile/Profile'
+import FoodPartnerPublicProfile from '../features/food-partner/FoodPartnerPublicProfile'
 import ContactUs from '../features/contact/ContactUs'
 import CreateFood from '../features/food-partner/CreateFood'
 import MyReels from '../features/food-partner/MyReels'
@@ -71,7 +72,7 @@ const AppRoutes = () => {
           {/* Other existing routes */}
           <Route path="/create-food" element={<CreateFood />} />
           <Route path="/my-reels" element={<MyReels />} />
-          <Route path="/food-partner/:id" element={<Profile />} />
+          <Route path="/food-partner/:id" element={<FoodPartnerPublicProfile />} />
         </Route>
       </Routes>
     </Router>

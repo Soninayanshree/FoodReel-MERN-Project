@@ -33,7 +33,7 @@ const Button = ({
 }) => {
   const variantClass = VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary;
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
-  const radiusClass = className.includes("rounded-") ? "" : "rounded-full";
+  const radiusClass = className.includes("rounded-") ? "" : "rounded-tl-full rounded-bl-full";
   const classes = `${BASE_CLASSES} ${radiusClass} ${variantClass} ${sizeClass} ${className}`.trim();
 
   if (to) {
