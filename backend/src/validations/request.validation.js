@@ -80,15 +80,24 @@ const foodUpdateSchema = z.object({
         .trim()
         .min(1, "Food description cannot be empty")
         .optional(),
-      status: z.enum(Object.values(FOOD_STATUS)).optional(),
     })
+    .strict()
     .refine(
       (data) =>
         data.name !== undefined ||
-        data.description !== undefined ||
-        data.status !== undefined,
-      "At least one field (name, description, or status) must be provided"
+        data.description !== undefined,
+      "At least one field (name or description) must be provided"
     ),
+});
+
+// Food reel status update validation
+const foodStatusSchema = z.object({
+  params: z.object({
+    id: foodIdSchema,
+  }),
+  body: z.object({
+    status: z.enum(Object.values(FOOD_STATUS)),
+  }).strict(),
 });
 
 // Like and Save validation
@@ -121,18 +130,18 @@ const foodIdParamsSchema = z.object({
 const contactEnquirySchema = z.object({
   body: z.object({
     name: z
-      .string({ required_error: "Name is required" })
+      .string({ error: "Name is required" })
       .trim()
       .min(2, "Name must be at least 2 characters"),
     email: z
-      .string({ required_error: "Email is required" })
+      .string({ error: "Email is required" })
       .trim()
       .email("Please enter a valid email address"),
     subject: z.enum(["General Enquiry", "Partnership", "Feedback", "Other"], {
-      errorMap: () => ({ message: "Please select a valid subject" }),
+      error: "Please select a valid subject",
     }),
     message: z
-      .string({ required_error: "Message is required" })
+      .string({ error: "Message is required" })
       .trim()
       .min(10, "Message must be at least 10 characters"),
   }),
@@ -143,10 +152,11 @@ const updateUserProfileSchema = z.object({
   body: z
     .object({
       fullName: z
-        .string({ required_error: "Full name is required" })
+        .string()
         .trim()
         .min(2, "Full name must be at least 2 characters")
-        .max(80, "Full name must be under 80 characters"),
+        .max(80, "Full name must be under 80 characters")
+        .optional(),
     })
     .strict(),
 });
@@ -185,6 +195,7 @@ module.exports = {
   foodQuerySchema,
   idParamsSchema,
   foodUpdateSchema,
+  foodStatusSchema,
   foodIdBodySchema,
   addCommentSchema,
   foodIdParamsSchema,

@@ -1,17 +1,32 @@
 import React from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 
-import AuthPage from '../pages/auth/AuthPage'
+import AuthPage from '../features/auth/AuthPage'
 import MainLayout from '../layouts/MainLayout'
-import Home from '../pages/general/Home'
-import Saved from '../pages/general/Saved'
-import Profile from '../pages/general/Profile'
-import MyProfile from '../pages/general/MyProfile'
-import ContactUs from '../pages/general/ContactUs'
-import CreateFood from '../pages/food-partner/CreateFood'
-import MyReels from '../pages/food-partner/MyReels'
-import PartnerDashboard from '../pages/food-partner/PartnerDashboard'
-import LandingPage from '../pages/landing/LandingPage'
+import Home from '../features/reels/Home'
+import Saved from '../features/saved/Saved'
+import Profile from '../features/profile/Profile'
+import FoodPartnerPublicProfile from '../features/food-partner/FoodPartnerPublicProfile'
+import ContactUs from '../features/contact/ContactUs'
+import CreateFood from '../features/food-partner/CreateFood'
+import MyReels from '../features/food-partner/MyReels'
+import PartnerDashboard from '../features/food-partner/PartnerDashboard'
+import LandingPage from '../features/landing/LandingPage'
+
+const PartnerRoute = ({ children }) => {
+  const { role } = useSelector((state) => state.auth);
+
+  if (!role) {
+    return <Navigate to="/food-partner/login" replace />;
+  }
+
+  if (role !== "partner") {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
 
 const AppRoutes = () => {
   return (
@@ -26,21 +41,38 @@ const AppRoutes = () => {
         <Route path="/food-partner/register" element={<AuthPage initialMode="register" initialRole="partner" />} />
         <Route path="/food-partner/login" element={<AuthPage initialMode="login" initialRole="partner" />} />
 
-        {/* Dedicated Food Partner Dashboard (standalone sidebar layout) */}
-        <Route path="/dashboard" element={<PartnerDashboard />} />
+        {/* Dedicated Food Partner Dashboard (standalone sidebar layout, partner-only) */}
+        {/* <Route
+          path="/dashboard"
+          element={
+            <PartnerRoute>
+              <PartnerDashboard />
+            </PartnerRoute>
+          }
+        /> */}
 
         <Route element={<MainLayout />}>
           {/* Public website routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/reels" element={<Home />} />
           <Route path="/saved" element={<Saved />} />
-          <Route path="/profile" element={<MyProfile />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/contact" element={<ContactUs />} />
+
+          {/* Food Partner Dashboard */}
+          <Route
+            path="/dashboard"
+            element={
+              <PartnerRoute>
+                <PartnerDashboard />
+              </PartnerRoute>
+            }
+          />
 
           {/* Other existing routes */}
           <Route path="/create-food" element={<CreateFood />} />
           <Route path="/my-reels" element={<MyReels />} />
-          <Route path="/food-partner/:id" element={<Profile />} />
+          <Route path="/food-partner/:id" element={<FoodPartnerPublicProfile />} />
         </Route>
       </Routes>
     </Router>

@@ -6,6 +6,7 @@ const upload = require("../config/multer");
 const validateRequest = require("../middlewares/validateRequest.middleware");
 const {
   foodUploadSchema,
+  foodStatusSchema,
   foodQuerySchema,
   idParamsSchema,
   foodUpdateSchema,
@@ -68,6 +69,14 @@ router.patch(
   authMiddleware.authFoodPartnerMiddleware,
   validateRequest(foodUpdateSchema),
   foodController.updateFood
+);
+
+// Update food reel status
+router.patch(
+  "/:id/status",
+  authMiddleware.authFoodPartnerMiddleware,
+  validateRequest(foodStatusSchema),
+  foodController.updateFoodStatus
 );
 
 router.delete(

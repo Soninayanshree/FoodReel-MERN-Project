@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { LuUser, LuLogOut, LuChevronDown } from "react-icons/lu";
 import {
   useGetCurrentFoodPartnerQuery,
+  useGetCurrentUserQuery,
   useUserLogoutMutation,
   usePartnerLogoutMutation,
 } from "../store/apiSlice";
@@ -22,6 +23,9 @@ const Navbar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { role, user } = useSelector((state) => state.auth);
+  const { data: userProfile } = useGetCurrentUserQuery(undefined, {
+    skip: role !== "user",
+  });
   const { data: partnerProfile } = useGetCurrentFoodPartnerQuery(undefined, {
     skip: role !== "partner",
   });
@@ -45,10 +49,15 @@ const Navbar = () => {
 
   const userInitial =
     partnerProfile?.name?.charAt(0)?.toUpperCase() ||
+    userProfile?.fullName?.charAt(0)?.toUpperCase() ||
     user?.fullName?.charAt(0)?.toUpperCase() ||
     user?.name?.charAt(0)?.toUpperCase() ||
     "";
-  const profileImage = partnerProfile?.profileImage || user?.profileImage || "";
+  const profileImage =
+    partnerProfile?.profileImage ||
+    userProfile?.profileImage ||
+    user?.profileImage ||
+    "";
 
   const openLogoutModal = () => {
     closeProfileMenu();
@@ -120,6 +129,12 @@ const Navbar = () => {
   //   </form>
   // );
 
+  const mobileNavLinkClass = ({ isActive }) =>
+    `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
+      ? "bg-cream text-brand"
+      : "text-navy hover:bg-cream/70"
+    }`;
+
   return (
     <header className="w-full border-b border-[#E8DFCE] bg-cream-light/95 shadow-sm backdrop-blur-md">
 
@@ -145,32 +160,45 @@ const Navbar = () => {
           className="hidden shrink-0 items-center gap-7 lg:flex"
           aria-label="Main navigation"
         >
-          <NavLink to="/" end className={navLinkClass}>
-            Home
-          </NavLink>
+          {role === "partner" ? (
+            <>
+              <NavLink to="/dashboard" className={navLinkClass}>
+                Overview
+              </NavLink>
 
-          <NavLink to="/reels" className={navLinkClass}>
-            Reels
-          </NavLink>
+              <NavLink to="/my-reels" className={navLinkClass}>
+                My Reels
+              </NavLink>
 
-          {role === "user" && (
-            <NavLink to="/saved" className={navLinkClass}>
-              My Collections
-            </NavLink>
-          )}
+              <NavLink to="/create-food" className={navLinkClass}>
+                Create Reel
+              </NavLink>
+            </>
+          ) : (
+            <>
+              <NavLink to="/" end className={navLinkClass}>
+                Home
+              </NavLink>
 
-          {role === "partner" && (
-            <NavLink to="/dashboard" className={navLinkClass}>
-              Dashboard
-            </NavLink>
-          )}
+              <NavLink to="/reels" className={navLinkClass}>
+                Reels
+              </NavLink>
 
-          {!role && (
-            <NavLink to="/contact" className={navLinkClass}>
-              Contact Us
-            </NavLink>
+              {role === "user" && (
+                <NavLink to="/saved" className={navLinkClass}>
+                  My Collections
+                </NavLink>
+              )}
+
+              {!role && (
+                <NavLink to="/contact" className={navLinkClass}>
+                  Contact Us
+                </NavLink>
+              )}
+            </>
           )}
         </nav>
+
 
         {/* Desktop Search */}
         {/* <div className="hidden min-w-0 flex-1 justify-center px-2 lg:flex">
@@ -239,7 +267,7 @@ const Navbar = () => {
           ) : (
             <Link
               to="/auth"
-              className="whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover hover:shadow-md active:scale-95"
+              className="whitespace-nowrap rounded-tl-full rounded-bl-full  bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover hover:shadow-md active:scale-95"
             >
               Get Started
             </Link>
@@ -268,7 +296,7 @@ const Navbar = () => {
           ) : (
             <Link
               to="/auth"
-              className="hidden rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:inline-flex"
+              className="hidden rounded-tl-full rounded-bl-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:inline-flex"
             >
               Get Started
             </Link>
@@ -323,98 +351,90 @@ const Navbar = () => {
             {/* Mobile Search */}
             {/* <SearchBar mobile /> */}
 
+
             {/* Navigation Links */}
             <nav
               className="flex flex-col gap-1"
               aria-label="Mobile navigation"
             >
-              <NavLink
-                to="/"
-                end
-                onClick={closeMobileMenu}
-                className={({ isActive }) =>
-                  `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
-                    ? "bg-cream text-brand"
-                    : "text-navy hover:bg-cream/70"
-                  }`
-                }
-              >
-                Home
-              </NavLink>
+              {role === "partner" ? (
+                <>
+                  <NavLink
+                    to="/dashboard"
+                    onClick={closeMobileMenu}
+                    className={mobileNavLinkClass}
+                  >
+                    Overview
+                  </NavLink>
 
-              <NavLink
-                to="/reels"
-                onClick={closeMobileMenu}
-                className={({ isActive }) =>
-                  `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
-                    ? "bg-cream text-brand"
-                    : "text-navy hover:bg-cream/70"
-                  }`
-                }
-              >
-                Reels
-              </NavLink>
+                  <NavLink
+                    to="/my-reels"
+                    onClick={closeMobileMenu}
+                    className={mobileNavLinkClass}
+                  >
+                    My Reels
+                  </NavLink>
 
-              {role === "user" && (
-                <NavLink
-                  to="/saved"
-                  onClick={closeMobileMenu}
-                  className={({ isActive }) =>
-                    `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
-                      ? "bg-cream text-brand"
-                      : "text-navy hover:bg-cream/70"
-                    }`
-                  }
-                >
-                  Saved Reels
-                </NavLink>
-              )}
+                  <NavLink
+                    to="/create-food"
+                    onClick={closeMobileMenu}
+                    className={mobileNavLinkClass}
+                  >
+                    Create Reel
+                  </NavLink>
+                </>
+              ) : (
+                <>
+                  <NavLink
+                    to="/"
+                    end
+                    onClick={closeMobileMenu}
+                    className={mobileNavLinkClass}
+                  >
+                    Home
+                  </NavLink>
 
-              {role === "partner" && (
-                <NavLink
-                  to="/dashboard"
-                  onClick={closeMobileMenu}
-                  className={({ isActive }) =>
-                    `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
-                      ? "bg-cream text-brand"
-                      : "text-navy hover:bg-cream/70"
-                    }`
-                  }
-                >
-                  Dashboard
-                </NavLink>
+                  <NavLink
+                    to="/reels"
+                    onClick={closeMobileMenu}
+                    className={mobileNavLinkClass}
+                  >
+                    Reels
+                  </NavLink>
+
+                  {role === "user" && (
+                    <NavLink
+                      to="/saved"
+                      onClick={closeMobileMenu}
+                      className={mobileNavLinkClass}
+                    >
+                      My Collections
+                    </NavLink>
+                  )}
+
+                  {!role && (
+                    <NavLink
+                      to="/contact"
+                      onClick={closeMobileMenu}
+                      className={mobileNavLinkClass}
+                    >
+                      Contact Us
+                    </NavLink>
+                  )}
+                </>
               )}
 
               {role && (
                 <NavLink
                   to="/profile"
                   onClick={closeMobileMenu}
-                  className={({ isActive }) =>
-                    `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
-                      ? "bg-cream text-brand"
-                      : "text-navy hover:bg-cream/70"
-                    }`
-                  }
+                  className={mobileNavLinkClass}
                 >
                   Profile
                 </NavLink>
               )}
-
-              {!role && (
-                <NavLink
-                  to="/contact"
-                  onClick={closeMobileMenu}
-                  className={({ isActive }) =>
-                    `rounded-lg px-4 py-3 text-sm font-semibold transition ${isActive
-                      ? "bg-cream text-brand"
-                      : "text-navy hover:bg-cream/70"
-                    }`
-                  }
-                >
-                  Contact Us
-                </NavLink>
-              )}
             </nav>
+
 
             {/* Authentication */}
             <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-4">

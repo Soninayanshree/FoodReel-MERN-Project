@@ -4,6 +4,11 @@ const foodPartnerController = require('../controllers/food-partner.controller');
 const router = express.Router();
 
 /* /api/food-partner/:id */
-router.get('/:id',authMiddleware.authUserMiddleware,foodPartnerController.getFoodPartnerById)
+// Food partner dashboard
+router.get('/dashboard', authMiddleware.authFoodPartnerMiddleware, foodPartnerController.getFoodPartnerDashboard)
+
+// Public food partner profile
+router.get('/:id', authMiddleware.authUserMiddleware, foodPartnerController.getFoodPartnerById)
+
 
 module.exports = router;
