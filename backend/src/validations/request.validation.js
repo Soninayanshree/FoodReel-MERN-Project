@@ -187,9 +187,31 @@ const updateFoodPartnerProfileSchema = z.object({
     .strict(),
 });
 
+// OTP verification validation
+const verifyOtpSchema = z.object({
+  body: z.object({
+    email: z.string().trim().email("Invalid email address"),
+    otp: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, "OTP must be a 6-digit number"),
+    role: z.enum(["user", "partner"]).default("user"),
+  }),
+});
+
+// Resend OTP validation
+const resendOtpSchema = z.object({
+  body: z.object({
+    email: z.string().trim().email("Invalid email address"),
+    role: z.enum(["user", "partner"]).default("user"),
+  }),
+});
+
 module.exports = {
   registerFoodPartnerSchema,
   loginFoodPartnerSchema,
+  verifyOtpSchema,
+  resendOtpSchema,
   foodIdSchema,
   foodUploadSchema,
   foodQuerySchema,

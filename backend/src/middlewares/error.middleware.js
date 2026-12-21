@@ -11,7 +11,10 @@ const errorMiddleware = (err, req, res, next) => {
     // MongoDB duplicate key error
     if (err.code === 11000) {
         statusCode = 409;
-        message = "A resource with this value already exists";
+        const field = Object.keys(err.keyPattern || {})[0];
+        message = field
+            ? `This ${field} is already registered`
+            : "A resource with this value already exists";
     }
 
     // Mongoose invalid ObjectId
@@ -75,6 +78,7 @@ const errorMiddleware = (err, req, res, next) => {
     // Send response
     res.status(statusCode).json({
         success: false,
+        code: err.errorCode,
         message: err.details
             ? err.details.map((detail) => detail.message).join(", ")
             : message,
