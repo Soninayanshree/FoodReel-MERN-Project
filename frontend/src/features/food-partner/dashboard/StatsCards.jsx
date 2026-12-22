@@ -7,6 +7,7 @@ import {
   LuFlame,
   LuHeart,
   LuMessagesSquare,
+  LuUsers,
 } from "react-icons/lu";
 
 
@@ -53,6 +54,12 @@ const STAT_ITEMS = [
     icon: LuMessagesSquare,
     iconStyle: "bg-[#FBF1DC] text-[#E08A2B]",
   },
+  {
+    key: "followersCount",
+    label: "Followers",
+    icon: LuUsers,
+    iconStyle: "bg-[#FBF1DC] text-[#E08A2B]",
+  },
 ];
 
 
@@ -63,6 +70,7 @@ const StatCard = ({
   iconStyle,
   waveColor,
   isLoading,
+  onClick,
 }) => {
   const numericTarget = Number(value) || 0;
   const [displayValue, setDisplayValue] = useState(numericTarget);
@@ -104,7 +112,22 @@ const StatCard = ({
   }, [numericTarget, isLoading]);
 
   return (
-    <div className="group relative overflow-hidden rounded-tl-lg rounded-br-lg border border-[#E8DFCE]/85 bg-white px-4 py-4 pb-5 shadow-[0_6px_18px_rgba(38,38,90,0.05)] flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-1  hover:shadow-[0_12px_26px_rgba(38,38,90,0.09)]">
+    <div
+      onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      className={`group relative overflow-hidden rounded-tl-lg rounded-br-lg border border-[#E8DFCE]/85 bg-white px-4 py-4 pb-5 shadow-[0_6px_18px_rgba(38,38,90,0.05)] flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_12px_26px_rgba(38,38,90,0.09)] ${onClick ? "cursor-pointer" : ""}`}
+    >
 
       {/* Circular Pastel Icon */}
       <span
@@ -132,9 +155,9 @@ const StatCard = ({
   );
 };
 
-const StatsCards = ({ stats, isLoading }) => {
+const StatsCards = ({ stats, isLoading, onFollowersClick }) => {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3.5">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-8 gap-3.5">
       {STAT_ITEMS.map((item) => (
         <StatCard
           key={item.key}
@@ -144,6 +167,7 @@ const StatsCards = ({ stats, isLoading }) => {
           iconStyle={item.iconStyle}
           // waveColor={item.waveColor}
           isLoading={isLoading}
+          onClick={item.key === "followersCount" ? onFollowersClick : undefined}
         />
       ))}
     </div>

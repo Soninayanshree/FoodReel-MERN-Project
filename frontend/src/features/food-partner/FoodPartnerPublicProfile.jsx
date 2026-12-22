@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { toast } from "sonner";
 import {
   LuArrowLeft,
   LuBookmark,
@@ -10,8 +11,14 @@ import {
   LuPhone,
   LuPlay,
   LuStore,
+  LuUserCheck,
+  LuUserPlus,
 } from "react-icons/lu";
-import { useGetPartnerProfileQuery } from "../../store/apiSlice";
+import {
+  useFollowPartnerMutation,
+  useGetPartnerProfileQuery,
+  useUnfollowPartnerMutation,
+} from "../../store/apiSlice";
 import Button from "../../components/common/Button";
 
 const StatusCard = ({ icon: Icon, title, message, ctaTo, ctaLabel }) => (
@@ -44,12 +51,36 @@ const FoodPartnerPublicProfile = () => {
   const { data: profile, isLoading, error } = useGetPartnerProfileQuery(id, {
     skip: !id,
   });
+  const [followPartner, { isLoading: isFollowingPartner }] = useFollowPartnerMutation();
+  const [unfollowPartner, { isLoading: isUnfollowingPartner }] = useUnfollowPartnerMutation();
 
   const isPartnerReturn = role === "partner" || location.state?.from === "dashboard";
   const initial = profile?.name?.charAt(0)?.toUpperCase() || "R";
   const isUnauthorized = error?.status === 401;
   const videos = profile?.foodItems || [];
   const totalLikes = videos.reduce((sum, v) => sum + (v.likeCount || 0), 0);
+  const followersCount = profile?.followersCount ?? 0;
+  const isFollowing = Boolean(profile?.isFollowing);
+  const isUpdatingFollow = isFollowingPartner || isUnfollowingPartner;
+
+  const handleFollowToggle = async () => {
+    if (!id || role !== "user" || isUpdatingFollow) return;
+
+    try {
+      const action = isFollowing ? unfollowPartner : followPartner;
+      const res = await action(id).unwrap();
+      toast.success(
+        res?.message ||
+        (isFollowing
+          ? "Food partner unfollowed successfully"
+          : "Food partner followed successfully")
+      );
+    } catch (err) {
+      toast.error(
+        err?.data?.message || "Could not update follow status. Please try again."
+      );
+    }
+  };
 
   return (
     <div className="min-h-[calc(100dvh-72px)] bg-cream pt-8 pb-16 md:pt-12 md:pb-20">
@@ -109,8 +140,8 @@ const FoodPartnerPublicProfile = () => {
                 </div>
 
                 <div className="min-w-0 space-y-1.5">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cream text-brand-deep text-[11px] font-bold">
-                    <LuStore className="w-3 h-3" /> Food Partner · 0% Commission
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-tl-full rounded-bl-full bg-cream  text-brand-deep text-[11px] font-bold">
+                    <LuStore className="w-4 h-4" /> Food Partner
                   </span>
                   <h1 className="text-xl sm:text-2xl font-extrabold text-navy truncate">
                     {profile.name}
@@ -139,23 +170,52 @@ const FoodPartnerPublicProfile = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start sm:items-center gap-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-[var(--color-border)]">
-                <div className="flex items-center gap-6 px-4 py-2.5 rounded-xl bg-cream-light border border-[var(--color-border)]">
+
+
+                <div className="grid grid-cols-3 items-center w-full sm:w-[354px] shrink-0 rounded-l-full bg-cream-light border border-[var(--color-border)] py-2.5">
                   {[
                     ["Total Reels", videos.length],
                     ["Total Likes", totalLikes],
+                    ["Followers", followersCount],
                   ].map(([label, val], i) => (
-                    <React.Fragment key={label}>
-                      {i > 0 && <div className="h-8 w-px bg-[var(--color-border)]" />}
-                      <div className="text-center">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-text">
-                          {label}
-                        </p>
-                        <p className="text-lg font-extrabold text-navy">{val}</p>
-                      </div>
-                    </React.Fragment>
+                    <div
+                      key={label}
+                      className={`flex flex-col items-center justify-center min-w-0 px-1 sm:px-2 ${i > 0 ? "border-l border-[var(--color-border)]" : ""
+                        }`}
+                    >
+                      <p className="text-[9px] sm:text-[11px] font-bold uppercase tracking-wide sm:tracking-wider text-muted-text whitespace-nowrap">
+                        {label}
+                      </p>
+                      <p className="text-lg font-extrabold text-navy leading-tight">
+                        {val}
+                      </p>
+                    </div>
                   ))}
                 </div>
+
                 <div className="flex flex-wrap items-center gap-2.5">
+                  {role === "user" && (
+                    <Button
+                      type="button"
+                      variant={isFollowing ? "outline" : "primary"}
+                      size="sm"
+                      disabled={isUpdatingFollow}
+                      onClick={handleFollowToggle}
+                      className="py-2.5 gap-1.5"
+                    >
+                      {isFollowing ? (
+                        <>
+                          <LuUserCheck className="w-3.5 h-3.5 text-brand-deep" />
+                          <span>{isUpdatingFollow ? "Updating..." : "Following"}</span>
+                        </>
+                      ) : (
+                        <>
+                          <LuUserPlus className="w-3.5 h-3.5" />
+                          <span>{isUpdatingFollow ? "Updating..." : "Follow"}</span>
+                        </>
+                      )}
+                    </Button>
+                  )}
                   {/* {profile.contact && (
                     <Button
                       href={`tel:${profile.contact}`}
