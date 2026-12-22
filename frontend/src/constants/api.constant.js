@@ -9,6 +9,8 @@ export const API_ENDPOINTS = {
     USER_LOGOUT: "/auth/user/logout",
     USER_ME: "/auth/user/me",
     USER_UPDATE_ME: "/auth/user/me",
+    VERIFY_EMAIL: "/auth/verify-email",
+    RESEND_VERIFICATION: "/auth/resend-verification",
     PARTNER_REGISTER: "/auth/food-partner/register",
     PARTNER_LOGIN: "/auth/food-partner/login",
     PARTNER_LOGOUT: "/auth/food-partner/logout",

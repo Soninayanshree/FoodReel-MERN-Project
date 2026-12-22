@@ -24,10 +24,13 @@ import {
   useUserRegisterMutation,
   usePartnerLoginMutation,
   usePartnerRegisterMutation,
+  useVerifyEmailMutation,
+  useResendVerificationMutation,
 } from "../../store/apiSlice";
 import { setAuth } from "../../store/authSlice";
 import { BRAND } from "../../config/brand";
 import RasaRouteLogo from "../../assets/images/rasaroute-logo.png";
+import Button from "../../components/common/Button";
 
 const ROLE_META = {
   user: {
@@ -68,17 +71,23 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [pendingVerification, setPendingVerification] = useState(null);
+  const [otp, setOtp] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   const [userLogin, { isLoading: isUserLoggingIn }] = useUserLoginMutation();
   const [userRegister, { isLoading: isUserRegistering }] = useUserRegisterMutation();
   const [partnerLogin, { isLoading: isPartnerLoggingIn }] = usePartnerLoginMutation();
   const [partnerRegister, { isLoading: isPartnerRegistering }] = usePartnerRegisterMutation();
+  const [verifyEmail, { isLoading: isVerifyingOtp }] = useVerifyEmailMutation();
+  const [resendVerification, { isLoading: isResendingOtp }] = useResendVerificationMutation();
 
   const loading =
     isUserLoggingIn ||
     isUserRegistering ||
     isPartnerLoggingIn ||
-    isPartnerRegistering;
+    isPartnerRegistering ||
+    isVerifyingOtp;
 
   useEffect(() => {
     setMode(
@@ -87,20 +96,54 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
     setRole(
       paramRole === "partner" || paramRole === "user" ? paramRole : initialRole
     );
+    setPendingVerification(null);
+    setOtp("");
+    setResendCooldown(0);
     setError("");
   }, [initialMode, initialRole, paramMode, paramRole]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timerId = setTimeout(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearTimeout(timerId);
+  }, [resendCooldown]);
 
   const isRegister = mode === "register";
   const isPartner = role === "partner";
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
+    setPendingVerification(null);
+    setOtp("");
+    setResendCooldown(0);
     setError("");
   };
 
   const switchRole = (nextRole) => {
     setRole(nextRole);
     setError("");
+  };
+
+  const handleRegistrationOtpResponse = (res, targetEmail, targetRole) => {
+    setPendingVerification({
+      email: res?.email || targetEmail,
+      role: targetRole,
+      devOtp: res?.devOtp || "",
+    });
+    setOtp("");
+    setResendCooldown(res?.emailSent === false ? 0 : 60);
+
+    if (res?.emailSent === false) {
+      toast.warning(
+        res?.message || "Could not send OTP email. Please try resending."
+      );
+    } else {
+      toast.success(
+        res?.message || "OTP sent to your email. Please verify to complete registration."
+      );
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -125,30 +168,101 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
         toast.success("Welcome back, Partner!");
         navigate("/dashboard", { replace: true });
       } else if (isRegister && !isPartner) {
+        const targetEmail = email.trim().toLowerCase();
         const res = await userRegister({
           fullName: name.trim(),
-          email: email.trim(),
+          email: targetEmail,
           password,
         }).unwrap();
-        dispatch(setAuth({ role: "user", user: res?.user || null }));
-        toast.success("Account created successfully!");
-        navigate("/");
+        handleRegistrationOtpResponse(res, targetEmail, "user");
       } else {
+        const targetEmail = email.trim().toLowerCase();
         const res = await partnerRegister({
           name: name.trim(),
-          email: email.trim(),
+          email: targetEmail,
           contact: contact.trim(),
           address: address.trim(),
           password,
         }).unwrap();
-        dispatch(setAuth({ role: "partner", user: res?.foodPartner || null }));
-        toast.success("Restaurant registered successfully!");
-        navigate("/dashboard", { replace: true });
+        handleRegistrationOtpResponse(res, targetEmail, "partner");
       }
     } catch (err) {
       const errMsg =
         err?.data?.message ||
         "Something went wrong. Please check your details and try again.";
+      setError(errMsg);
+      toast.error(errMsg);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    if (!pendingVerification || isVerifyingOtp) return;
+    setError("");
+
+    const trimmedOtp = otp.trim();
+    if (!/^\d{6}$/.test(trimmedOtp)) {
+      const msg = "Please enter a valid 6-digit OTP.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    try {
+      const res = await verifyEmail({
+        email: pendingVerification.email,
+        otp: trimmedOtp,
+        role: pendingVerification.role,
+      }).unwrap();
+
+      const verifiedEmail = pendingVerification.email;
+      const verifiedRole = pendingVerification.role;
+      setPendingVerification(null);
+      setOtp("");
+      setResendCooldown(0);
+      setPassword("");
+      setEmail(verifiedEmail);
+      setRole(verifiedRole);
+      setMode("login");
+      toast.success(res?.message || "Email verified! Please log in to continue.");
+    } catch (err) {
+      const errMsg =
+        err?.data?.message || "Invalid or expired OTP. Please try again.";
+      setError(errMsg);
+      toast.error(errMsg);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!pendingVerification || resendCooldown > 0 || isResendingOtp) return;
+    setError("");
+
+    try {
+      const res = await resendVerification({
+        email: pendingVerification.email,
+        role: pendingVerification.role,
+      }).unwrap();
+
+      setPendingVerification((prev) =>
+        prev
+          ? {
+              ...prev,
+              devOtp: res?.devOtp || "",
+            }
+          : prev
+      );
+      setResendCooldown(res?.emailSent === false ? 0 : 60);
+
+      if (res?.emailSent === false) {
+        toast.warning(
+          res?.message || "Could not send OTP email. Please try again."
+        );
+      } else {
+        toast.success(res?.message || "A new OTP has been sent to your email.");
+      }
+    } catch (err) {
+      const errMsg =
+        err?.data?.message || "Could not resend OTP right now. Please try again.";
       setError(errMsg);
       toast.error(errMsg);
     }
@@ -248,7 +362,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
             RIGHT PANEL: Compact White Form Card
         ============================================================ */}
         <form
-          onSubmit={handleSubmit}
+          onSubmit={pendingVerification ? handleVerifyOtp : handleSubmit}
           autoComplete="off"
           className="relative p-6 sm:p-8 flex flex-col justify-center bg-white"
         >
@@ -261,7 +375,99 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
             <LuX className="w-4 h-4" />
           </Link>
 
-          <div className="w-full max-w-[380px] mx-auto flex flex-col gap-4">
+          {pendingVerification ? (
+            <div className="w-full max-w-[380px] mx-auto flex flex-col gap-4">
+              <div className="text-center space-y-1.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cream text-brand-deep text-[11px] font-bold">
+                  <LuMail className="w-3 h-3" />
+                  <span>{ROLE_META[pendingVerification.role]?.title} Verification</span>
+                </span>
+                <h2 className="text-xl font-extrabold text-navy tracking-tight pt-1">
+                  Verify Your Email
+                </h2>
+                <p className="text-xs text-muted-text leading-relaxed">
+                  Enter the 6-digit OTP sent to{" "}
+                  <span className="font-bold text-navy break-all">
+                    {pendingVerification.email}
+                  </span>
+                  . It expires in 5 minutes.
+                </p>
+              </div>
+
+              {pendingVerification.devOtp && (
+                <div className="rounded-xl bg-cream-light border border-[var(--color-border)] px-3 py-2 text-center text-xs text-navy">
+                  Dev OTP:{" "}
+                  <span className="font-extrabold tracking-widest text-brand-deep">
+                    {pendingVerification.devOtp}
+                  </span>
+                </div>
+              )}
+
+              {error && (
+                <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
+                  {error}
+                </div>
+              )}
+
+              <div className="relative">
+                <LuShield className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                <input
+                  id="auth-otp"
+                  name="otp"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  required
+                  placeholder="Enter 6-digit OTP"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-tl-full rounded-bl-full border border-[var(--color-border)] bg-white text-sm font-bold tracking-[0.25em] text-navy placeholder:tracking-normal placeholder:font-normal placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                disabled={isVerifyingOtp || otp.trim().length !== 6}
+                className="w-full py-2.5 text-sm rounded-tl-full rounded-bl-full font-extrabold hover:shadow active:scale-[0.99]"
+              >
+                <span>{isVerifyingOtp ? "Verifying OTP..." : "Verify OTP"}</span>
+                <span>→</span>
+              </Button>
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={resendCooldown > 0 || isResendingOtp}
+                  onClick={handleResendOtp}
+                  className="flex-1 rounded-tl-full rounded-bl-full"
+                >
+                  {isResendingOtp
+                    ? "Sending..."
+                    : resendCooldown > 0
+                      ? `Resend in ${resendCooldown}s`
+                      : "Resend OTP"}
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingVerification(null);
+                    setOtp("");
+                    setResendCooldown(0);
+                    setError("");
+                  }}
+                  className="text-xs font-bold text-brand-deep hover:underline cursor-pointer px-2 py-1"
+                >
+                  Edit Details
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="w-full max-w-[380px] mx-auto flex flex-col gap-4">
             {/* Centered Logo + Welcome Heading + Sanskrit Tagline */}
             <div className="text-center space-y-1.5">
               {/* <img
@@ -525,6 +731,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
               </p>
             </div>
           </div>
+          )}
         </form>
       </div>
     </div>
