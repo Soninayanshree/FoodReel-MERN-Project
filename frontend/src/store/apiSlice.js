@@ -8,6 +8,8 @@ const AUTH_EXEMPT_PATHS = new Set([
   API_ENDPOINTS.AUTH.USER_REGISTER,
   API_ENDPOINTS.AUTH.PARTNER_LOGIN,
   API_ENDPOINTS.AUTH.PARTNER_REGISTER,
+  API_ENDPOINTS.AUTH.VERIFY_EMAIL,
+  API_ENDPOINTS.AUTH.RESEND_VERIFICATION,
 ]);
 
 const rawBaseQuery = fetchBaseQuery({
@@ -73,6 +75,20 @@ export const apiSlice = createApi({
         body,
       }),
       invalidatesTags: ["Me"],
+    }),
+    verifyEmail: builder.mutation({
+      query: (body) => ({
+        url: API_ENDPOINTS.AUTH.VERIFY_EMAIL,
+        method: "POST",
+        body,
+      }),
+    }),
+    resendVerification: builder.mutation({
+      query: (body) => ({
+        url: API_ENDPOINTS.AUTH.RESEND_VERIFICATION,
+        method: "POST",
+        body,
+      }),
     }),
     userLogout: builder.mutation({
       query: () => ({
@@ -264,6 +280,8 @@ export const {
   useUserRegisterMutation,
   usePartnerLoginMutation,
   usePartnerRegisterMutation,
+  useVerifyEmailMutation,
+  useResendVerificationMutation,
   useUserLogoutMutation,
   usePartnerLogoutMutation,
   useGetCurrentUserQuery,

@@ -7,11 +7,174 @@ const { ROLES } = require("../../constants/enums");//import roles
 const asyncHandler = require("../utils/asyncHandler");//import async handler
 const ApiError = require("../utils/ApiError");//import api error handler
 const storageService = require("../services/storage.service");
+const pendingSignupModel = require("../models/pendingSignup.model");
+const { hashToken } = require("../utils/verificationToken");
+const {
+    MAX_OTP_ATTEMPTS,
+    issueOtp,
+    resendOtp,
+} = require("../services/emailVerification.service");
+const { sendWelcomeEmail } = require("../services/email.service");
 const { v4: uuid } = require("uuid");
+
+const trySendFirstLoginWelcome = async (account, role) => {
+    if (account.welcomeEmailSent) {
+        return;
+    }
+    try {
+        await sendWelcomeEmail({
+            to: account.email,
+            name: account.fullName || account.name,
+            role,
+        });
+        account.welcomeEmailSent = true;
+        await account.save();
+    } catch (err) {
+        console.error("Failed to send welcome email:", err.message);
+    }
+};
+
+// ---------------------------------------------------------------
+// EMAIL OTP VERIFICATION
+// ---------------------------------------------------------------
+
+//verify email OTP and create the User or Food Partner account
+const verifyEmail = asyncHandler(async (req, res) => {
+    const email = req.body.email.trim().toLowerCase();
+    const otp = String(req.body.otp).trim();
+    const role = req.body.role || "user";
+
+    const pending = await pendingSignupModel.findOne({ email, role });
+    if (!pending) {
+        throw new ApiError(
+            400,
+            "No pending verification found or OTP has expired.",
+            null,
+            "INVALID_VERIFICATION_OTP"
+        );
+    }
+
+    if (pending.expiresAt <= new Date()) {
+        await pendingSignupModel.deleteOne({ _id: pending._id });
+        throw new ApiError(
+            400,
+            "OTP has expired. Please request a new one.",
+            null,
+            "OTP_EXPIRED"
+        );
+    }
+
+    if (pending.attempts >= MAX_OTP_ATTEMPTS) {
+        throw new ApiError(
+            429,
+            "Maximum OTP attempts exceeded. Please request a new OTP.",
+            null,
+            "MAX_OTP_ATTEMPTS_EXCEEDED"
+        );
+    }
+
+    if (hashToken(otp) !== pending.otpHash) {
+        pending.attempts += 1;
+        await pending.save();
+
+        const remaining = MAX_OTP_ATTEMPTS - pending.attempts;
+        if (remaining <= 0) {
+            throw new ApiError(
+                429,
+                "Maximum OTP attempts exceeded. Please request a new OTP.",
+                null,
+                "MAX_OTP_ATTEMPTS_EXCEEDED"
+            );
+        }
+
+        throw new ApiError(
+            400,
+            `Invalid OTP. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`,
+            null,
+            "INVALID_VERIFICATION_OTP"
+        );
+    }
+
+    if (role === "partner") {
+        const existingPartner = await foodPartnerModel.findOne({
+            $or: [{ email }, { contact: pending.signupData.contact }],
+        });
+        if (existingPartner) {
+            await pendingSignupModel.deleteOne({ _id: pending._id });
+            throw new ApiError(409, "Food partner account already exists");
+        }
+
+        const foodPartner = await foodPartnerModel.create({
+            name: pending.signupData.name,
+            email,
+            contact: pending.signupData.contact,
+            address: pending.signupData.address,
+            password: pending.signupData.password,
+            isEmailVerified: true,
+        });
+
+        await pendingSignupModel.deleteOne({ _id: pending._id });
+
+        return res.status(201).json({
+            message: "Email verified and account created successfully. You can now log in.",
+            foodPartner: {
+                _id: foodPartner._id,
+                email: foodPartner.email,
+                contact: foodPartner.contact,
+                address: foodPartner.address,
+                name: foodPartner.name,
+            },
+        });
+    }
+
+    const existingUser = await userModel.findOne({ email });
+    if (existingUser) {
+        await pendingSignupModel.deleteOne({ _id: pending._id });
+        throw new ApiError(409, "User account already exists");
+    }
+
+    const user = await userModel.create({
+        fullName: pending.signupData.fullName,
+        email,
+        password: pending.signupData.password,
+        isEmailVerified: true,
+    });
+
+    await pendingSignupModel.deleteOne({ _id: pending._id });
+
+    res.status(201).json({
+        message: "Email verified and account created successfully. You can now log in.",
+        user: {
+            _id: user._id,
+            email: user.email,
+            fullName: user.fullName,
+        },
+    });
+});
+
+//resend verification OTP
+const resendVerification = asyncHandler(async (req, res) => {
+    const email = req.body.email.trim().toLowerCase();
+    const role = req.body.role || "user";
+
+    const result = await resendOtp({ email, role });
+
+    res.status(200).json({
+        message: result.emailSent
+            ? "A new OTP has been sent to your email."
+            : "Could not send OTP email right now. Please try again.",
+        ...result,
+    });
+});
 
 //register user function
 const registerUser = asyncHandler(async (req, res) => {
-    const { fullName, email, password } = req.body;
+    const { fullName, password } = req.body;
+    const email = String(req.body.email ?? "").trim().toLowerCase();
+
+    if (!fullName || !email || !password) {
+        throw new ApiError(400, "Full name, email, and password are required");
+    }
 
     const isUserAlreadyExists = await userModel.findOne({ email });//check if user already exists
 
@@ -20,37 +183,30 @@ const registerUser = asyncHandler(async (req, res) => {
     }
     const hashedPassword = await bcrypt.hash(password, 10);//hash password
 
-    const user = await userModel.create({//create user
-        fullName,
+    const result = await issueOtp({
         email,
-        password: hashedPassword,
+        role: "user",
+        signupData: {
+            fullName: String(fullName).trim(),
+            password: hashedPassword,
+        },
     });
 
-    const token = jwt.sign({
-        id: user._id,
-        role: ROLES.USER
-    }, env.JWT_SECRET,
-        { expiresIn: env.JWT_EXPIRES_IN });//generate token
-
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//set cookie
-
-    res.status(201).json({//send response
-        message: "user registered successfully",
-        user: {
-            id: user._id,
-            email: user.email,
-            fullName: user.fullName,
-        }
-    })
+    //no account or login cookie here: created only after OTP verification
+    res.status(201).json({
+        message: result.emailSent
+            ? "OTP sent to your email. Please verify to complete registration."
+            : "Registration is pending, but we could not send the OTP email. Please try resending.",
+        requiresEmailVerification: true,
+        email,
+        ...result,
+    });
 });
 
 //login user function
 const loginUser = asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const email = String(req.body.email ?? "").trim().toLowerCase();
 
     const user = await userModel.findOne({ email });//find user by email
 
@@ -64,6 +220,12 @@ const loginUser = asyncHandler(async (req, res) => {
         throw new ApiError(401, "Invalid email and password");
     }
 
+    //checked AFTER the password so strangers cannot find out which emails are registered
+    //(=== false: old accounts without this field are still allowed to log in)
+    if (user.isEmailVerified === false) {
+        throw new ApiError(403, "Please verify your email before logging in.", null, "EMAIL_NOT_VERIFIED");
+    }
+
     const token = jwt.sign({
         id: user._id,
         role: ROLES.USER
@@ -76,14 +238,15 @@ const loginUser = asyncHandler(async (req, res) => {
         sameSite: "strict",
     });//set cookie
 
-    res.status(200).json({//send response
+    await trySendFirstLoginWelcome(user, "user");
+
+    res.status(200).json({//send response (token stays only in the httpOnly cookie)
         message: "User logged in successfully",
         user: {
             _id: user._id,
             email: user.email,
             fullName: user.fullName,
             profileImage: user.profileImage || "",
-            token
         }
     })
 });
@@ -102,50 +265,45 @@ const logoutUser = asyncHandler(async (req, res) => {
 
 //register food partner function
 const registerFoodPartner = asyncHandler(async (req, res) => {
-    const { name, email, contact, address, password } = req.body;
+    const { name, contact, address, password } = req.body;
+    const email = req.body.email.trim().toLowerCase();
+    const normalizedContact = contact.trim().toLowerCase();
 
-    const isAccountAlreadyExists = await foodPartnerModel.findOne({ email });
+    const isAccountAlreadyExists = await foodPartnerModel.findOne({
+        $or: [{ email }, { contact: normalizedContact }],
+    });
 
     if (isAccountAlreadyExists) {
         throw new ApiError(409, "Food partner account already exists");
     }
     const hashedPassword = await bcrypt.hash(password, 10);//hash password
 
-    const foodPartner = await foodPartnerModel.create({//create food partner
-        name,
+    const result = await issueOtp({
         email,
-        contact,
-        address,
-        password: hashedPassword,
+        role: "partner",
+        signupData: {
+            name: name.trim(),
+            contact: normalizedContact,
+            address: address.trim(),
+            password: hashedPassword,
+        },
     });
 
-    const token = jwt.sign({
-        id: foodPartner._id,
-        role: ROLES.FOOD_PARTNER
-    }, env.JWT_SECRET,
-        { expiresIn: env.JWT_EXPIRES_IN })
-
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//set cookie
-
-    res.status(201).json({//send response
-        message: "Food partner registered successfully",
-        foodPartner: {
-            _id: foodPartner._id,
-            email: foodPartner.email,
-            contact: foodPartner.contact,
-            address: foodPartner.address,
-            name: foodPartner.name,
-        }
+    //no account or login cookie here: created only after OTP verification
+    res.status(201).json({
+        message: result.emailSent
+            ? "OTP sent to your email. Please verify to complete registration."
+            : "Registration is pending, but we could not send the OTP email. Please try resending.",
+        requiresEmailVerification: true,
+        email,
+        ...result,
     });
 });
 
 //login food partner function
 const loginFoodPartner = asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const email = String(req.body.email ?? "").trim().toLowerCase();
 
     const foodPartner = await foodPartnerModel.findOne({ email });//find food partner by email
 
@@ -158,6 +316,11 @@ const loginFoodPartner = asyncHandler(async (req, res) => {
     if (!isPasswordValid) {
         throw new ApiError(401, "Invalid email and password");
     }
+
+    if (foodPartner.isEmailVerified === false) {
+        throw new ApiError(403, "Please verify your email before logging in.", null, "EMAIL_NOT_VERIFIED");
+    }
+
     const token = jwt.sign({
         id: foodPartner._id,
         role: ROLES.FOOD_PARTNER
@@ -170,13 +333,14 @@ const loginFoodPartner = asyncHandler(async (req, res) => {
         sameSite: "strict",
     });//set cookie
 
-    res.status(200).json({//send response
+    await trySendFirstLoginWelcome(foodPartner, "partner");
+
+    res.status(200).json({//send response (token stays only in the httpOnly cookie)
         message: "Food partner logged in successfully",
         foodPartner: {
             _id: foodPartner._id,
             email: foodPartner.email,
             name: foodPartner.name,
-            token
         }
     });
 });
@@ -313,6 +477,8 @@ const updateCurrentFoodPartner = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+    verifyEmail,
+    resendVerification,
     registerUser,
     loginUser,
     logoutUser,

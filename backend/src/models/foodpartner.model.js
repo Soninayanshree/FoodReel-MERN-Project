@@ -10,6 +10,7 @@ const foodPartnerSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
+    lowercase: true,
     trim: true
   },
   contact: {
@@ -24,7 +25,7 @@ const foodPartnerSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
-  password: {   
+  password: {
     type: String,
     required: true,
   },
@@ -36,10 +37,12 @@ const foodPartnerSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
+  isEmailVerified: { type: Boolean },            // preserved for existing login check
+  welcomeEmailSent: { type: Boolean, default: false },
 },
-{
-  timestamps: true,
-});
+  {
+    timestamps: true,
+  });
 
 const foodPartnerModel = mongoose.model('foodpartner', foodPartnerSchema);
 

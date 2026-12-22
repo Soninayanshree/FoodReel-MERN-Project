@@ -35,6 +35,9 @@ const env = {
     IMAGEKIT_PUBLIC_KEY: process.env.IMAGEKIT_PUBLIC_KEY,
     IMAGEKIT_PRIVATE_KEY: process.env.IMAGEKIT_PRIVATE_KEY,
     IMAGEKIT_URL_ENDPOINT: process.env.IMAGEKIT_URL_ENDPOINT,
+    EMAIL_USER: process.env.EMAIL_USER || "",
+    EMAIL_PASS: process.env.EMAIL_PASS || "",
+    EMAIL_FROM: process.env.EMAIL_FROM || process.env.EMAIL_USER || ""
 };
 
 module.exports = env;
