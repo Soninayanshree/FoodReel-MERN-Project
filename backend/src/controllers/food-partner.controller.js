@@ -1,8 +1,38 @@
+const mongoose = require('mongoose');
 const foodPartnerModel = require('../models/foodpartner.model');
 const foodModel = require('../models/food.model');
+const followModel = require('../models/follow.model');
 const commentModel = require("../models/comment.model");
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
+const { getPagination } = require('../utils/pagination');
+
+const MAX_TXN_RETRIES = 3;
+
+// Execute callback inside a MongoDB transaction, retrying duplicate-key / transient write conflicts safely
+const runInTransaction = async (work) => {
+    for (let attempt = 1; attempt <= MAX_TXN_RETRIES; attempt++) {
+        const session = await mongoose.startSession();
+        try {
+            let result;
+            await session.withTransaction(async () => {
+                result = await work(session);
+            });
+            return result;
+        } catch (err) {
+            const isRetryableConflict =
+                err?.code === 11000 ||
+                err?.code === 112 ||
+                (typeof err?.hasErrorLabel === 'function' && err.hasErrorLabel('TransientTransactionError'));
+
+            if (!isRetryableConflict || attempt === MAX_TXN_RETRIES) {
+                throw err;
+            }
+        } finally {
+            await session.endSession();
+        }
+    }
+};
 
 const getFoodPartnerById = asyncHandler(async (req, res) => {
     const foodPartnerId = req.params.id;
@@ -11,7 +41,13 @@ const getFoodPartnerById = asyncHandler(async (req, res) => {
     if (!foodPartner) {
         throw new ApiError(404, "Food partner not found");
     }
-    const foodItemsByFoodPartner = await foodModel.find({ foodPartner: foodPartnerId })
+
+    const [foodItemsByFoodPartner, existingFollow] = await Promise.all([
+        foodModel.find({ foodPartner: foodPartnerId }),
+        req.user?._id
+            ? followModel.exists({ user: req.user._id, foodPartner: foodPartnerId })
+            : null,
+    ]);
 
     res.status(200).json({
         message: "food partner retrieve successfully",
@@ -21,6 +57,9 @@ const getFoodPartnerById = asyncHandler(async (req, res) => {
             email: foodPartner.email,
             contact: foodPartner.contact,
             address: foodPartner.address,
+            profileImage: foodPartner.profileImage || "",
+            followersCount: foodPartner.followersCount || 0,
+            isFollowing: Boolean(existingFollow),
             foodItems: foodItemsByFoodPartner
         }
     });
@@ -96,21 +135,155 @@ const getFoodPartnerDashboard = asyncHandler(async (req, res) => {
     return res.status(200).json({
         success: true,
         message: "Dashboard stats retrieved successfully",
-        stats: dashboardStats || {
-            totalReels: 0,
-            publishedReels: 0,
-            featuredReels: 0,
-            draftReels: 0,
-            totalLikes: 0,
-            totalSaves: 0,
-            totalComments: 0
+        stats: {
+            ...(dashboardStats || {
+                totalReels: 0,
+                publishedReels: 0,
+                featuredReels: 0,
+                draftReels: 0,
+                totalLikes: 0,
+                totalSaves: 0,
+                totalComments: 0
+            }),
+            followersCount: req.foodPartner.followersCount || 0,
         },
         recentReels,
         recentComments
     });
 });
 
+// Follow a food partner (idempotent PUT, User only)
+const followFoodPartner = asyncHandler(async (req, res) => {
+    const foodPartnerId = req.params.id;
+    const userId = req.user._id;
+
+    const { created, followersCount } = await runInTransaction(async (session) => {
+        const foodPartner = await foodPartnerModel.findById(foodPartnerId).session(session);
+        if (!foodPartner) {
+            throw new ApiError(404, "Food partner not found");
+        }
+        if (foodPartner.isActive === false) {
+            throw new ApiError(403, "Food partner account is deactivated");
+        }
+
+        const upsertResult = await followModel.updateOne(
+            { user: userId, foodPartner: foodPartnerId },
+            { $setOnInsert: { user: userId, foodPartner: foodPartnerId } },
+            { upsert: true, session }
+        );
+
+        if (upsertResult.upsertedCount === 1) {
+            const updatedPartner = await foodPartnerModel.findByIdAndUpdate(
+                foodPartnerId,
+                { $inc: { followersCount: 1 } },
+                { new: true, session }
+            );
+            return {
+                created: true,
+                followersCount: updatedPartner ? updatedPartner.followersCount : (foodPartner.followersCount || 0) + 1,
+            };
+        }
+
+        return {
+            created: false,
+            followersCount: foodPartner.followersCount || 0,
+        };
+    });
+
+    return res.status(created ? 201 : 200).json({
+        success: true,
+        message: created ? "Food partner followed successfully" : "Already following food partner",
+        following: true,
+        followersCount,
+    });
+});
+
+// Unfollow a food partner (idempotent DELETE, User only)
+const unfollowFoodPartner = asyncHandler(async (req, res) => {
+    const foodPartnerId = req.params.id;
+    const userId = req.user._id;
+
+    const { removed, followersCount } = await runInTransaction(async (session) => {
+        const foodPartner = await foodPartnerModel.findById(foodPartnerId).session(session);
+        if (!foodPartner) {
+            throw new ApiError(404, "Food partner not found");
+        }
+
+        const deletedFollow = await followModel.findOneAndDelete(
+            { user: userId, foodPartner: foodPartnerId },
+            { session }
+        );
+
+        if (deletedFollow) {
+            const updatedPartner = await foodPartnerModel.findOneAndUpdate(
+                { _id: foodPartnerId, followersCount: { $gt: 0 } },
+                { $inc: { followersCount: -1 } },
+                { new: true, session }
+            );
+            return {
+                removed: true,
+                followersCount: updatedPartner ? updatedPartner.followersCount : 0,
+            };
+        }
+
+        return {
+            removed: false,
+            followersCount: foodPartner.followersCount || 0,
+        };
+    });
+
+    return res.status(200).json({
+        success: true,
+        message: removed ? "Food partner unfollowed successfully" : "Not following food partner",
+        following: false,
+        followersCount,
+    });
+});
+
+// Get paginated followers for authenticated food partner
+const getMyFollowers = asyncHandler(async (req, res) => {
+    const foodPartnerId = req.foodPartner?._id || req.user?._id;
+    if (!foodPartnerId) {
+        throw new ApiError(401, "Please login first");
+    }
+    const totalItems = await followModel.countDocuments({ foodPartner: foodPartnerId });
+    const { skip, ...pagination } = getPagination(
+        req.query.page,
+        req.query.limit,
+        totalItems
+    );
+
+    const followRecords = totalItems > 0
+        ? await followModel
+            .find({ foodPartner: foodPartnerId })
+            .populate("user", "fullName profileImage")
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(pagination.limit)
+            .lean()
+        : [];
+
+    const followers = followRecords
+        .filter((record) => record.user)
+        .map((record) => ({
+            _id: record.user._id,
+            fullName: record.user.fullName,
+            profileImage: record.user.profileImage || "",
+            followedAt: record.createdAt,
+        }));
+
+    return res.status(200).json({
+        success: true,
+        message: "Followers fetched successfully",
+        followers,
+        pagination,
+    });
+});
+
 module.exports = {
     getFoodPartnerById,
-    getFoodPartnerDashboard
+    getFoodPartnerDashboard,
+    getMyFollowers,
+    followFoodPartner,
+    unfollowFoodPartner
 }

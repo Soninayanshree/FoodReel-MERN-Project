@@ -37,6 +37,11 @@ const foodPartnerSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
+  followersCount: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
   isEmailVerified: { type: Boolean },            // preserved for existing login check
   welcomeEmailSent: { type: Boolean, default: false },
 },
