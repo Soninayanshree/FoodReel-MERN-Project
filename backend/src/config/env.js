@@ -37,7 +37,10 @@ const env = {
     IMAGEKIT_URL_ENDPOINT: process.env.IMAGEKIT_URL_ENDPOINT,
     EMAIL_USER: process.env.EMAIL_USER || "",
     EMAIL_PASS: process.env.EMAIL_PASS || "",
-    EMAIL_FROM: process.env.EMAIL_FROM || process.env.EMAIL_USER || ""
+    EMAIL_FROM: process.env.EMAIL_FROM || process.env.EMAIL_USER || "",
+    ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
+    ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "",
+    ADMIN_NAME: process.env.ADMIN_NAME || "RasaRoute Admin",
 };
 
 module.exports = env;

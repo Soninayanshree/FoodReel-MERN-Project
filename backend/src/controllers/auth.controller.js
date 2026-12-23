@@ -210,7 +210,7 @@ const loginUser = asyncHandler(async (req, res) => {
 
     const user = await userModel.findOne({ email });//find user by email
 
-    if (!user) {
+    if (!user || (user.role || ROLES.USER) !== ROLES.USER) {
         throw new ApiError(401, "Invalid email and password");
     }
 
@@ -476,6 +476,85 @@ const updateCurrentFoodPartner = asyncHandler(async (req, res) => {
     });
 });
 
+// ---------------------------------------------------------------
+// ADMIN AUTHENTICATION
+// ---------------------------------------------------------------
+
+//login admin function
+const loginAdmin = asyncHandler(async (req, res) => {
+    const { password } = req.body;
+    const email = String(req.body.email ?? "").trim().toLowerCase();
+
+    const admin = await userModel.findOne({ email });
+
+    if (!admin || admin.role !== ROLES.ADMIN) {
+        throw new ApiError(401, "Invalid email and password");
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, admin.password);
+
+    if (!isPasswordValid) {
+        throw new ApiError(401, "Invalid email and password");
+    }
+
+    if (admin.isActive === false) {
+        throw new ApiError(403, "Account is deactivated");
+    }
+
+    const token = jwt.sign(
+        { id: admin._id, role: ROLES.ADMIN },
+        env.JWT_SECRET,
+        { expiresIn: env.JWT_EXPIRES_IN }
+    );
+
+    res.cookie("token", token, {
+        httpOnly: true,
+        secure: env.NODE_ENV === "production",
+        sameSite: "strict",
+    });
+
+    res.status(200).json({
+        message: "Admin logged in successfully",
+        admin: {
+            _id: admin._id,
+            fullName: admin.fullName,
+            email: admin.email,
+            role: admin.role,
+            profileImage: admin.profileImage || "",
+        },
+    });
+});
+
+//logout admin function
+const logoutAdmin = asyncHandler(async (req, res) => {
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: env.NODE_ENV === "production",
+        sameSite: "strict",
+    });
+    res.status(200).json({
+        message: "Admin logged out successfully",
+    });
+});
+
+//get logged-in admin profile
+const getCurrentAdmin = asyncHandler(async (req, res) => {
+    const admin = req.admin;
+
+    res.status(200).json({
+        message: "Admin profile fetched successfully",
+        admin: {
+            _id: admin._id,
+            fullName: admin.fullName,
+            email: admin.email,
+            role: admin.role,
+            profileImage: admin.profileImage || "",
+            createdAt: admin.createdAt,
+            updatedAt: admin.updatedAt,
+        },
+    });
+});
+
 module.exports = {
     verifyEmail,
     resendVerification,
@@ -489,4 +568,7 @@ module.exports = {
     updateCurrentUser,
     getCurrentFoodPartner,
     updateCurrentFoodPartner,
+    loginAdmin,
+    logoutAdmin,
+    getCurrentAdmin,
 }
