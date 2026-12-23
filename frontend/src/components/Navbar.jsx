@@ -12,6 +12,7 @@ import {
 import { clearAuth } from "../store/authSlice";
 import RasaRouteLogo from "../assets/images/rasaroute-logo.png";
 import LogoutConfirmModal from "./LogoutConfirmModal";
+import { ROLES } from "../constants/roles.constant";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -24,10 +25,10 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const { role, user } = useSelector((state) => state.auth);
   const { data: userProfile } = useGetCurrentUserQuery(undefined, {
-    skip: role !== "user",
+    skip: role !== ROLES.USER,
   });
   const { data: partnerProfile } = useGetCurrentFoodPartnerQuery(undefined, {
-    skip: role !== "partner",
+    skip: role !== ROLES.FOOD_PARTNER,
   });
   const [userLogout, { isLoading: isUserLoggingOut }] = useUserLogoutMutation();
   const [partnerLogout, { isLoading: isPartnerLoggingOut }] =
@@ -67,7 +68,7 @@ const Navbar = () => {
 
   const handleLogout = async () => {
     try {
-      if (role === "partner") {
+      if (role === ROLES.FOOD_PARTNER) {
         await partnerLogout().unwrap();
       } else {
         await userLogout().unwrap();
@@ -160,7 +161,7 @@ const Navbar = () => {
           className="hidden shrink-0 items-center gap-7 lg:flex"
           aria-label="Main navigation"
         >
-          {role === "partner" ? (
+          {role === ROLES.FOOD_PARTNER ? (
             <>
               <NavLink to="/dashboard" className={navLinkClass}>
                 Overview
@@ -184,7 +185,7 @@ const Navbar = () => {
                 Reels
               </NavLink>
 
-              {role === "user" && (
+              {role === ROLES.USER && (
                 <NavLink to="/saved" className={navLinkClass}>
                   My Collections
                 </NavLink>
@@ -240,7 +241,7 @@ const Navbar = () => {
                       {user?.fullName || user?.name || "My Account"}
                     </p>
                     <p className="text-[11px] font-semibold text-brand-deep">
-                      {role === "partner" ? "Food Partner" : "Food Lover"}
+                      {role === ROLES.FOOD_PARTNER ? "Food Partner" : "Food Lover"}
                     </p>
                   </div>
 
@@ -357,7 +358,7 @@ const Navbar = () => {
               className="flex flex-col gap-1"
               aria-label="Mobile navigation"
             >
-              {role === "partner" ? (
+              {role === ROLES.FOOD_PARTNER ? (
                 <>
                   <NavLink
                     to="/dashboard"
@@ -402,7 +403,7 @@ const Navbar = () => {
                     Reels
                   </NavLink>
 
-                  {role === "user" && (
+                  {role === ROLES.USER && (
                     <NavLink
                       to="/saved"
                       onClick={closeMobileMenu}

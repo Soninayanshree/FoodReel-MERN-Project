@@ -13,6 +13,7 @@ import {
   LuX,
 } from "react-icons/lu";
 import ReelManagementCard from "./dashboard/ReelManagementCard";
+import { ROLES } from "../../constants/roles.constant";
 import {
   useDeleteFoodMutation,
   useGetMyReelsQuery,
@@ -47,7 +48,7 @@ const STATUS_BADGE_STYLES = {
 
 const MyReels = ({ embedded = false, onCreateClick }) => {
   const { role } = useSelector((state) => state.auth);
-  const isPartner = role === "partner";
+  const isPartner = role === ROLES.FOOD_PARTNER;
 
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState("grid"); // "grid" | "list"

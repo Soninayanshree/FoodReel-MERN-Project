@@ -29,6 +29,7 @@ import {
 } from "../../store/apiSlice";
 import { setAuth } from "../../store/authSlice";
 import { BRAND } from "../../config/brand";
+import { ROLES } from "../../constants/roles.constant";
 import RasaRouteLogo from "../../assets/images/rasaroute-logo.png";
 import Button from "../../components/common/Button";
 
@@ -156,7 +157,12 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
           email: email.trim(),
           password,
         }).unwrap();
-        dispatch(setAuth({ role: "user", user: res?.user || null }));
+        dispatch(
+          setAuth({
+            role: res?.user?.role || ROLES.USER,
+            user: res?.user || null,
+          })
+        );
         toast.success("Welcome back!");
         navigate("/");
       } else if (!isRegister && isPartner) {
@@ -164,7 +170,12 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
           email: email.trim(),
           password,
         }).unwrap();
-        dispatch(setAuth({ role: "partner", user: res?.foodPartner || null }));
+        dispatch(
+          setAuth({
+            role: res?.foodPartner?.role || ROLES.FOOD_PARTNER,
+            user: res?.foodPartner || null,
+          })
+        );
         toast.success("Welcome back, Partner!");
         navigate("/dashboard", { replace: true });
       } else if (isRegister && !isPartner) {

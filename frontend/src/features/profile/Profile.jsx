@@ -27,6 +27,7 @@ import {
 import { clearAuth, setAuth } from "../../store/authSlice";
 import LogoutConfirmModal from "../../components/LogoutConfirmModal";
 import Button from "../../components/common/Button";
+import { ROLES } from "../../constants/roles.constant";
 
 const ROLE_FIELDS = {
   user: [
@@ -79,8 +80,8 @@ const Profile = () => {
   const dispatch = useDispatch();
   const { role } = useSelector((state) => state.auth);
 
-  const isUser = role === "user";
-  const isPartner = role === "partner";
+  const isUser = role === ROLES.USER;
+  const isPartner = role === ROLES.FOOD_PARTNER;
 
   const userQuery = useGetCurrentUserQuery(undefined, { skip: !isUser });
   const partnerQuery = useGetCurrentFoodPartnerQuery(undefined, { skip: !isPartner });
@@ -143,11 +144,25 @@ const Profile = () => {
 
       if (isPartner) {
         const res = await updatePartner(formData).unwrap();
-        if (res?.foodPartner) dispatch(setAuth({ role: "partner", user: res.foodPartner }));
+        if (res?.foodPartner) {
+          dispatch(
+            setAuth({
+              role: res.foodPartner.role || ROLES.FOOD_PARTNER,
+              user: res.foodPartner,
+            })
+          );
+        }
         toast.success(res?.message || "Profile updated successfully");
       } else {
         const res = await updateUser(formData).unwrap();
-        if (res?.user) dispatch(setAuth({ role: "user", user: res.user }));
+        if (res?.user) {
+          dispatch(
+            setAuth({
+              role: res.user.role || ROLES.USER,
+              user: res.user,
+            })
+          );
+        }
         toast.success(res?.message || "Profile updated successfully");
       }
       setImageFile(null);

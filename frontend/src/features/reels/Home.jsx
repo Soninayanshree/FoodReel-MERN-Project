@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "sonner";
+import { ROLES } from "../../constants/roles.constant";
 import {
   useGetFoodsQuery,
   useLikeFoodMutation,
@@ -82,7 +83,7 @@ const Home = () => {
 
   // Fetch partner details for right panel (endpoint requires Food Lover auth)
   const { data: partnerProfile } = useGetPartnerProfileQuery(activePartnerId, {
-    skip: !activePartnerId || role !== "user",
+    skip: !activePartnerId || role !== ROLES.USER,
   });
 
   const videoRefs = useRef(new Map());
