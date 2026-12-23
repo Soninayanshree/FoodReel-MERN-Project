@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { FOOD_PARTNER_STATUS } = require('../../constants/enums');
 
 const foodPartnerSchema = new mongoose.Schema({
   name: {
@@ -37,6 +38,11 @@ const foodPartnerSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
+  status: {
+    type: String,
+    enum: Object.values(FOOD_PARTNER_STATUS),
+    default: FOOD_PARTNER_STATUS.PENDING,
+  },
   followersCount: {
     type: Number,
     default: 0,
@@ -48,6 +54,8 @@ const foodPartnerSchema = new mongoose.Schema({
   {
     timestamps: true,
   });
+
+foodPartnerSchema.index({ status: 1, createdAt: -1 });
 
 const foodPartnerModel = mongoose.model('foodpartner', foodPartnerSchema);
 

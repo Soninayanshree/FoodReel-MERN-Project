@@ -3,7 +3,7 @@ const foodPartnerModel = require("../models/foodpartner.model");//import food pa
 const env = require("../config/env");//import env config
 const bcrypt = require("bcryptjs");//import bcrypt for password hashing
 const jwt = require("jsonwebtoken");//import jwt for token generation
-const { ROLES } = require("../../constants/enums");//import roles
+const { ROLES, FOOD_PARTNER_STATUS } = require("../../constants/enums");//import roles & partner status
 const asyncHandler = require("../utils/asyncHandler");//import async handler
 const ApiError = require("../utils/ApiError");//import api error handler
 const storageService = require("../services/storage.service");
@@ -110,6 +110,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
             contact: pending.signupData.contact,
             address: pending.signupData.address,
             password: pending.signupData.password,
+            status: FOOD_PARTNER_STATUS.PENDING,
             isEmailVerified: true,
         });
 
@@ -319,6 +320,24 @@ const loginFoodPartner = asyncHandler(async (req, res) => {
 
     if (foodPartner.isEmailVerified === false) {
         throw new ApiError(403, "Please verify your email before logging in.", null, "EMAIL_NOT_VERIFIED");
+    }
+
+    if (foodPartner.status === FOOD_PARTNER_STATUS.PENDING) {
+        throw new ApiError(
+            403,
+            "Your Food Partner account is pending admin approval.",
+            null,
+            "PARTNER_PENDING_APPROVAL"
+        );
+    }
+
+    if (foodPartner.status === FOOD_PARTNER_STATUS.REJECTED) {
+        throw new ApiError(
+            403,
+            "Your Food Partner account registration was rejected.",
+            null,
+            "PARTNER_REJECTED"
+        );
     }
 
     const token = jwt.sign({
