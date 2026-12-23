@@ -1,6 +1,7 @@
 import React from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
+import { ROLES } from '../constants/roles.constant'
 
 import AuthPage from '../features/auth/AuthPage'
 import MainLayout from '../layouts/MainLayout'
@@ -22,7 +23,7 @@ const PartnerRoute = ({ children }) => {
     return <Navigate to="/food-partner/login" replace />;
   }
 
-  if (role !== "partner") {
+  if (role !== ROLES.FOOD_PARTNER) {
     return <Navigate to="/" replace />;
   }
 

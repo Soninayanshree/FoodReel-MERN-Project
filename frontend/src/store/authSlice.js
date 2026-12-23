@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { ROLES } from "../constants/roles.constant";
 
 const STORAGE_KEY = "rasaroute_auth";
 
@@ -7,8 +8,10 @@ const loadStoredAuth = () => {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { role: null, user: null };
     const parsed = JSON.parse(raw);
+    const storedRole =
+      parsed?.role === "partner" ? ROLES.FOOD_PARTNER : parsed?.role;
     return {
-      role: parsed?.role || null,
+      role: storedRole || null,
       user: parsed?.user || null,
     };
   } catch {

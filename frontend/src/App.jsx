@@ -8,13 +8,14 @@ import {
   useGetCurrentFoodPartnerQuery,
   useGetCurrentUserQuery,
 } from "./store/apiSlice.js";
+import { ROLES } from "./constants/roles.constant.js";
 
 function App() {
   const { role } = useSelector((state) => state.auth);
 
   // Validate persisted session cookie on app load; 401 triggers auto-logout in apiSlice
-  useGetCurrentUserQuery(undefined, { skip: role !== "user" });
-  useGetCurrentFoodPartnerQuery(undefined, { skip: role !== "partner" });
+  useGetCurrentUserQuery(undefined, { skip: role !== ROLES.USER });
+  useGetCurrentFoodPartnerQuery(undefined, { skip: role !== ROLES.FOOD_PARTNER });
 
   return (
     <>

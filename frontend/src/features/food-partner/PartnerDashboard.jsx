@@ -19,6 +19,7 @@ import {
 import DashboardHeader from "./dashboard/DashboardHeader";
 import StatsCards from "./dashboard/StatsCards";
 import RecentReels from "./dashboard/RecentReels";
+import { ROLES } from "../../constants/roles.constant";
 
 const formatRelativeTime = (dateValue) => {
   if (!dateValue) return "";
@@ -38,7 +39,7 @@ const formatRelativeTime = (dateValue) => {
 
 const PartnerDashboard = () => {
   const { role, user } = useSelector((state) => state.auth);
-  const isPartner = role === "partner";
+  const isPartner = role === ROLES.FOOD_PARTNER;
 
   const {
     data: dashboardData,

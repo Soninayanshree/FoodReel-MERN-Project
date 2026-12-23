@@ -20,6 +20,7 @@ import {
   useUnfollowPartnerMutation,
 } from "../../store/apiSlice";
 import Button from "../../components/common/Button";
+import { ROLES } from "../../constants/roles.constant";
 
 const StatusCard = ({ icon: Icon, title, message, ctaTo, ctaLabel }) => (
   <div className="max-w-md mx-auto bg-white rounded-2xl border border-[var(--color-border)] p-8 text-center shadow-sm">
@@ -54,7 +55,7 @@ const FoodPartnerPublicProfile = () => {
   const [followPartner, { isLoading: isFollowingPartner }] = useFollowPartnerMutation();
   const [unfollowPartner, { isLoading: isUnfollowingPartner }] = useUnfollowPartnerMutation();
 
-  const isPartnerReturn = role === "partner" || location.state?.from === "dashboard";
+  const isPartnerReturn = role === ROLES.FOOD_PARTNER || location.state?.from === "dashboard";
   const initial = profile?.name?.charAt(0)?.toUpperCase() || "R";
   const isUnauthorized = error?.status === 401;
   const videos = profile?.foodItems || [];
@@ -64,7 +65,7 @@ const FoodPartnerPublicProfile = () => {
   const isUpdatingFollow = isFollowingPartner || isUnfollowingPartner;
 
   const handleFollowToggle = async () => {
-    if (!id || role !== "user" || isUpdatingFollow) return;
+    if (!id || role !== ROLES.USER || isUpdatingFollow) return;
 
     try {
       const action = isFollowing ? unfollowPartner : followPartner;
@@ -194,7 +195,7 @@ const FoodPartnerPublicProfile = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                  {role === "user" && (
+                  {role === ROLES.USER && (
                     <Button
                       type="button"
                       variant={isFollowing ? "outline" : "primary"}

@@ -13,6 +13,7 @@ import {
   useRemoveFollowerMutation,
 } from "../../store/apiSlice";
 import Button from "../../components/common/Button";
+import { ROLES } from "../../constants/roles.constant";
 
 const formatFollowedDate = (dateValue) => {
   if (!dateValue) return "";
@@ -25,7 +26,7 @@ const formatFollowedDate = (dateValue) => {
 
 const Followers = () => {
   const { role } = useSelector((state) => state.auth);
-  const isPartner = role === "partner";
+  const isPartner = role === ROLES.FOOD_PARTNER;
 
   const [page, setPage] = useState(1);
   const [confirmingId, setConfirmingId] = useState(null);
