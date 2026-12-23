@@ -242,10 +242,7 @@ const unfollowFoodPartner = asyncHandler(async (req, res) => {
 
 // Get paginated followers for authenticated food partner
 const getMyFollowers = asyncHandler(async (req, res) => {
-    const foodPartnerId = req.foodPartner?._id || req.user?._id;
-    if (!foodPartnerId) {
-        throw new ApiError(401, "Please login first");
-    }
+    const foodPartnerId = req.foodPartner._id;
     const totalItems = await followModel.countDocuments({ foodPartner: foodPartnerId });
     const { skip, ...pagination } = getPagination(
         req.query.page,
@@ -253,15 +250,13 @@ const getMyFollowers = asyncHandler(async (req, res) => {
         totalItems
     );
 
-    const followRecords = totalItems > 0
-        ? await followModel
-            .find({ foodPartner: foodPartnerId })
-            .populate("user", "fullName profileImage")
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(pagination.limit)
-            .lean()
-        : [];
+    const followRecords = await followModel
+        .find({ foodPartner: foodPartnerId })
+        .populate("user", "fullName profileImage")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(pagination.limit)
+        .lean();
 
     const followers = followRecords
         .filter((record) => record.user)
@@ -280,10 +275,56 @@ const getMyFollowers = asyncHandler(async (req, res) => {
     });
 });
 
+// Remove a follower from the logged-in food partner's followers list
+const removeFollower = asyncHandler(async (req, res) => {
+    const foodPartnerId = req.foodPartner._id;
+    const followerUserId = req.params.id;
+
+    const { removed, followersCount } = await runInTransaction(async (session) => {
+        const foodPartner = await foodPartnerModel.findById(foodPartnerId).session(session);
+        if (!foodPartner) {
+            throw new ApiError(404, "Food partner not found");
+        }
+
+        const deletedFollow = await followModel.findOneAndDelete(
+            { user: followerUserId, foodPartner: foodPartnerId },
+            { session }
+        );
+
+        if (deletedFollow) {
+            const updatedPartner = await foodPartnerModel.findOneAndUpdate(
+                { _id: foodPartnerId, followersCount: { $gt: 0 } },
+                { $inc: { followersCount: -1 } },
+                { new: true, session }
+            );
+            return {
+                removed: true,
+                followersCount: updatedPartner ? updatedPartner.followersCount : 0,
+            };
+        }
+
+        return {
+            removed: false,
+            followersCount: foodPartner.followersCount || 0,
+        };
+    });
+
+    if (!removed) {
+        throw new ApiError(404, "Follower not found");
+    }
+
+    return res.status(200).json({
+        success: true,
+        message: "Follower removed successfully",
+        followersCount,
+    });
+});
+
 module.exports = {
     getFoodPartnerById,
     getFoodPartnerDashboard,
     getMyFollowers,
+    removeFollower,
     followFoodPartner,
     unfollowFoodPartner
 }

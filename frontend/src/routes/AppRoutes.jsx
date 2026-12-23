@@ -12,6 +12,7 @@ import ContactUs from '../features/contact/ContactUs'
 import CreateFood from '../features/food-partner/CreateFood'
 import MyReels from '../features/food-partner/MyReels'
 import PartnerDashboard from '../features/food-partner/PartnerDashboard'
+import Followers from '../features/food-partner/Followers'
 import LandingPage from '../features/landing/LandingPage'
 
 const PartnerRoute = ({ children }) => {
@@ -65,6 +66,14 @@ const AppRoutes = () => {
             element={
               <PartnerRoute>
                 <PartnerDashboard />
+              </PartnerRoute>
+            }
+          />
+          <Route
+            path="/followers"
+            element={
+              <PartnerRoute>
+                <Followers />
               </PartnerRoute>
             }
           />

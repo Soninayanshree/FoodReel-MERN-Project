@@ -277,6 +277,13 @@ export const apiSlice = createApi({
       }),
       providesTags: ["Dashboard"],
     }),
+    removeFollower: builder.mutation({
+      query: (userId) => ({
+        url: API_ENDPOINTS.FOOD_PARTNER.REMOVE_FOLLOWER(userId),
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Dashboard"],
+    }),
     getMyFollowers: builder.query({
       query: ({ page = 1, limit = 6 } = {}) => {
         const params = new URLSearchParams();
@@ -296,6 +303,13 @@ export const apiSlice = createApi({
         },
       }),
       providesTags: ["Dashboard"],
+    }),
+    removeFollower: builder.mutation({
+      query: (userId) => ({
+        url: API_ENDPOINTS.FOOD_PARTNER.REMOVE_FOLLOWER(userId),
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Dashboard"],
     }),
 
     // --- CONTACT ---
@@ -339,5 +353,6 @@ export const {
   useUnfollowPartnerMutation,
   useGetFoodPartnerDashboardQuery,
   useGetMyFollowersQuery,
+  useRemoveFollowerMutation,
   useSubmitContactEnquiryMutation,
 } = apiSlice;

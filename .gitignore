@@ -19,3 +19,6 @@ Desktop.ini
 # Frontend build files
 /frontend/dist/
 *.zip
+
+#ignore all md files
+*.md

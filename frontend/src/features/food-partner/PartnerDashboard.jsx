@@ -245,9 +245,17 @@ const PartnerDashboard = () => {
                     <span>Followers</span>
                   </h2>
                 </div>
-                <span className="text-xs font-bold text-navy bg-[#FDF8EE] border border-[#E8DFCE] px-2.5 py-0.5 rounded-full tabular-nums">
-                  {followersPagination.totalItems}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-navy bg-[#FDF8EE] border border-[#E8DFCE] px-2.5 py-0.5 rounded-full tabular-nums">
+                    {followersPagination.totalItems}
+                  </span>
+                  <Link
+                    to="/followers"
+                    className="text-xs font-bold text-[#B35E08] hover:underline"
+                  >
+                    Manage →
+                  </Link>
+                </div>
               </div>
 
               {isFollowersLoading ? (
@@ -288,9 +296,8 @@ const PartnerDashboard = () => {
               ) : (
                 <>
                   <div
-                    className={`divide-y divide-[#E8DFCE]/70 transition-opacity ${
-                      isFollowersFetching ? "opacity-70" : "opacity-100"
-                    }`}
+                    className={`divide-y divide-[#E8DFCE]/70 transition-opacity ${isFollowersFetching ? "opacity-70" : "opacity-100"
+                      }`}
                   >
                     {followers.map((follower) => {
                       const followerName = follower.fullName || "Food Lover";

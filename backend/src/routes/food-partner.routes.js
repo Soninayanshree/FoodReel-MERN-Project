@@ -17,6 +17,12 @@ router.get(
   validateRequest(foodQuerySchema),
   foodPartnerController.getMyFollowers
 );
+router.delete(
+  '/followers/:id',
+  authMiddleware.authFoodPartnerMiddleware,
+  validateRequest(idParamsSchema),
+  foodPartnerController.removeFollower
+);
 
 // Follow / Unfollow food partner (User only)
 router.put(

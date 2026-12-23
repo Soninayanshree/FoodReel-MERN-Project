@@ -119,11 +119,11 @@ const StatCard = ({
       onKeyDown={
         onClick
           ? (e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onClick();
-              }
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onClick();
             }
+          }
           : undefined
       }
       className={`group relative overflow-hidden rounded-tl-lg rounded-br-lg border border-[#E8DFCE]/85 bg-white px-4 py-4 pb-5 shadow-[0_6px_18px_rgba(38,38,90,0.05)] flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_12px_26px_rgba(38,38,90,0.09)] ${onClick ? "cursor-pointer" : ""}`}
@@ -145,7 +145,7 @@ const StatCard = ({
             {displayValue}
           </p>
         )}
-        <p className="text-[11px] sm:text-xs font-semibold text-muted-text truncate mt-1">
+        <p className="text-[11px] sm:text-xs font-semibold text-muted-text mt-1">
           {label}
         </p>
       </div>

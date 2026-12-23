@@ -40,6 +40,7 @@ export const API_ENDPOINTS = {
     GET_BY_ID: (id) => `/food-partner/${id}`,
     FOLLOW: (id) => `/food-partner/${id}/follow`,
     FOLLOWERS: "/food-partner/followers",
+    REMOVE_FOLLOWER: (userId) => `/food-partner/followers/${userId}`,
     DASHBOARD: "/food-partner/dashboard",
   },
 
