@@ -8,6 +8,7 @@ const AUTH_EXEMPT_PATHS = new Set([
   API_ENDPOINTS.AUTH.USER_REGISTER,
   API_ENDPOINTS.AUTH.PARTNER_LOGIN,
   API_ENDPOINTS.AUTH.PARTNER_REGISTER,
+  API_ENDPOINTS.AUTH.ADMIN_LOGIN,
   API_ENDPOINTS.AUTH.VERIFY_EMAIL,
   API_ENDPOINTS.AUTH.RESEND_VERIFICATION,
 ]);
@@ -103,6 +104,26 @@ export const apiSlice = createApi({
         method: "POST",
       }),
       invalidatesTags: ["Me"],
+    }),
+    adminLogin: builder.mutation({
+      query: (body) => ({
+        url: API_ENDPOINTS.AUTH.ADMIN_LOGIN,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Me"],
+    }),
+    adminLogout: builder.mutation({
+      query: () => ({
+        url: API_ENDPOINTS.AUTH.ADMIN_LOGOUT,
+        method: "POST",
+      }),
+      invalidatesTags: ["Me"],
+    }),
+    getCurrentAdmin: builder.query({
+      query: () => API_ENDPOINTS.AUTH.ADMIN_ME,
+      transformResponse: (response) => response.admin,
+      providesTags: ["Me"],
     }),
     getCurrentUser: builder.query({
       query: () => API_ENDPOINTS.AUTH.USER_ME,
@@ -332,6 +353,9 @@ export const {
   useResendVerificationMutation,
   useUserLogoutMutation,
   usePartnerLogoutMutation,
+  useAdminLoginMutation,
+  useAdminLogoutMutation,
+  useGetCurrentAdminQuery,
   useGetCurrentUserQuery,
   useUpdateCurrentUserMutation,
   useGetCurrentFoodPartnerQuery,

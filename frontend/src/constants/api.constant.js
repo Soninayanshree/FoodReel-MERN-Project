@@ -16,6 +16,9 @@ export const API_ENDPOINTS = {
     PARTNER_LOGOUT: "/auth/food-partner/logout",
     PARTNER_ME: "/auth/food-partner/me",
     PARTNER_UPDATE_ME: "/auth/food-partner/me",
+    ADMIN_LOGIN: "/auth/admin/login",
+    ADMIN_LOGOUT: "/auth/admin/logout",
+    ADMIN_ME: "/auth/admin/me",
   },
 
   FOOD: {
