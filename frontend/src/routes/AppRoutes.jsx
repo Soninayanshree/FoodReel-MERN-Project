@@ -5,6 +5,7 @@ import { ROLES } from '../constants/roles.constant'
 
 import AuthPage from '../features/auth/AuthPage'
 import AdminLogin from '../features/admin/AdminLogin'
+import AdminDashboard from '../features/admin/AdminDashboard'
 import AdminLayout from '../layouts/AdminLayout'
 import MainLayout from '../layouts/MainLayout'
 import Home from '../features/reels/Home'
@@ -82,12 +83,7 @@ const AppRoutes = () => {
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route
             path="dashboard"
-            element={
-              <AdminSectionPlaceholder
-                title="Admin Dashboard"
-                description="Overview metrics for Food Partners, Users, and Food Reels will appear here in Step 3."
-              />
-            }
+            element={<AdminDashboard />}
           />
           <Route
             path="food-partners"

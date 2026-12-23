@@ -341,6 +341,13 @@ export const apiSlice = createApi({
         body,
       }),
     }),
+
+    // --- ADMIN ---
+    getAdminDashboard: builder.query({
+      query: () => API_ENDPOINTS.ADMIN.DASHBOARD,
+      transformResponse: (response) => response?.stats || null,
+      providesTags: ["Dashboard"],
+    }),
   }),
 });
 
@@ -379,4 +386,5 @@ export const {
   useGetMyFollowersQuery,
   useRemoveFollowerMutation,
   useSubmitContactEnquiryMutation,
+  useGetAdminDashboardQuery,
 } = apiSlice;

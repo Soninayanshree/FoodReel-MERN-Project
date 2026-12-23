@@ -50,4 +50,8 @@ export const API_ENDPOINTS = {
   CONTACT: {
     SUBMIT: "/contact",
   },
+
+  ADMIN: {
+    DASHBOARD: "/admin/dashboard",
+  },
 };
