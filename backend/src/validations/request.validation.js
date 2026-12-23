@@ -216,12 +216,24 @@ const adminFoodPartnerQuerySchema = z.object({
   }),
 });
 
+// Admin User listing & filter query validation
+const adminUserQuerySchema = z.object({
+  query: z.object({
+    page: z.union([z.string(), z.number()]).optional(),
+    limit: z.union([z.string(), z.number()]).optional(),
+    q: z.string().trim().optional(),
+    search: z.string().trim().optional(),
+    isActive: z.enum(["true", "false"]).optional(),
+  }),
+});
+
 module.exports = {
   registerFoodPartnerSchema,
   loginFoodPartnerSchema,
   verifyOtpSchema,
   resendOtpSchema,
   adminFoodPartnerQuerySchema,
+  adminUserQuerySchema,
   foodIdSchema,
   foodUploadSchema,
   foodQuerySchema,

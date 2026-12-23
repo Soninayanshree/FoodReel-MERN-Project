@@ -4,6 +4,7 @@ const adminController = require("../controllers/admin.controller");
 const validateRequest = require("../middlewares/validateRequest.middleware");
 const {
   adminFoodPartnerQuerySchema,
+  adminUserQuerySchema,
   idParamsSchema,
 } = require("../validations/request.validation");
 
@@ -13,6 +14,24 @@ const router = express.Router();
 router.use(authMiddleware.authAdminMiddleware);
 
 router.get("/dashboard", adminController.getAdminDashboard);
+
+router.get(
+  "/users",
+  validateRequest(adminUserQuerySchema),
+  adminController.getAllUsers
+);
+
+router.patch(
+  "/users/:id/activate",
+  validateRequest(idParamsSchema),
+  adminController.activateUser
+);
+
+router.patch(
+  "/users/:id/deactivate",
+  validateRequest(idParamsSchema),
+  adminController.deactivateUser
+);
 
 router.get(
   "/food-partners",
@@ -30,6 +49,18 @@ router.patch(
   "/food-partners/:id/reject",
   validateRequest(idParamsSchema),
   adminController.rejectFoodPartner
+);
+
+router.patch(
+  "/food-partners/:id/activate",
+  validateRequest(idParamsSchema),
+  adminController.activateFoodPartner
+);
+
+router.patch(
+  "/food-partners/:id/deactivate",
+  validateRequest(idParamsSchema),
+  adminController.deactivateFoodPartner
 );
 
 module.exports = router;

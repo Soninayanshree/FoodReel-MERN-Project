@@ -1,9 +1,60 @@
+const userModel = require("../models/user.model");
 const foodPartnerModel = require("../models/foodpartner.model");
 const foodModel = require("../models/food.model");
-const { FOOD_PARTNER_STATUS } = require("../../constants/enums");
+const { ROLES, FOOD_PARTNER_STATUS } = require("../../constants/enums");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const { getPagination } = require("../utils/pagination");
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const updateAccountActiveStatus = async ({
+  model,
+  id,
+  nextIsActive,
+  entityLabel,
+  responseKey,
+  req,
+  res,
+  protectAdmin = false,
+}) => {
+  if (protectAdmin && String(id) === String(req.admin._id)) {
+    throw new ApiError(403, "You cannot modify your own admin account");
+  }
+
+  const existingAccount = await model.findById(id).select("-password");
+  if (!existingAccount) {
+    throw new ApiError(404, `${entityLabel} not found`);
+  }
+
+  if (protectAdmin && existingAccount.role === ROLES.ADMIN) {
+    throw new ApiError(403, "Cannot modify admin accounts");
+  }
+
+  // Treat legacy documents without isActive as active
+  const currentlyActive = existingAccount.isActive !== false;
+  if (currentlyActive === nextIsActive) {
+    return res.status(200).json({
+      success: true,
+      message: `${entityLabel} is already ${nextIsActive ? "active" : "deactivated"}`,
+      [responseKey]: existingAccount,
+    });
+  }
+
+  const updatedAccount = await model
+    .findByIdAndUpdate(
+      id,
+      { $set: { isActive: nextIsActive } },
+      { new: true, runValidators: true }
+    )
+    .select("-password");
+
+  return res.status(200).json({
+    success: true,
+    message: `${entityLabel} ${nextIsActive ? "activated" : "deactivated"} successfully`,
+    [responseKey]: updatedAccount,
+  });
+};
 
 const updatePartnerApprovalStatus = async (partnerId, nextStatus, res) => {
   const existingPartner = await foodPartnerModel
@@ -41,7 +92,7 @@ const updatePartnerApprovalStatus = async (partnerId, nextStatus, res) => {
 
 // GET /api/admin/dashboard
 const getAdminDashboard = asyncHandler(async (req, res) => {
-  const [[partnerStats], totalFoodReels] = await Promise.all([
+  const [[partnerStats], [userStats], totalFoodReels] = await Promise.all([
     foodPartnerModel.aggregate([
       {
         $project: {
@@ -87,6 +138,39 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
         $project: { _id: 0 },
       },
     ]),
+    userModel.aggregate([
+      {
+        $match: {
+          $or: [{ role: ROLES.USER }, { role: { $exists: false } }],
+        },
+      },
+      {
+        $project: {
+          effectiveIsActive: {
+            $ifNull: ["$isActive", true],
+          },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalUsers: { $sum: 1 },
+          activeUsers: {
+            $sum: {
+              $cond: [{ $eq: ["$effectiveIsActive", true] }, 1, 0],
+            },
+          },
+          deactivatedUsers: {
+            $sum: {
+              $cond: [{ $eq: ["$effectiveIsActive", false] }, 1, 0],
+            },
+          },
+        },
+      },
+      {
+        $project: { _id: 0 },
+      },
+    ]),
     foodModel.countDocuments(),
   ]);
 
@@ -99,6 +183,11 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
         pendingFoodPartners: 0,
         approvedFoodPartners: 0,
         rejectedFoodPartners: 0,
+      }),
+      ...(userStats || {
+        totalUsers: 0,
+        activeUsers: 0,
+        deactivatedUsers: 0,
       }),
       totalFoodReels,
     },
@@ -160,9 +249,114 @@ const rejectFoodPartner = asyncHandler(async (req, res) => {
   );
 });
 
+// GET /api/admin/users
+const getAllUsers = asyncHandler(async (req, res) => {
+  const andConditions = [
+    { $or: [{ role: ROLES.USER }, { role: { $exists: false } }] },
+  ];
+
+  if (req.query.isActive === "true") {
+    andConditions.push({
+      $or: [{ isActive: true }, { isActive: { $exists: false } }],
+    });
+  } else if (req.query.isActive === "false") {
+    andConditions.push({ isActive: false });
+  }
+
+  const searchTerm = (req.query.q || req.query.search || "").trim();
+  if (searchTerm) {
+    const regex = new RegExp(escapeRegex(searchTerm), "i");
+    andConditions.push({
+      $or: [{ fullName: regex }, { email: regex }],
+    });
+  }
+
+  const filter = andConditions.length === 1 ? andConditions[0] : { $and: andConditions };
+  const totalItems = await userModel.countDocuments(filter);
+  const { skip, ...pagination } = getPagination(
+    req.query.page,
+    req.query.limit,
+    totalItems
+  );
+
+  const users = await userModel
+    .find(filter)
+    .select("-password")
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(pagination.limit)
+    .lean();
+
+  return res.status(200).json({
+    success: true,
+    message: "Users fetched successfully",
+    users,
+    pagination,
+  });
+});
+
+// PATCH /api/admin/users/:id/activate
+const activateUser = asyncHandler(async (req, res) => {
+  return updateAccountActiveStatus({
+    model: userModel,
+    id: req.params.id,
+    nextIsActive: true,
+    entityLabel: "User",
+    responseKey: "user",
+    req,
+    res,
+    protectAdmin: true,
+  });
+});
+
+// PATCH /api/admin/users/:id/deactivate
+const deactivateUser = asyncHandler(async (req, res) => {
+  return updateAccountActiveStatus({
+    model: userModel,
+    id: req.params.id,
+    nextIsActive: false,
+    entityLabel: "User",
+    responseKey: "user",
+    req,
+    res,
+    protectAdmin: true,
+  });
+});
+
+// PATCH /api/admin/food-partners/:id/activate
+const activateFoodPartner = asyncHandler(async (req, res) => {
+  return updateAccountActiveStatus({
+    model: foodPartnerModel,
+    id: req.params.id,
+    nextIsActive: true,
+    entityLabel: "Food partner",
+    responseKey: "foodPartner",
+    req,
+    res,
+  });
+});
+
+// PATCH /api/admin/food-partners/:id/deactivate
+const deactivateFoodPartner = asyncHandler(async (req, res) => {
+  return updateAccountActiveStatus({
+    model: foodPartnerModel,
+    id: req.params.id,
+    nextIsActive: false,
+    entityLabel: "Food partner",
+    responseKey: "foodPartner",
+    req,
+    res,
+  });
+});
+
 module.exports = {
   getAdminDashboard,
+  getAllUsers,
+  activateUser,
+  deactivateUser,
   getAllFoodPartners,
   approveFoodPartner,
   rejectFoodPartner,
+  activateFoodPartner,
+  deactivateFoodPartner,
 };

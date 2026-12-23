@@ -221,6 +221,10 @@ const loginUser = asyncHandler(async (req, res) => {
         throw new ApiError(401, "Invalid email and password");
     }
 
+    if (user.isActive === false) {
+        throw new ApiError(403, "Account is deactivated");
+    }
+
     //checked AFTER the password so strangers cannot find out which emails are registered
     //(=== false: old accounts without this field are still allowed to log in)
     if (user.isEmailVerified === false) {
@@ -316,6 +320,10 @@ const loginFoodPartner = asyncHandler(async (req, res) => {
 
     if (!isPasswordValid) {
         throw new ApiError(401, "Invalid email and password");
+    }
+
+    if (foodPartner.isActive === false) {
+        throw new ApiError(403, "Account is deactivated");
     }
 
     if (foodPartner.isEmailVerified === false) {
