@@ -6,6 +6,8 @@ import { ROLES } from '../constants/roles.constant'
 import AuthPage from '../features/auth/AuthPage'
 import AdminLogin from '../features/admin/AdminLogin'
 import AdminDashboard from '../features/admin/AdminDashboard'
+import AdminFoodPartners from '../features/admin/AdminFoodPartners'
+import AdminUsers from '../features/admin/AdminUsers'
 import AdminLayout from '../layouts/AdminLayout'
 import MainLayout from '../layouts/MainLayout'
 import Home from '../features/reels/Home'
@@ -47,16 +49,6 @@ const AdminRoute = ({ children }) => {
   return children;
 };
 
-const AdminSectionPlaceholder = ({ title, description }) => (
-  <div className="bg-white border border-[#E8DFCE] rounded-2xl p-6 sm:p-8 shadow-xs">
-    <p className="text-[11px] font-bold uppercase tracking-wider text-[#B35E08]">
-      Admin Console
-    </p>
-    <h1 className="mt-1 text-xl sm:text-2xl font-extrabold text-navy">{title}</h1>
-    <p className="mt-1.5 text-sm text-muted-text">{description}</p>
-  </div>
-);
-
 const AppRoutes = () => {
   return (
     <Router>
@@ -87,21 +79,11 @@ const AppRoutes = () => {
           />
           <Route
             path="food-partners"
-            element={
-              <AdminSectionPlaceholder
-                title="Food Partner Management"
-                description="Partner listing, approval, and activation controls will appear here in Step 4."
-              />
-            }
+            element={<AdminFoodPartners />}
           />
           <Route
             path="users"
-            element={
-              <AdminSectionPlaceholder
-                title="User Management"
-                description="Registered user listing, search, and activation controls will appear here in Step 5."
-              />
-            }
+            element={<AdminUsers />}
           />
         </Route>
 

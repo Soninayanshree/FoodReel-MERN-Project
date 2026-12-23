@@ -53,5 +53,13 @@ export const API_ENDPOINTS = {
 
   ADMIN: {
     DASHBOARD: "/admin/dashboard",
+    FOOD_PARTNERS: "/admin/food-partners",
+    APPROVE_PARTNER: (id) => `/admin/food-partners/${id}/approve`,
+    REJECT_PARTNER: (id) => `/admin/food-partners/${id}/reject`,
+    ACTIVATE_PARTNER: (id) => `/admin/food-partners/${id}/activate`,
+    DEACTIVATE_PARTNER: (id) => `/admin/food-partners/${id}/deactivate`,
+    USERS: "/admin/users",
+    ACTIVATE_USER: (id) => `/admin/users/${id}/activate`,
+    DEACTIVATE_USER: (id) => `/admin/users/${id}/deactivate`,
   },
 };
