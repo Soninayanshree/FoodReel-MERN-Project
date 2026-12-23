@@ -50,7 +50,7 @@ export const apiSlice = createApi({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Me", "Saved"],
+      invalidatesTags: ["Me", "Saved", "Partner"],
     }),
     userRegister: builder.mutation({
       query: (body) => ({
@@ -95,7 +95,7 @@ export const apiSlice = createApi({
         url: API_ENDPOINTS.AUTH.USER_LOGOUT,
         method: "POST",
       }),
-      invalidatesTags: ["Saved", "Me"],
+      invalidatesTags: ["Saved", "Me", "Partner"],
     }),
     partnerLogout: builder.mutation({
       query: () => ({
@@ -252,6 +252,20 @@ export const apiSlice = createApi({
       transformResponse: (response) => response.foodPartner,
       providesTags: (result, error, id) => [{ type: "Partner", id }],
     }),
+    followPartner: builder.mutation({
+      query: (id) => ({
+        url: API_ENDPOINTS.FOOD_PARTNER.FOLLOW(id),
+        method: "PUT",
+      }),
+      invalidatesTags: (result, error, id) => [{ type: "Partner", id }],
+    }),
+    unfollowPartner: builder.mutation({
+      query: (id) => ({
+        url: API_ENDPOINTS.FOOD_PARTNER.FOLLOW(id),
+        method: "DELETE",
+      }),
+      invalidatesTags: (result, error, id) => [{ type: "Partner", id }],
+    }),
 
     // --- PARTNER DASHBOARD ---
     getFoodPartnerDashboard: builder.query({
@@ -262,6 +276,40 @@ export const apiSlice = createApi({
         recentComments: response.recentComments || [],
       }),
       providesTags: ["Dashboard"],
+    }),
+    removeFollower: builder.mutation({
+      query: (userId) => ({
+        url: API_ENDPOINTS.FOOD_PARTNER.REMOVE_FOLLOWER(userId),
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Dashboard"],
+    }),
+    getMyFollowers: builder.query({
+      query: ({ page = 1, limit = 6 } = {}) => {
+        const params = new URLSearchParams();
+        params.set("page", String(page));
+        params.set("limit", String(limit));
+        return `${API_ENDPOINTS.FOOD_PARTNER.FOLLOWERS}?${params.toString()}`;
+      },
+      transformResponse: (response) => ({
+        followers: response.followers || [],
+        pagination: response.pagination || {
+          totalItems: 0,
+          totalPages: 0,
+          currentPage: 1,
+          limit: 6,
+          hasNextPage: false,
+          hasPrevPage: false,
+        },
+      }),
+      providesTags: ["Dashboard"],
+    }),
+    removeFollower: builder.mutation({
+      query: (userId) => ({
+        url: API_ENDPOINTS.FOOD_PARTNER.REMOVE_FOLLOWER(userId),
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Dashboard"],
     }),
 
     // --- CONTACT ---
@@ -301,6 +349,10 @@ export const {
   useGetCommentsQuery,
   useAddCommentMutation,
   useGetPartnerProfileQuery,
+  useFollowPartnerMutation,
+  useUnfollowPartnerMutation,
   useGetFoodPartnerDashboardQuery,
+  useGetMyFollowersQuery,
+  useRemoveFollowerMutation,
   useSubmitContactEnquiryMutation,
 } = apiSlice;

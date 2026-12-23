@@ -1,16 +1,20 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
   LuArrowRight,
+  LuChevronLeft,
+  LuChevronRight,
   LuClapperboard,
   LuLayoutDashboard,
   LuMessageCircle,
   LuUser,
+  LuUsers,
 } from "react-icons/lu";
 import {
   useGetCurrentFoodPartnerQuery,
   useGetFoodPartnerDashboardQuery,
+  useGetMyFollowersQuery,
 } from "../../store/apiSlice";
 import DashboardHeader from "./dashboard/DashboardHeader";
 import StatsCards from "./dashboard/StatsCards";
@@ -49,6 +53,34 @@ const PartnerDashboard = () => {
   const { data: partnerProfile } = useGetCurrentFoodPartnerQuery(undefined, {
     skip: !isPartner,
   });
+
+  const [followersPage, setFollowersPage] = useState(1);
+  const {
+    data: followersData,
+    isLoading: isFollowersLoading,
+    isFetching: isFollowersFetching,
+    isError: isFollowersError,
+    error: followersError,
+    refetch: refetchFollowers,
+  } = useGetMyFollowersQuery(
+    { page: followersPage, limit: 6 },
+    { skip: !isPartner }
+  );
+
+  const followers = followersData?.followers || [];
+  const followersPagination = followersData?.pagination || {
+    totalItems: 0,
+    totalPages: 0,
+    currentPage: 1,
+    hasNextPage: false,
+    hasPrevPage: false,
+  };
+
+  const scrollToFollowers = () => {
+    document
+      .getElementById("partner-followers")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const partnerName =
     partnerProfile?.name || user?.name || user?.fullName || "Food Partner";
@@ -111,10 +143,11 @@ const PartnerDashboard = () => {
           </div>
         )}
 
-        {/* B. 7 Statistics Cards */}
+        {/* B. 8 Statistics Cards */}
         <StatsCards
           stats={dashboardData?.stats}
           isLoading={isDashboardLoading}
+          onFollowersClick={scrollToFollowers}
         />
 
         {/* C & D. Recent Reels (Left) + Recent Comments & Profile (Right) */}
@@ -194,6 +227,144 @@ const PartnerDashboard = () => {
                     );
                   })}
                 </div>
+              )}
+            </section>
+
+            {/* Followers */}
+            <section
+              id="partner-followers"
+              className="bg-white border border-[#E8DFCE] p-5 shadow-[0_2px_12px_rgba(38,38,90,0.03)]"
+            >
+              <div className="mb-4 flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#B35E08]">
+                    Community
+                  </p>
+                  <h2 className="text-base font-bold text-navy flex items-center gap-2 mt-1">
+                    <LuUsers className="w-4 h-4 text-[#B35E08]" />
+                    <span>Followers</span>
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-navy bg-[#FDF8EE] border border-[#E8DFCE] px-2.5 py-0.5 rounded-full tabular-nums">
+                    {followersPagination.totalItems}
+                  </span>
+                  <Link
+                    to="/followers"
+                    className="text-xs font-bold text-[#B35E08] hover:underline"
+                  >
+                    Manage →
+                  </Link>
+                </div>
+              </div>
+
+              {isFollowersLoading ? (
+                <div className="divide-y divide-[#E8DFCE]/70">
+                  {Array.from({ length: 3 }).map((_, idx) => (
+                    <div key={idx} className="py-2.5 flex items-center gap-2.5 animate-pulse">
+                      <div className="h-8 w-8 rounded-full bg-[#FBF1DC] shrink-0" />
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="h-3.5 w-28 rounded bg-[#FBF1DC]" />
+                        <div className="h-2.5 w-16 rounded bg-[#FDF8EE]" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : isFollowersError ? (
+                <div className="rounded-xl border border-red-200 bg-red-50/60 px-4 py-4 text-center space-y-2">
+                  <p className="text-xs font-semibold text-red-700">
+                    {followersError?.data?.message || "Failed to load followers."}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => refetchFollowers()}
+                    className="py-1.5 bg-white text-red-700 border-red-200 hover:bg-red-50"
+                  >
+                    Retry
+                  </Button>
+                </div>
+              ) : followers.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#E8DFCE] bg-[#FDF8EE] px-4 py-6 text-center">
+                  <LuUsers className="w-6 h-6 text-[#E08A2B] mx-auto mb-2" />
+                  <p className="text-xs font-bold text-navy">No followers yet</p>
+                  <p className="text-[11px] text-muted-text mt-0.5">
+                    Food lovers who follow your store will appear here.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div
+                    className={`divide-y divide-[#E8DFCE]/70 transition-opacity ${isFollowersFetching ? "opacity-70" : "opacity-100"
+                      }`}
+                  >
+                    {followers.map((follower) => {
+                      const followerName = follower.fullName || "Food Lover";
+                      const followerInitial = followerName.charAt(0).toUpperCase();
+
+                      return (
+                        <div
+                          key={follower._id}
+                          className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="h-8 w-8 rounded-full border border-[#E8DFCE] bg-[#FBF1DC] text-[#B35E08] text-xs font-extrabold flex items-center justify-center shrink-0 overflow-hidden">
+                              {follower.profileImage ? (
+                                <img
+                                  src={follower.profileImage}
+                                  alt={followerName}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                followerInitial
+                              )}
+                            </div>
+                            <p className="text-xs font-bold text-navy truncate">
+                              {followerName}
+                            </p>
+                          </div>
+
+                          <span className="text-[11px] font-medium text-muted-text shrink-0">
+                            {formatRelativeTime(follower.followedAt)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {followersPagination.totalPages > 1 && (
+                    <div className="mt-4 pt-3 border-t border-[#E8DFCE]/70 flex items-center justify-between gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={!followersPagination.hasPrevPage || isFollowersFetching}
+                        onClick={() => setFollowersPage((prev) => Math.max(1, prev - 1))}
+                        className="px-3 py-1.5 gap-1 shadow-none"
+                      >
+                        <LuChevronLeft className="w-3.5 h-3.5" />
+                        <span>Prev</span>
+                      </Button>
+
+                      <span className="text-[11px] font-bold text-navy tabular-nums">
+                        {followersPagination.currentPage} / {followersPagination.totalPages}
+                      </span>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={!followersPagination.hasNextPage || isFollowersFetching}
+                        onClick={() => setFollowersPage((prev) => prev + 1)}
+                        className="px-3 py-1.5 gap-1 shadow-none"
+                      >
+                        <span>Next</span>
+                        <LuChevronRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  )}
+                </>
               )}
             </section>
 
