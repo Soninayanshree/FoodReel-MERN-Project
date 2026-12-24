@@ -3,8 +3,10 @@ const cookieParser = require("cookie-parser");
 const cors = require("cors");
 
 const corsOptions = require("./config/cors");
+const env = require("./config/env");
 const apiRoutes = require("./routes");
 const errorMiddleware = require("./middlewares/error.middleware");
+const { sendBrevoEmail } = require("./services/email.service");
 
 const app = express();
 
@@ -29,8 +31,39 @@ app.use(cookieParser());
 app.get("/health", (req, res) => {
     res.status(200).json({
         success: true,
-        message: "FoodReel API is running",
+        message: "RasaRoute API is running",
     });
+});
+
+// Brevo API key keep-alive endpoint
+app.post("/keep-key-active", async (req, res) => {
+    const cronSecret = req.get("x-cron-secret");
+    if (!env.CRON_SECRET || !cronSecret || cronSecret !== env.CRON_SECRET) {
+        return res.status(401).json({
+            success: false,
+            message: "Unauthorized",
+        });
+    }
+
+    try {
+        await sendBrevoEmail({
+            to: env.SENDER_EMAIL,
+            name: env.SENDER_NAME,
+            subject: "RasaRoute Brevo Keep-Alive",
+            htmlContent: "<p>Brevo API key keep-alive ping.</p>",
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Keep-alive email sent",
+        });
+    } catch (error) {
+        console.error("Keep-alive email failed:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to send keep-alive email",
+        });
+    }
 });
 
 // API routes

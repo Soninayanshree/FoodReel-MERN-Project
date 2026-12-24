@@ -83,4 +83,4 @@ const sendWelcomeEmail = async ({ to, name, role }) => {
     });
 };
 
-module.exports = { sendOtpEmail, sendWelcomeEmail };
+module.exports = { sendBrevoEmail, sendOtpEmail, sendWelcomeEmail };
