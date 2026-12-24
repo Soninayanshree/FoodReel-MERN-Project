@@ -1,31 +1,49 @@
-const nodemailer = require("nodemailer");
 const env = require("../config/env");
 
-const transporter =
-    env.EMAIL_USER && env.EMAIL_PASS
-        ? nodemailer.createTransport({
-              service: "gmail",
-              auth: {
-                  user: env.EMAIL_USER,
-                  pass: env.EMAIL_PASS,
-              },
-          })
-        : null;
+const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
+
+const sendBrevoEmail = async ({ to, name, subject, htmlContent }) => {
+    if (!env.BREVO_API_KEY || !env.SENDER_EMAIL) {
+        throw new Error("Brevo email credentials (BREVO_API_KEY, SENDER_EMAIL) are not configured");
+    }
+
+    const response = await fetch(BREVO_API_URL, {
+        method: "POST",
+        headers: {
+            "api-key": env.BREVO_API_KEY,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+        },
+        body: JSON.stringify({
+            sender: {
+                name: env.SENDER_NAME || "RasaRoute",
+                email: env.SENDER_EMAIL,
+            },
+            to: [{ email: to, ...(name ? { name } : {}) }],
+            subject,
+            htmlContent,
+        }),
+    });
+
+    if (!response.ok) {
+        const errorBody = await response.text().catch(() => "");
+        throw new Error(
+            `Brevo email request failed (${response.status})${errorBody ? `: ${errorBody}` : ""}`
+        );
+    }
+};
 
 const sendOtpEmail = async ({ to, name, otp }) => {
     if (env.NODE_ENV !== "production") {
         console.log(`\n[dev] OTP for ${to}: ${otp}\n`);
         return;
     }
-    if (!transporter) {
-        throw new Error("Gmail SMTP credentials (EMAIL_USER, EMAIL_PASS) are not configured");
-    }
 
-    await transporter.sendMail({
-        from: env.EMAIL_FROM,
+    await sendBrevoEmail({
         to,
+        name,
         subject: "Your RasaRoute Verification OTP",
-        html: `
+        htmlContent: `
             <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 20px;">
                 <h2 style="color: #26265A; margin-bottom: 12px;">Verify your RasaRoute email</h2>
                 <p style="color: #444; font-size: 14px;">Hi ${name || "there"},</p>
@@ -43,9 +61,6 @@ const sendWelcomeEmail = async ({ to, name, role }) => {
     if (env.NODE_ENV !== "production") {
         return;
     }
-    if (!transporter) {
-        throw new Error("Gmail SMTP credentials (EMAIL_USER, EMAIL_PASS) are not configured");
-    }
 
     const isPartner = role === "partner";
     const headline = isPartner ? "Welcome to RasaRoute Partner Studio!" : "Welcome to RasaRoute!";
@@ -53,11 +68,11 @@ const sendWelcomeEmail = async ({ to, name, role }) => {
         ? "Your business partner account is ready. Start sharing your dish reels and connecting with local food lovers."
         : "Your account is ready. Discover mouth-watering dish reels and visit local restaurants near you.";
 
-    await transporter.sendMail({
-        from: env.EMAIL_FROM,
+    await sendBrevoEmail({
         to,
+        name,
         subject: headline,
-        html: `
+        htmlContent: `
             <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 20px;">
                 <h2 style="color: #26265A; margin-bottom: 12px;">${headline}</h2>
                 <p style="color: #444; font-size: 14px;">Hi ${name || "there"},</p>

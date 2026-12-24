@@ -17,6 +17,12 @@ const {
 const { sendWelcomeEmail } = require("../services/email.service");
 const { v4: uuid } = require("uuid");
 
+const cookieOptions = {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "lax",
+};
+
 const trySendFirstLoginWelcome = async (account, role) => {
     if (account.welcomeEmailSent) {
         return;
@@ -237,11 +243,7 @@ const loginUser = asyncHandler(async (req, res) => {
     }, env.JWT_SECRET,
         { expiresIn: env.JWT_EXPIRES_IN });//generate token
 
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//set cookie
+    res.cookie("token", token, cookieOptions);//set cookie
 
     await trySendFirstLoginWelcome(user, "user");
 
@@ -258,11 +260,7 @@ const loginUser = asyncHandler(async (req, res) => {
 
 //logout user function
 const logoutUser = asyncHandler(async (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//clear cookie
+    res.clearCookie("token", cookieOptions);//clear cookie
     res.status(200).json({
         message: "User logged out successfully"
     });
@@ -354,11 +352,7 @@ const loginFoodPartner = asyncHandler(async (req, res) => {
     }, env.JWT_SECRET,
         { expiresIn: env.JWT_EXPIRES_IN });//generate token
 
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//set cookie
+    res.cookie("token", token, cookieOptions);//set cookie
 
     await trySendFirstLoginWelcome(foodPartner, "partner");
 
@@ -374,11 +368,7 @@ const loginFoodPartner = asyncHandler(async (req, res) => {
 
 //logout food partner function
 const logoutFoodPartner = asyncHandler(async (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//clear cookie
+    res.clearCookie("token", cookieOptions);//clear cookie
     res.status(200).json({
         message: "Food partner logged out successfully"
     });
@@ -534,11 +524,7 @@ const loginAdmin = asyncHandler(async (req, res) => {
         { expiresIn: env.JWT_EXPIRES_IN }
     );
 
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });
+    res.cookie("token", token, cookieOptions);
 
     res.status(200).json({
         message: "Admin logged in successfully",
@@ -554,11 +540,7 @@ const loginAdmin = asyncHandler(async (req, res) => {
 
 //logout admin function
 const logoutAdmin = asyncHandler(async (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });
+    res.clearCookie("token", cookieOptions);
     res.status(200).json({
         message: "Admin logged out successfully",
     });
