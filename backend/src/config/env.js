@@ -34,10 +34,12 @@ const env = {
     MONGODB_URL: process.env.MONGODB_URL,
     FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:5173",
     CORS_ORIGINS: (
-        process.env.CORS_ORIGINS || "http://localhost:5173"
+        process.env.CORS_ORIGINS ||
+        process.env.FRONTEND_URL ||
+        "http://localhost:5173"
     )
         .split(",")
-        .map((origin) => origin.trim())
+        .map((origin) => origin.trim().replace(/\/+$/, ""))
         .filter(Boolean),//remove empty strings
     JWT_SECRET: process.env.JWT_SECRET,
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "1d",
