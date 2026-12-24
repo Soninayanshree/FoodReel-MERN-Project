@@ -4,7 +4,16 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 //required environment variables
-const requiredEnvVars = ["MONGODB_URL", "JWT_SECRET", "IMAGEKIT_PUBLIC_KEY", "IMAGEKIT_PRIVATE_KEY", "IMAGEKIT_URL_ENDPOINT"];
+const requiredEnvVars = [
+    "MONGODB_URL",
+    "JWT_SECRET",
+    "IMAGEKIT_PUBLIC_KEY",
+    "IMAGEKIT_PRIVATE_KEY",
+    "IMAGEKIT_URL_ENDPOINT",
+    ...(process.env.NODE_ENV === "production"
+        ? ["BREVO_API_KEY", "SENDER_EMAIL"]
+        : []),
+];
 
 //store missing environment variables in an array
 const missingEnvVars = requiredEnvVars.filter(
@@ -35,9 +44,9 @@ const env = {
     IMAGEKIT_PUBLIC_KEY: process.env.IMAGEKIT_PUBLIC_KEY,
     IMAGEKIT_PRIVATE_KEY: process.env.IMAGEKIT_PRIVATE_KEY,
     IMAGEKIT_URL_ENDPOINT: process.env.IMAGEKIT_URL_ENDPOINT,
-    EMAIL_USER: process.env.EMAIL_USER || "",
-    EMAIL_PASS: process.env.EMAIL_PASS || "",
-    EMAIL_FROM: process.env.EMAIL_FROM || process.env.EMAIL_USER || "",
+    BREVO_API_KEY: process.env.BREVO_API_KEY || "",
+    SENDER_EMAIL: process.env.SENDER_EMAIL || "",
+    SENDER_NAME: process.env.SENDER_NAME || "RasaRoute",
     ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "",
     ADMIN_NAME: process.env.ADMIN_NAME || "RasaRoute Admin",
