@@ -3,7 +3,7 @@ const foodPartnerModel = require("../models/foodpartner.model");//import food pa
 const env = require("../config/env");//import env config
 const bcrypt = require("bcryptjs");//import bcrypt for password hashing
 const jwt = require("jsonwebtoken");//import jwt for token generation
-const { ROLES } = require("../../constants/enums");//import roles
+const { ROLES, FOOD_PARTNER_STATUS } = require("../../constants/enums");//import roles & partner status
 const asyncHandler = require("../utils/asyncHandler");//import async handler
 const ApiError = require("../utils/ApiError");//import api error handler
 const storageService = require("../services/storage.service");
@@ -16,6 +16,12 @@ const {
 } = require("../services/emailVerification.service");
 const { sendWelcomeEmail } = require("../services/email.service");
 const { v4: uuid } = require("uuid");
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "lax",
+};
 
 const trySendFirstLoginWelcome = async (account, role) => {
     if (account.welcomeEmailSent) {
@@ -110,6 +116,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
             contact: pending.signupData.contact,
             address: pending.signupData.address,
             password: pending.signupData.password,
+            status: FOOD_PARTNER_STATUS.PENDING,
             isEmailVerified: true,
         });
 
@@ -210,7 +217,7 @@ const loginUser = asyncHandler(async (req, res) => {
 
     const user = await userModel.findOne({ email });//find user by email
 
-    if (!user) {
+    if (!user || (user.role || ROLES.USER) !== ROLES.USER) {
         throw new ApiError(401, "Invalid email and password");
     }
 
@@ -218,6 +225,10 @@ const loginUser = asyncHandler(async (req, res) => {
 
     if (!isPasswordValid) {
         throw new ApiError(401, "Invalid email and password");
+    }
+
+    if (user.isActive === false) {
+        throw new ApiError(403, "Account is deactivated");
     }
 
     //checked AFTER the password so strangers cannot find out which emails are registered
@@ -232,11 +243,7 @@ const loginUser = asyncHandler(async (req, res) => {
     }, env.JWT_SECRET,
         { expiresIn: env.JWT_EXPIRES_IN });//generate token
 
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//set cookie
+    res.cookie("token", token, cookieOptions);//set cookie
 
     await trySendFirstLoginWelcome(user, "user");
 
@@ -253,11 +260,7 @@ const loginUser = asyncHandler(async (req, res) => {
 
 //logout user function
 const logoutUser = asyncHandler(async (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//clear cookie
+    res.clearCookie("token", cookieOptions);//clear cookie
     res.status(200).json({
         message: "User logged out successfully"
     });
@@ -317,8 +320,30 @@ const loginFoodPartner = asyncHandler(async (req, res) => {
         throw new ApiError(401, "Invalid email and password");
     }
 
+    if (foodPartner.isActive === false) {
+        throw new ApiError(403, "Account is deactivated");
+    }
+
     if (foodPartner.isEmailVerified === false) {
         throw new ApiError(403, "Please verify your email before logging in.", null, "EMAIL_NOT_VERIFIED");
+    }
+
+    if (foodPartner.status === FOOD_PARTNER_STATUS.PENDING) {
+        throw new ApiError(
+            403,
+            "Your Food Partner account is pending admin approval.",
+            null,
+            "PARTNER_PENDING_APPROVAL"
+        );
+    }
+
+    if (foodPartner.status === FOOD_PARTNER_STATUS.REJECTED) {
+        throw new ApiError(
+            403,
+            "Your Food Partner account registration was rejected.",
+            null,
+            "PARTNER_REJECTED"
+        );
     }
 
     const token = jwt.sign({
@@ -327,11 +352,7 @@ const loginFoodPartner = asyncHandler(async (req, res) => {
     }, env.JWT_SECRET,
         { expiresIn: env.JWT_EXPIRES_IN });//generate token
 
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//set cookie
+    res.cookie("token", token, cookieOptions);//set cookie
 
     await trySendFirstLoginWelcome(foodPartner, "partner");
 
@@ -347,11 +368,7 @@ const loginFoodPartner = asyncHandler(async (req, res) => {
 
 //logout food partner function
 const logoutFoodPartner = asyncHandler(async (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-    });//clear cookie
+    res.clearCookie("token", cookieOptions);//clear cookie
     res.status(200).json({
         message: "Food partner logged out successfully"
     });
@@ -476,6 +493,77 @@ const updateCurrentFoodPartner = asyncHandler(async (req, res) => {
     });
 });
 
+// ---------------------------------------------------------------
+// ADMIN AUTHENTICATION
+// ---------------------------------------------------------------
+
+//login admin function
+const loginAdmin = asyncHandler(async (req, res) => {
+    const { password } = req.body;
+    const email = String(req.body.email ?? "").trim().toLowerCase();
+
+    const admin = await userModel.findOne({ email });
+
+    if (!admin || admin.role !== ROLES.ADMIN) {
+        throw new ApiError(401, "Invalid email and password");
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, admin.password);
+
+    if (!isPasswordValid) {
+        throw new ApiError(401, "Invalid email and password");
+    }
+
+    if (admin.isActive === false) {
+        throw new ApiError(403, "Account is deactivated");
+    }
+
+    const token = jwt.sign(
+        { id: admin._id, role: ROLES.ADMIN },
+        env.JWT_SECRET,
+        { expiresIn: env.JWT_EXPIRES_IN }
+    );
+
+    res.cookie("token", token, cookieOptions);
+
+    res.status(200).json({
+        message: "Admin logged in successfully",
+        admin: {
+            _id: admin._id,
+            fullName: admin.fullName,
+            email: admin.email,
+            role: admin.role,
+            profileImage: admin.profileImage || "",
+        },
+    });
+});
+
+//logout admin function
+const logoutAdmin = asyncHandler(async (req, res) => {
+    res.clearCookie("token", cookieOptions);
+    res.status(200).json({
+        message: "Admin logged out successfully",
+    });
+});
+
+//get logged-in admin profile
+const getCurrentAdmin = asyncHandler(async (req, res) => {
+    const admin = req.admin;
+
+    res.status(200).json({
+        message: "Admin profile fetched successfully",
+        admin: {
+            _id: admin._id,
+            fullName: admin.fullName,
+            email: admin.email,
+            role: admin.role,
+            profileImage: admin.profileImage || "",
+            createdAt: admin.createdAt,
+            updatedAt: admin.updatedAt,
+        },
+    });
+});
+
 module.exports = {
     verifyEmail,
     resendVerification,
@@ -489,4 +577,7 @@ module.exports = {
     updateCurrentUser,
     getCurrentFoodPartner,
     updateCurrentFoodPartner,
+    loginAdmin,
+    logoutAdmin,
+    getCurrentAdmin,
 }

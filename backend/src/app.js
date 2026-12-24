@@ -8,6 +8,9 @@ const errorMiddleware = require("./middlewares/error.middleware");
 
 const app = express();
 
+// Trust first proxy (Render) so express-rate-limit uses real client IP
+app.set("trust proxy", 1);
+
 // Security and request configuration
 app.disable("x-powered-by");
 

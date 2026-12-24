@@ -16,6 +16,9 @@ export const API_ENDPOINTS = {
     PARTNER_LOGOUT: "/auth/food-partner/logout",
     PARTNER_ME: "/auth/food-partner/me",
     PARTNER_UPDATE_ME: "/auth/food-partner/me",
+    ADMIN_LOGIN: "/auth/admin/login",
+    ADMIN_LOGOUT: "/auth/admin/logout",
+    ADMIN_ME: "/auth/admin/me",
   },
 
   FOOD: {
@@ -46,5 +49,17 @@ export const API_ENDPOINTS = {
 
   CONTACT: {
     SUBMIT: "/contact",
+  },
+
+  ADMIN: {
+    DASHBOARD: "/admin/dashboard",
+    FOOD_PARTNERS: "/admin/food-partners",
+    APPROVE_PARTNER: (id) => `/admin/food-partners/${id}/approve`,
+    REJECT_PARTNER: (id) => `/admin/food-partners/${id}/reject`,
+    ACTIVATE_PARTNER: (id) => `/admin/food-partners/${id}/activate`,
+    DEACTIVATE_PARTNER: (id) => `/admin/food-partners/${id}/deactivate`,
+    USERS: "/admin/users",
+    ACTIVATE_USER: (id) => `/admin/users/${id}/activate`,
+    DEACTIVATE_USER: (id) => `/admin/users/${id}/deactivate`,
   },
 };

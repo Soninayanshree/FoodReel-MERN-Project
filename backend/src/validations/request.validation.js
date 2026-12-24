@@ -1,6 +1,6 @@
 
 const { z } = require("zod");
-const { FOOD_STATUS } = require("../../constants/enums");
+const { FOOD_STATUS, FOOD_PARTNER_STATUS } = require("../../constants/enums");
 
 // Food Partner registration validation
 const registerFoodPartnerSchema = z.object({
@@ -207,11 +207,33 @@ const resendOtpSchema = z.object({
   }),
 });
 
+// Admin Food Partner listing & filter query validation
+const adminFoodPartnerQuerySchema = z.object({
+  query: z.object({
+    page: z.union([z.string(), z.number()]).optional(),
+    limit: z.union([z.string(), z.number()]).optional(),
+    status: z.enum(Object.values(FOOD_PARTNER_STATUS)).optional(),
+  }),
+});
+
+// Admin User listing & filter query validation
+const adminUserQuerySchema = z.object({
+  query: z.object({
+    page: z.union([z.string(), z.number()]).optional(),
+    limit: z.union([z.string(), z.number()]).optional(),
+    q: z.string().trim().optional(),
+    search: z.string().trim().optional(),
+    isActive: z.enum(["true", "false"]).optional(),
+  }),
+});
+
 module.exports = {
   registerFoodPartnerSchema,
   loginFoodPartnerSchema,
   verifyOtpSchema,
   resendOtpSchema,
+  adminFoodPartnerQuerySchema,
+  adminUserQuerySchema,
   foodIdSchema,
   foodUploadSchema,
   foodQuerySchema,

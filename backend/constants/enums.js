@@ -9,3 +9,9 @@ export const FOOD_STATUS = Object.freeze({
     FEATURED: "featured",
     PUBLISHED: "published",
 });
+
+export const FOOD_PARTNER_STATUS = Object.freeze({
+    PENDING: "pending",
+    APPROVED: "approved",
+    REJECTED: "rejected",
+});

@@ -40,6 +40,12 @@ const resendLimiter = createAuthLimiter(
   "Too many OTP resend requests from this device. Try again later."
 );
 
+const adminLoginLimiter = createAuthLimiter(
+  15 * 60 * 1000,   // 15 minutes
+  10,               // max 10 admin login attempts per IP
+  "Too many admin login attempts from this device. Try again later."
+);
+
 const router = express.Router();
 
 //common api 
@@ -71,4 +77,9 @@ router.patch(
   validateRequest(updateFoodPartnerProfileSchema),
   authController.updateCurrentFoodPartner
 );
+
+//admin auth api (no public registration)
+router.post("/admin/login", adminLoginLimiter, validateRequest(loginFoodPartnerSchema), authController.loginAdmin);
+router.post("/admin/logout", authController.logoutAdmin);
+router.get("/admin/me", authMiddleware.authAdminMiddleware, authController.getCurrentAdmin);
 module.exports = router;

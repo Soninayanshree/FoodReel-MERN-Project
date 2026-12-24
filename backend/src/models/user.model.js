@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");//import mongoose
+const { ROLES } = require("../../constants/enums");
 
 const userSchema = new mongoose.Schema({//user schema is created
     fullName: {
@@ -24,6 +25,11 @@ const userSchema = new mongoose.Schema({//user schema is created
     isActive: {
         type: Boolean,
         default: true
+    },
+    role: {
+        type: String,
+        enum: [ROLES.USER, ROLES.ADMIN],
+        default: ROLES.USER,
     },
     isEmailVerified: { type: Boolean },            // preserved for existing login check
     welcomeEmailSent: { type: Boolean, default: false },

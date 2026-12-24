@@ -5,6 +5,7 @@ import "sonner/dist/styles.css";
 import AppRoutes from "./routes/AppRoutes.jsx";
 // import CustomCursor from "./components/CustomCursor.jsx";
 import {
+  useGetCurrentAdminQuery,
   useGetCurrentFoodPartnerQuery,
   useGetCurrentUserQuery,
 } from "./store/apiSlice.js";
@@ -16,6 +17,7 @@ function App() {
   // Validate persisted session cookie on app load; 401 triggers auto-logout in apiSlice
   useGetCurrentUserQuery(undefined, { skip: role !== ROLES.USER });
   useGetCurrentFoodPartnerQuery(undefined, { skip: role !== ROLES.FOOD_PARTNER });
+  useGetCurrentAdminQuery(undefined, { skip: role !== ROLES.ADMIN });
 
   return (
     <>

@@ -6,59 +6,67 @@ const jwt = require("jsonwebtoken");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 
-const authFoodPartnerMiddleware = asyncHandler(async (req, res, next) => {
+const createRoleAuthMiddleware = ({
+    expectedRole,
+    model,
+    reqKey,
+    notFoundMessage,
+    checkDbRole = false,
+}) =>
+    asyncHandler(async (req, res, next) => {
+        const token = req.cookies.token;
 
-    const token = req.cookies.token;
+        if (!token) {
+            throw new ApiError(401, "Please login first");
+        }
 
-    if (!token) {
-        throw new ApiError(401, "Please login first");
-    }
-    const decoded = jwt.verify(token, env.JWT_SECRET);//verify token
-    if (decoded.role !== ROLES.FOOD_PARTNER) {
-        throw new ApiError(403, "Access denied");
-    }
-    const foodPartner = await foodPartnerModel.findById(decoded.id);//find food partner by id
+        const decoded = jwt.verify(token, env.JWT_SECRET);
+        if (decoded.role !== expectedRole) {
+            throw new ApiError(403, "Access denied");
+        }
 
-    // Check if food partner exists
-    if (!foodPartner) {
-        throw new ApiError(404, "Food partner not found");
-    }
+        const account = await model.findById(decoded.id);
+        if (!account) {
+            throw new ApiError(404, notFoundMessage);
+        }
 
-    if (foodPartner.isActive === false) {
-        throw new ApiError(403, "Account is deactivated");
-    }
+        if (checkDbRole && (account.role || ROLES.USER) !== expectedRole) {
+            throw new ApiError(403, "Access denied");
+        }
 
-    req.foodPartner = foodPartner;//attach food partner to request object
-    next();
+        if (account.isActive === false) {
+            throw new ApiError(403, "Account is deactivated");
+        }
 
+        req[reqKey] = account;
+        next();
+    });
+
+const authFoodPartnerMiddleware = createRoleAuthMiddleware({
+    expectedRole: ROLES.FOOD_PARTNER,
+    model: foodPartnerModel,
+    reqKey: "foodPartner",
+    notFoundMessage: "Food partner not found",
 });
 
-const authUserMiddleware = asyncHandler(async (req, res, next) => {
-    const token = req.cookies.token;
+const authUserMiddleware = createRoleAuthMiddleware({
+    expectedRole: ROLES.USER,
+    model: userModel,
+    reqKey: "user",
+    notFoundMessage: "User not found",
+    checkDbRole: true,
+});
 
-    if (!token) {
-        throw new ApiError(401, "Please login first");
-    }
-    const decoded = jwt.verify(token, env.JWT_SECRET); // verify token
-    if (decoded.role !== ROLES.USER) {
-        throw new ApiError(403, "Access denied");
-    }
-    const user = await userModel.findById(decoded.id); // find user by id
-
-    // Check if user exists
-    if (!user) {
-        throw new ApiError(404, "User not found");
-    }
-
-    if (user.isActive === false) {
-        throw new ApiError(403, "Account is deactivated");
-    }
-
-    req.user = user; // attach user to request object
-    next();
+const authAdminMiddleware = createRoleAuthMiddleware({
+    expectedRole: ROLES.ADMIN,
+    model: userModel,
+    reqKey: "admin",
+    notFoundMessage: "Admin not found",
+    checkDbRole: true,
 });
 
 module.exports = {
     authFoodPartnerMiddleware,
-    authUserMiddleware
+    authUserMiddleware,
+    authAdminMiddleware,
 };

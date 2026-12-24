@@ -4,6 +4,11 @@ import { useSelector } from 'react-redux'
 import { ROLES } from '../constants/roles.constant'
 
 import AuthPage from '../features/auth/AuthPage'
+import AdminLogin from '../features/admin/AdminLogin'
+import AdminDashboard from '../features/admin/AdminDashboard'
+import AdminFoodPartners from '../features/admin/AdminFoodPartners'
+import AdminUsers from '../features/admin/AdminUsers'
+import AdminLayout from '../layouts/AdminLayout'
 import MainLayout from '../layouts/MainLayout'
 import Home from '../features/reels/Home'
 import Saved from '../features/saved/Saved'
@@ -30,6 +35,20 @@ const PartnerRoute = ({ children }) => {
   return children;
 };
 
+const AdminRoute = ({ children }) => {
+  const { role } = useSelector((state) => state.auth);
+
+  if (!role) {
+    return <Navigate to="/admin/login" replace />;
+  }
+
+  if (role !== ROLES.ADMIN) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
+
 const AppRoutes = () => {
   return (
     <Router>
@@ -42,6 +61,31 @@ const AppRoutes = () => {
         <Route path="/user/login" element={<AuthPage initialMode="login" initialRole="user" />} />
         <Route path="/food-partner/register" element={<AuthPage initialMode="register" initialRole="partner" />} />
         <Route path="/food-partner/login" element={<AuthPage initialMode="login" initialRole="partner" />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+
+        {/* Protected Admin Console */}
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminLayout />
+            </AdminRoute>
+          }
+        >
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route
+            path="dashboard"
+            element={<AdminDashboard />}
+          />
+          <Route
+            path="food-partners"
+            element={<AdminFoodPartners />}
+          />
+          <Route
+            path="users"
+            element={<AdminUsers />}
+          />
+        </Route>
 
         {/* Dedicated Food Partner Dashboard (standalone sidebar layout, partner-only) */}
         {/* <Route

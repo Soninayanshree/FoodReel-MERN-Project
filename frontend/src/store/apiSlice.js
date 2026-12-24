@@ -8,6 +8,7 @@ const AUTH_EXEMPT_PATHS = new Set([
   API_ENDPOINTS.AUTH.USER_REGISTER,
   API_ENDPOINTS.AUTH.PARTNER_LOGIN,
   API_ENDPOINTS.AUTH.PARTNER_REGISTER,
+  API_ENDPOINTS.AUTH.ADMIN_LOGIN,
   API_ENDPOINTS.AUTH.VERIFY_EMAIL,
   API_ENDPOINTS.AUTH.RESEND_VERIFICATION,
 ]);
@@ -103,6 +104,26 @@ export const apiSlice = createApi({
         method: "POST",
       }),
       invalidatesTags: ["Me"],
+    }),
+    adminLogin: builder.mutation({
+      query: (body) => ({
+        url: API_ENDPOINTS.AUTH.ADMIN_LOGIN,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Me"],
+    }),
+    adminLogout: builder.mutation({
+      query: () => ({
+        url: API_ENDPOINTS.AUTH.ADMIN_LOGOUT,
+        method: "POST",
+      }),
+      invalidatesTags: ["Me"],
+    }),
+    getCurrentAdmin: builder.query({
+      query: () => API_ENDPOINTS.AUTH.ADMIN_ME,
+      transformResponse: (response) => response.admin,
+      providesTags: ["Me"],
     }),
     getCurrentUser: builder.query({
       query: () => API_ENDPOINTS.AUTH.USER_ME,
@@ -320,6 +341,98 @@ export const apiSlice = createApi({
         body,
       }),
     }),
+
+    // --- ADMIN ---
+    getAdminDashboard: builder.query({
+      query: () => API_ENDPOINTS.ADMIN.DASHBOARD,
+      transformResponse: (response) => response?.stats || null,
+      providesTags: ["Dashboard"],
+    }),
+    getAdminFoodPartners: builder.query({
+      query: ({ page = 1, limit = 10, status = "" } = {}) => {
+        const params = new URLSearchParams();
+        params.set("page", String(page));
+        params.set("limit", String(limit));
+        if (status) params.set("status", status);
+        return `${API_ENDPOINTS.ADMIN.FOOD_PARTNERS}?${params.toString()}`;
+      },
+      transformResponse: (response) => ({
+        foodPartners: response?.foodPartners || [],
+        pagination: response?.pagination || {
+          totalItems: 0,
+          totalPages: 0,
+          currentPage: 1,
+          limit: 10,
+          hasNextPage: false,
+          hasPrevPage: false,
+        },
+      }),
+      providesTags: ["Dashboard", "Partner"],
+    }),
+    approveFoodPartner: builder.mutation({
+      query: (id) => ({
+        url: API_ENDPOINTS.ADMIN.APPROVE_PARTNER(id),
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Dashboard", "Partner"],
+    }),
+    rejectFoodPartner: builder.mutation({
+      query: (id) => ({
+        url: API_ENDPOINTS.ADMIN.REJECT_PARTNER(id),
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Dashboard", "Partner"],
+    }),
+    activateFoodPartner: builder.mutation({
+      query: (id) => ({
+        url: API_ENDPOINTS.ADMIN.ACTIVATE_PARTNER(id),
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Dashboard", "Partner"],
+    }),
+    deactivateFoodPartner: builder.mutation({
+      query: (id) => ({
+        url: API_ENDPOINTS.ADMIN.DEACTIVATE_PARTNER(id),
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Dashboard", "Partner"],
+    }),
+    getAdminUsers: builder.query({
+      query: ({ page = 1, limit = 10, q = "", isActive = "" } = {}) => {
+        const params = new URLSearchParams();
+        params.set("page", String(page));
+        params.set("limit", String(limit));
+        if (q.trim()) params.set("q", q.trim());
+        if (isActive !== "") params.set("isActive", isActive);
+        return `${API_ENDPOINTS.ADMIN.USERS}?${params.toString()}`;
+      },
+      transformResponse: (response) => ({
+        users: response?.users || [],
+        pagination: response?.pagination || {
+          totalItems: 0,
+          totalPages: 0,
+          currentPage: 1,
+          limit: 10,
+          hasNextPage: false,
+          hasPrevPage: false,
+        },
+      }),
+      providesTags: ["Dashboard"],
+    }),
+    activateUser: builder.mutation({
+      query: (id) => ({
+        url: API_ENDPOINTS.ADMIN.ACTIVATE_USER(id),
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Dashboard"],
+    }),
+    deactivateUser: builder.mutation({
+      query: (id) => ({
+        url: API_ENDPOINTS.ADMIN.DEACTIVATE_USER(id),
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Dashboard"],
+    }),
   }),
 });
 
@@ -332,6 +445,9 @@ export const {
   useResendVerificationMutation,
   useUserLogoutMutation,
   usePartnerLogoutMutation,
+  useAdminLoginMutation,
+  useAdminLogoutMutation,
+  useGetCurrentAdminQuery,
   useGetCurrentUserQuery,
   useUpdateCurrentUserMutation,
   useGetCurrentFoodPartnerQuery,
@@ -355,4 +471,13 @@ export const {
   useGetMyFollowersQuery,
   useRemoveFollowerMutation,
   useSubmitContactEnquiryMutation,
+  useGetAdminDashboardQuery,
+  useGetAdminFoodPartnersQuery,
+  useApproveFoodPartnerMutation,
+  useRejectFoodPartnerMutation,
+  useActivateFoodPartnerMutation,
+  useDeactivateFoodPartnerMutation,
+  useGetAdminUsersQuery,
+  useActivateUserMutation,
+  useDeactivateUserMutation,
 } = apiSlice;
