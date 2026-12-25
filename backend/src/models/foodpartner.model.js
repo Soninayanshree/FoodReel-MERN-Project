@@ -48,6 +48,12 @@ const foodPartnerSchema = new mongoose.Schema({
     default: 0,
     min: 0,
   },
+  uploadQuota: {
+    dayKey: { type: String, default: "" },
+    dayCount: { type: Number, default: 0, min: 0 },
+    monthKey: { type: String, default: "" },
+    monthCount: { type: Number, default: 0, min: 0 },
+  },
   isEmailVerified: { type: Boolean },            // preserved for existing login check
   welcomeEmailSent: { type: Boolean, default: false },
 },
