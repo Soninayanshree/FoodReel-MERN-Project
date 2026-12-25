@@ -53,6 +53,8 @@ const env = {
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "",
     ADMIN_NAME: process.env.ADMIN_NAME || "RasaRoute Admin",
     CRON_SECRET: process.env.CRON_SECRET || "",
+    REEL_DAILY_UPLOAD_LIMIT: Number(process.env.REEL_DAILY_UPLOAD_LIMIT) || 1,
+    REEL_MONTHLY_UPLOAD_LIMIT: Number(process.env.REEL_MONTHLY_UPLOAD_LIMIT) || 5,
 };
 
 module.exports = env;

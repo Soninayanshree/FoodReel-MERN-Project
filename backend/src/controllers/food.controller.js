@@ -1,7 +1,9 @@
 const foodModel = require("../models/food.model");
+const foodPartnerModel = require("../models/foodpartner.model");
 const likeModel = require("../models/likes.model");
 const saveModel = require("../models/save.model");
 const commentModel = require("../models/comment.model");
+const env = require("../config/env");
 const storageService = require("../services/storage.service");
 const { FOOD_STATUS, FOOD_PARTNER_STATUS } = require("../../constants/enums");
 const ApiError = require("../utils/ApiError");
@@ -13,6 +15,85 @@ const {
 const { v4: uuid } = require("uuid"); // Generate unique identifiers
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const getIstQuotaKeys = (date = new Date()) => {
+  const dayKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(date);
+  return { dayKey, monthKey: dayKey.slice(0, 7) };
+};
+
+const reserveUploadQuota = async (partnerId, dayKey, monthKey, dailyLimit, monthlyLimit) =>
+  foodPartnerModel.findOneAndUpdate(
+    {
+      _id: partnerId,
+      $and: [
+        {
+          $or: [
+            { "uploadQuota.dayKey": { $ne: dayKey } },
+            { "uploadQuota.dayCount": { $lt: dailyLimit } },
+          ],
+        },
+        {
+          $or: [
+            { "uploadQuota.monthKey": { $ne: monthKey } },
+            { "uploadQuota.monthCount": { $lt: monthlyLimit } },
+          ],
+        },
+      ],
+    },
+    [
+      {
+        $set: {
+          uploadQuota: {
+            dayKey,
+            dayCount: {
+              $cond: [
+                { $eq: ["$uploadQuota.dayKey", dayKey] },
+                { $add: [{ $ifNull: ["$uploadQuota.dayCount", 0] }, 1] },
+                1,
+              ],
+            },
+            monthKey,
+            monthCount: {
+              $cond: [
+                { $eq: ["$uploadQuota.monthKey", monthKey] },
+                { $add: [{ $ifNull: ["$uploadQuota.monthCount", 0] }, 1] },
+                1,
+              ],
+            },
+          },
+        },
+      },
+    ],
+    { new: true }
+  );
+
+const releaseUploadQuota = async (partnerId, dayKey, monthKey) => {
+  await foodPartnerModel.updateOne(
+    { _id: partnerId },
+    [
+      {
+        $set: {
+          "uploadQuota.dayCount": {
+            $cond: [
+              { $eq: ["$uploadQuota.dayKey", dayKey] },
+              { $max: [0, { $subtract: [{ $ifNull: ["$uploadQuota.dayCount", 0] }, 1] }] },
+              "$uploadQuota.dayCount",
+            ],
+          },
+          "uploadQuota.monthCount": {
+            $cond: [
+              { $eq: ["$uploadQuota.monthKey", monthKey] },
+              { $max: [0, { $subtract: [{ $ifNull: ["$uploadQuota.monthCount", 0] }, 1] }] },
+              "$uploadQuota.monthCount",
+            ],
+          },
+        },
+      },
+    ]
+  );
+};
 
 const fetchPaginatedFoods = async (filter, query) => {
   const { currentPage, limit, skip } = normalizePaginationInputs(
@@ -93,13 +174,61 @@ const createFood = asyncHandler(async (req, res) => {
       "Your food partner account must be approved before uploading reels."
     );
   }
-  // Upload file to storage service
-  const fileUploadResult = await storageService.uploadFile(
-    req.file.buffer,
-    uuid()
+
+  const dailyLimit = env.REEL_DAILY_UPLOAD_LIMIT;
+  const monthlyLimit = env.REEL_MONTHLY_UPLOAD_LIMIT;
+  const { dayKey, monthKey } = getIstQuotaKeys();
+
+  // Atomically reserve 1 upload slot before uploading to ImageKit
+  const reservedPartner = await reserveUploadQuota(
+    req.foodPartner._id,
+    dayKey,
+    monthKey,
+    dailyLimit,
+    monthlyLimit
   );
 
-  // Create a new food item in the database; clean up newly uploaded file if DB save fails
+  if (!reservedPartner) {
+    // Re-check idempotency key so a concurrent retry of an existing reel isn't rejected with 429
+    const retryExistingFood = await foodModel.findOne({
+      foodPartner: req.foodPartner._id,
+      idempotencyKey,
+    });
+    if (retryExistingFood) {
+      return res.status(200).json({
+        message: "Food item already created",
+        food: retryExistingFood,
+      });
+    }
+
+    const currentQuota = req.foodPartner.uploadQuota || {};
+    const isMonthlyExceeded =
+      currentQuota.monthKey === monthKey &&
+      (currentQuota.monthCount || 0) >= monthlyLimit;
+
+    throw new ApiError(
+      429,
+      isMonthlyExceeded
+        ? `Monthly upload limit reached (${monthlyLimit} reels/month). Please try again next month.`
+        : `Daily upload limit reached (${dailyLimit} reel/day). Please try again tomorrow.`
+    );
+  }
+
+  // Upload file to storage service; release reserved quota if upload fails
+  let fileUploadResult;
+  try {
+    fileUploadResult = await storageService.uploadFile(
+      req.file.buffer,
+      uuid()
+    );
+  } catch (uploadError) {
+    await releaseUploadQuota(req.foodPartner._id, dayKey, monthKey).catch((err) => {
+      console.error("Failed to release upload quota:", err.message);
+    });
+    throw uploadError;
+  }
+
+  // Create a new food item in the database; clean up file and quota if DB save fails
   let foodItem;
   try {
     foodItem = await foodModel.create({
@@ -112,6 +241,9 @@ const createFood = asyncHandler(async (req, res) => {
       idempotencyKey,
     });
   } catch (dbError) {
+    await releaseUploadQuota(req.foodPartner._id, dayKey, monthKey).catch((err) => {
+      console.error("Failed to release upload quota:", err.message);
+    });
     if (fileUploadResult?.fileId) {
       await storageService.deleteFile(fileUploadResult.fileId).catch((cleanupErr) => {
         console.error("Failed to cleanup uploaded ImageKit file:", cleanupErr.message);
