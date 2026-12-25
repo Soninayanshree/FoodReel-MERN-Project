@@ -80,13 +80,15 @@ const foodUpdateSchema = z.object({
         .trim()
         .min(1, "Food description cannot be empty")
         .optional(),
+      status: z.enum(Object.values(FOOD_STATUS)).optional(),
     })
     .strict()
     .refine(
       (data) =>
         data.name !== undefined ||
-        data.description !== undefined,
-      "At least one field (name or description) must be provided"
+        data.description !== undefined ||
+        data.status !== undefined,
+      "At least one field (name, description, or status) must be provided"
     ),
 });
 
