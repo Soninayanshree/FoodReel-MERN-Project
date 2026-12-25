@@ -2,18 +2,20 @@
 const { z } = require("zod");
 const { FOOD_STATUS, FOOD_PARTNER_STATUS } = require("../../constants/enums");
 
+const indianMobileSchema = z
+  .string()
+  .trim()
+  .regex(
+    /^[6-9]\d{9}$/,
+    "Enter a valid 10-digit Indian mobile number starting with 6-9"
+  );
+
 // Food Partner registration validation
 const registerFoodPartnerSchema = z.object({
   body: z.object({
     name: z.string().trim().min(1, "Name is required"),
     email: z.string().trim().email("Invalid email address"),
-    contact: z
-      .string()
-      .trim()
-      .regex(
-        /^(?:\+91[\s-]?)?[6-9]\d{9}$/,
-        "Enter a valid 10-digit mobile number with optional +91 country code"
-      ),
+    contact: indianMobileSchema,
     address: z.string().trim().min(1, "Address is required"),
     password: z.string().min(6, "Password must be at least 6 characters"),
   }),
@@ -173,12 +175,7 @@ const updateFoodPartnerProfileSchema = z.object({
         .min(2, "Restaurant name must be at least 2 characters")
         .max(80, "Restaurant name must be under 80 characters")
         .optional(),
-      contact: z
-        .string()
-        .trim()
-        .min(5, "Contact number must be at least 5 characters")
-        .max(20, "Contact number must be under 20 characters")
-        .optional(),
+      contact: indianMobileSchema.optional(),
       address: z
         .string()
         .trim()
