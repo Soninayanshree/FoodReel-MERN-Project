@@ -14,7 +14,7 @@ import {
 import { useAdminLogoutMutation } from "../store/apiSlice";
 import { clearAuth } from "../store/authSlice";
 import { BRAND } from "../config/brand";
-import RasaRouteLogo from "../assets/images/rasaroute-logo.png";
+import Logo from "../components/common/Logo";
 import LogoutConfirmModal from "../components/LogoutConfirmModal";
 
 const ADMIN_NAV_ITEMS = [
@@ -59,12 +59,8 @@ const AdminLayout = () => {
     <div className="flex h-full flex-col justify-between p-4">
       <div>
         <div className="flex items-center justify-between px-2 pt-1 pb-5 border-b border-white/10">
-          <div className="space-y-1.5">
-            <img
-              src={RasaRouteLogo}
-              alt={BRAND.name}
-              className="h-9 w-auto object-contain brightness-0 invert"
-            />
+          <div className="space-y-2">
+            <Logo size="md" variant="badge" alt={BRAND.name} className="px-3 py-1.5" />
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FBF1DC]/85">
               <LuShieldCheck className="w-3.5 h-3.5 text-[#E08A2B]" />
               <span>Admin Console</span>

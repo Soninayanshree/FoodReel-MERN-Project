@@ -14,7 +14,7 @@ import { useAdminLoginMutation } from "../../store/apiSlice";
 import { setAuth } from "../../store/authSlice";
 import { BRAND } from "../../config/brand";
 import { ROLES } from "../../constants/roles.constant";
-import RasaRouteLogo from "../../assets/images/rasaroute-logo.png";
+import Logo from "../../components/common/Logo";
 import Button from "../../components/common/Button";
 
 const AdminLogin = () => {
@@ -74,11 +74,7 @@ const AdminLogin = () => {
 
         <div className="text-center space-y-2 mb-6">
           <Link to="/" className="inline-block">
-            <img
-              src={RasaRouteLogo}
-              alt={BRAND.name}
-              className="h-9 w-auto object-contain mx-auto"
-            />
+            <Logo size="md" className="mx-auto" />
           </Link>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cream text-brand-deep text-[11px] font-bold">
             <LuShieldCheck className="w-3.5 h-3.5" />

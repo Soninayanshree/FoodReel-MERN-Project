@@ -24,7 +24,7 @@ const FEATURES = [
   },
   {
     title: "Local Restaurants",
-    subtitle: "Find nearby gems",
+    subtitle: "Discover local kitchens",
     icon: LuMapPin,
     iconBg: "bg-cream text-brand-deep",
   },
@@ -49,6 +49,7 @@ const HOW_STEPS = [
     description: "Explore mouth-watering food videos",
     icon: LuPlay,
     iconColor: "text-brand-deep",
+    to: "/reels",
   },
   {
     step: 2,
@@ -56,6 +57,7 @@ const HOW_STEPS = [
     description: "Keep your favourite dishes",
     icon: LuHeart,
     iconColor: "text-red-500",
+    to: "/saved",
   },
   {
     step: 3,
@@ -63,6 +65,7 @@ const HOW_STEPS = [
     description: "Discover and visit local restaurants",
     icon: LuStore,
     iconColor: "text-brand-deep",
+    to: "/reels",
   },
 ];
 
@@ -96,7 +99,7 @@ const LandingPage = () => {
               </span>
             </div>
 
-            <h1 className="mt-6 font-display text-5xl sm:text-6xl lg:text-[4.25rem] font-extrabold tracking-[-0.03em] text-navy leading-[1.04]">
+            <h1 className="mt-6 font-display text-5xl sm:text-6xl lg:text-[4.25rem] font-bold text-navy leading-[1.15]">
               See the{" "}
               <span className="font-sanskrit font-bold tracking-normal">रस</span>
               .{" "}
@@ -120,8 +123,7 @@ const LandingPage = () => {
             </h1>
 
             <p className="mt-5 font-sans text-base sm:text-lg text-muted-text max-w-lg leading-[1.65] font-medium">
-              Watch real dish reels from nearby kitchens, check exact prices, and
-              navigate straight to the restaurant—no endless scrolling, no fake reviews.
+              Watch real dish reels from local kitchens, discover new favourites and visit the store you love.
             </p>
 
             <div className="mt-8 font-sans flex flex-wrap items-center gap-4">
@@ -168,15 +170,12 @@ const LandingPage = () => {
         <div className="bg-white rounded-2xl shadow-[0_12px_36px_rgba(38,38,90,0.08)] border border-[var(--color-border)] p-4 sm:p-6 grid grid-cols-2 md:grid-cols-4 gap-6 items-center">
           {FEATURES.map(({ title, subtitle, icon: Icon, iconBg }) => (
             <div key={title} data-feature-card className="flex items-center gap-3.5">
-              <div
-                data-feature-icon
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${iconBg}`}
-              >
+              <div data-feature-icon className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${iconBg}`}>
                 <Icon className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs sm:text-sm font-extrabold text-navy">{title}</h4>
-                <p className="text-[11px] sm:text-xs text-muted-text font-medium">{subtitle}</p>
+                <h4 className="font-display text-xs sm:text-sm font-bold leading-snug text-navy">{title}</h4>
+                <p className="mt-0.5 text-[11px] sm:text-xs text-muted-text font-medium">{subtitle}</p>
               </div>
             </div>
           ))}
@@ -190,10 +189,10 @@ const LandingPage = () => {
             <span className="text-xs font-black uppercase tracking-wider text-brand-deep">
               • HOW IT WORKS •
             </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold tracking-wide leading-snug text-navy">
               Find. Watch. Enjoy.
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-muted-text max-w-lg">
+            <p className="mt-3 text-sm sm:text-base text-muted-text max-w-lg">
               Discover amazing food, follow your favourites, and never miss a delicious moment!
             </p>
           </div>
@@ -209,9 +208,14 @@ const LandingPage = () => {
 
         <div className="mt-14 grid grid-cols-1 lg:grid-cols-[1.5fr_0.8fr] gap-10 items-center">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 relative">
-            {HOW_STEPS.map(({ step, title, description, icon: Icon, iconColor }) => (
-              <div key={step} data-how-step className="flex flex-col items-center text-center relative">
-                <div className="relative">
+            {HOW_STEPS.map(({ step, title, description, icon: Icon, iconColor, to }) => (
+              <Link
+                key={step}
+                to={to}
+                data-how-step
+                className="group flex flex-col items-center text-center relative rounded-2xl p-2  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                <div className="relative motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 motion-safe:group-focus-visible:scale-110">
                   <span className="absolute -top-1 -right-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white font-black text-[10px] shadow">
                     {step}
                   </span>
@@ -222,20 +226,20 @@ const LandingPage = () => {
                     <Icon className="w-6 h-6" />
                   </div>
                 </div>
-                <h3 className="mt-4 text-base font-extrabold text-navy">{title}</h3>
-                <p className="mt-1 text-xs text-muted-text max-w-[180px] leading-relaxed">
+                <h3 className="mt-4 font-display text-base font-semibold tracking-wide leading-snug text-navy group-hover:text-brand transition-colors">{title}</h3>
+                <p className="mt-1.5 text-xs text-muted-text max-w-[180px] leading-relaxed">
                   {description}
                 </p>
-              </div>
+              </Link>
             ))}
           </div>
 
           <div data-taste-card className="flex items-center justify-center lg:justify-end gap-4 relative">
             <div className="text-right select-none">
-              <span className="block font-serif italic text-2xl text-navy font-bold tracking-tight">
+              <span className="block font-display text-2xl text-navy font-bold leading-snug">
                 Explore
               </span>
-              <span className="block font-serif italic text-2xl text-brand font-bold tracking-tight -mt-1">
+              <span className="block font-display text-2xl text-brand font-bold leading-snug">
                 the Taste!
               </span>
               <svg className="w-14 h-8 ml-auto text-navy/70 mt-1" viewBox="0 0 50 30" fill="none" stroke="currentColor" strokeWidth="2">
@@ -259,7 +263,7 @@ const LandingPage = () => {
         <div data-reels-header className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
             <span className="w-1 h-6 bg-brand rounded-full inline-block" />
-            <h3 className="text-lg sm:text-xl font-extrabold text-navy">
+            <h3 className="font-display text-lg sm:text-xl font-bold leading-snug text-navy">
               Popular Food Reels
             </h3>
           </div>
@@ -324,15 +328,15 @@ const LandingPage = () => {
               className="rounded-tl-4xl rounded-br-4xl  bg-[#18183E] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md border border-white/10"
             >
               <div className="max-w-xl">
-                <h4 className="text-xl sm:text-2xl font-extrabold text-white">
+                <h4 className="font-display text-xl sm:text-2xl font-semibold tracking-wide text-white">
                   Are you a Restaurant Owner?
                 </h4>
-                <p className="mt-2 text-xs sm:text-sm text-gray-300 leading-relaxed">
+                <p className="mt-2.5 text-xs sm:text-sm text-gray-300 leading-relaxed">
                   Showcase your food, attract more customers and grow your business with {BRAND.name}.
                 </p>
                 <div className="mt-5">
                   <Link
-                    to="/food-partner/register"
+                    to="/auth?mode=register&role=partner"
                     className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-tl-full rounded-bl-full  bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95"
                   >
                     Partner with Us →

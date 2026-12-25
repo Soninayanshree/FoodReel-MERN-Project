@@ -30,7 +30,7 @@ import {
 import { setAuth } from "../../store/authSlice";
 import { BRAND } from "../../config/brand";
 import { ROLES } from "../../constants/roles.constant";
-import RasaRouteLogo from "../../assets/images/rasaroute-logo.png";
+import Logo from "../../components/common/Logo";
 import Button from "../../components/common/Button";
 
 const ROLE_META = {
@@ -294,11 +294,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
           {/* Top Content */}
           <div className="relative z-10">
             <Link to="/" className="inline-block">
-              <img
-                src={RasaRouteLogo}
-                alt={BRAND.name}
-                className="h-9 w-auto object-contain"
-              />
+              <Logo size="md" />
             </Link>
 
             <h1 className="mt-4 text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-navy">
