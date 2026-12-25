@@ -9,7 +9,7 @@ import {
   LuUtensils
 } from "react-icons/lu";
 import { FaXTwitter } from "react-icons/fa6";
-import RasaRouteLogo from "../assets/images/rasaroute-logo.png";
+import Logo from "./common/Logo";
 
 const Footer = () => {
   return (
@@ -22,18 +22,12 @@ const Footer = () => {
         <Link
           to="/"
           aria-label="RasaRoute Home"
-          className="group inline-flex items-center justify-center
-    rounded-tl-full rounded-br-full  border border-[#E8D8B8]
-    bg-gradient-to-br from-[#FFFDF6] via-[#F8EEDB] to-[#EAD9B8]
-    px-4 py-2
-    shadow-[0_4px_15px_rgba(0,0,0,0.18)]
-    transition-all duration-300
-    hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(0,0,0,0.25)]"
+          className="group inline-flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5"
         >
-          <img
-            src={RasaRouteLogo}
-            alt="RasaRoute"
-            className="h-10 w-auto max-w-[180px] object-contain"
+          <Logo
+            size="sm"
+            variant="badge"
+            className="group-hover:shadow-[0_6px_20px_rgba(0,0,0,0.25)]"
           />
         </Link>
 

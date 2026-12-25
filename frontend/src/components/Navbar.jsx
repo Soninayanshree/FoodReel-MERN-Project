@@ -10,7 +10,7 @@ import {
   usePartnerLogoutMutation,
 } from "../store/apiSlice";
 import { clearAuth } from "../store/authSlice";
-import RasaRouteLogo from "../assets/images/rasaroute-logo.png";
+import Logo from "./common/Logo";
 import LogoutConfirmModal from "./LogoutConfirmModal";
 import { ROLES } from "../constants/roles.constant";
 
@@ -149,11 +149,7 @@ const Navbar = () => {
           className="flex shrink-0 items-center"
           aria-label="RasaRoute Home"
         >
-          <img
-            src={RasaRouteLogo}
-            alt="RasaRoute"
-            className="h-11 w-auto max-w-[170px] object-contain sm:h-12 sm:max-w-[190px]"
-          />
+          <Logo size="lg" />
         </Link>
 
         {/* Desktop Navigation */}
