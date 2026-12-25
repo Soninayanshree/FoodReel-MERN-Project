@@ -48,7 +48,12 @@ const errorMiddleware = (err, req, res, next) => {
         statusCode = 400;
 
         if (err.code === "LIMIT_FILE_SIZE") {
-            message = "Video file size exceeds the allowed limit";
+            const isImageUpload =
+                err.field === "profileImage" ||
+                req.originalUrl?.includes("/auth");
+            message = isImageUpload
+                ? "Image file size exceeds the 5 MB limit"
+                : "Video file size exceeds the 20 MB limit";
         } else if (err.code === "LIMIT_UNEXPECTED_FILE") {
             message = "Unexpected file field";
         } else {

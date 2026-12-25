@@ -10,8 +10,11 @@ import {
 } from "react-icons/lu";
 import { useCreateFoodMutation } from "../../store/apiSlice";
 
-const MAX_FILE_SIZE_MB = 50;
+const MAX_FILE_SIZE_MB = 20;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+const MAX_DURATION_SEC = 30;
+const MAX_SHORTER_SIDE_PX = 1080;
+const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 
 const CreateFood = ({ embedded = false, onSuccess }) => {
   const [foodName, setFoodName] = useState("");
@@ -53,8 +56,8 @@ const CreateFood = ({ embedded = false, onSuccess }) => {
 
   const validateAndSetVideo = (file) => {
     if (!file) return;
-    if (!file.type.startsWith("video/")) {
-      const msg = "Please select a valid video file (MP4, MOV, or WebM).";
+    if (!ALLOWED_VIDEO_TYPES.includes(file.type)) {
+      const msg = "Only MP4, WebM, and MOV videos are allowed.";
       setMessage(msg);
       toast.error(msg);
       return;
@@ -65,8 +68,45 @@ const CreateFood = ({ embedded = false, onSuccess }) => {
       toast.error(msg);
       return;
     }
-    setMessage("");
-    setVideo(file);
+
+    const tempUrl = URL.createObjectURL(file);
+    const probeVideo = document.createElement("video");
+    probeVideo.preload = "metadata";
+
+    probeVideo.onloadedmetadata = () => {
+      URL.revokeObjectURL(tempUrl);
+      const duration = probeVideo.duration;
+      const shorterSide = Math.min(probeVideo.videoWidth, probeVideo.videoHeight);
+
+      if (!Number.isFinite(duration) || duration > MAX_DURATION_SEC) {
+        const msg = `Video duration must be ${MAX_DURATION_SEC} seconds or less.`;
+        setMessage(msg);
+        toast.error(msg);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+
+      if (shorterSide > MAX_SHORTER_SIDE_PX) {
+        const msg = `Video resolution shorter side must be ${MAX_SHORTER_SIDE_PX}px or less.`;
+        setMessage(msg);
+        toast.error(msg);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+
+      setMessage("");
+      setVideo(file);
+    };
+
+    probeVideo.onerror = () => {
+      URL.revokeObjectURL(tempUrl);
+      const msg = "Could not read video metadata. Please choose a valid MP4, WebM, or MOV file.";
+      setMessage(msg);
+      toast.error(msg);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    };
+
+    probeVideo.src = tempUrl;
   };
 
   const handleVideoChange = (e) => {
@@ -277,7 +317,7 @@ const CreateFood = ({ embedded = false, onSuccess }) => {
               </button>
 
               <p className="mt-2.5 text-[11px] font-medium text-muted-text">
-                MP4, MOV, WebM · Maximum {MAX_FILE_SIZE_MB} MB
+                MP4, MOV, WebM · Max {MAX_FILE_SIZE_MB} MB · ≤ {MAX_DURATION_SEC}s · ≤ {MAX_SHORTER_SIDE_PX}p
               </p>
             </div>
           ) : (

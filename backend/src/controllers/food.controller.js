@@ -3,7 +3,7 @@ const likeModel = require("../models/likes.model");
 const saveModel = require("../models/save.model");
 const commentModel = require("../models/comment.model");
 const storageService = require("../services/storage.service");
-const { FOOD_STATUS } = require("../../constants/enums");
+const { FOOD_STATUS, FOOD_PARTNER_STATUS } = require("../../constants/enums");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const {
@@ -78,6 +78,20 @@ const createFood = asyncHandler(async (req, res) => {
       message: "Food item already created",
       food: existingFood,
     });
+  }
+
+  if (req.foodPartner.isActive === false) {
+    throw new ApiError(403, "Your account is deactivated. You cannot upload reels.");
+  }
+
+  if (
+    req.foodPartner.status &&
+    req.foodPartner.status !== FOOD_PARTNER_STATUS.APPROVED
+  ) {
+    throw new ApiError(
+      403,
+      "Your food partner account must be approved before uploading reels."
+    );
   }
   // Upload file to storage service
   const fileUploadResult = await storageService.uploadFile(
