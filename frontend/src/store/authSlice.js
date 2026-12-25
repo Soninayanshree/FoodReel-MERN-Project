@@ -19,7 +19,10 @@ const loadStoredAuth = () => {
   }
 };
 
-const initialState = loadStoredAuth();
+const initialState = {
+  ...loadStoredAuth(),
+  deactivatedRedirectTo: null,
+};
 
 const authSlice = createSlice({
   name: "auth",
@@ -46,8 +49,19 @@ const authSlice = createSlice({
         // ignore storage errors
       }
     },
+    setAccountDeactivated: (state, action) => {
+      state.deactivatedRedirectTo = action.payload || "/user/login";
+    },
+    clearAccountDeactivated: (state) => {
+      state.deactivatedRedirectTo = null;
+    },
   },
 });
 
-export const { setAuth, clearAuth } = authSlice.actions;
+export const {
+  setAuth,
+  clearAuth,
+  setAccountDeactivated,
+  clearAccountDeactivated,
+} = authSlice.actions;
 export default authSlice.reducer;
