@@ -151,6 +151,13 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
     e.preventDefault();
     setError("");
 
+    if (isRegister && isPartner && !/^[6-9]\d{9}$/.test(contact.trim())) {
+      const msg = "Enter a valid 10-digit Indian mobile number starting with 6-9.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+
     try {
       if (!isRegister && !isPartner) {
         const res = await userLogin({
@@ -632,10 +639,14 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                       id="auth-contact"
                       name="phone"
                       type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
                       value={contact}
-                      onChange={(e) => setContact(e.target.value)}
+                      onChange={(e) =>
+                        setContact(e.target.value.replace(/\D/g, "").slice(0, 10))
+                      }
                       required
-                      placeholder="Contact Number"
+                      placeholder="10-digit mobile number"
                       className="w-full pl-9 pr-24 py-2 rounded-tl-full rounded-bl-full  border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-text pointer-events-none">

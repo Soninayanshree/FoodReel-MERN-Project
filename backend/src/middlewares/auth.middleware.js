@@ -35,7 +35,17 @@ const createRoleAuthMiddleware = ({
         }
 
         if (account.isActive === false) {
-            throw new ApiError(403, "Account is deactivated");
+            res.clearCookie("token", {
+                httpOnly: true,
+                secure: env.NODE_ENV === "production",
+                sameSite: "lax",
+            });
+            throw new ApiError(
+                403,
+                "Account is deactivated",
+                null,
+                "ACCOUNT_DEACTIVATED"
+            );
         }
 
         req[reqKey] = account;

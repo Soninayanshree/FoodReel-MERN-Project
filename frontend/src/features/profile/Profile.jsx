@@ -35,7 +35,7 @@ const ROLE_FIELDS = {
   ],
   partner: [
     { name: "name", label: "Business Name", placeholder: "Enter business name", minLength: 2, maxLength: 80 },
-    { name: "contact", label: "Contact Number", placeholder: "Enter contact number", minLength: 5, maxLength: 20 },
+    { name: "contact", label: "Contact Number", placeholder: "10-digit mobile number", minLength: 10, maxLength: 10, inputMode: "numeric", numericOnly: true },
     { name: "address", label: "Business Address", placeholder: "Enter business address", minLength: 3, maxLength: 200, colSpan: "sm:col-span-2" },
   ],
 };
@@ -132,7 +132,11 @@ const Profile = () => {
     if (isUpdating) return;
 
     for (const f of editFields) {
-      if ((formValues[f.name] || "").trim().length < f.minLength) {
+      const trimmedVal = (formValues[f.name] || "").trim();
+      if (f.name === "contact" && !/^[6-9]\d{9}$/.test(trimmedVal)) {
+        return toast.error("Enter a valid 10-digit Indian mobile number starting with 6-9.");
+      }
+      if (trimmedVal.length < f.minLength) {
         return toast.error(`${f.label} must be at least ${f.minLength} characters.`);
       }
     }
@@ -268,9 +272,15 @@ const Profile = () => {
                       <label htmlFor={`edit-${field.name}`} className="block mb-1 text-xs font-bold text-navy">{field.label}</label>
                       <input
                         id={`edit-${field.name}`}
-                        type="text"
+                        type={field.numericOnly ? "tel" : "text"}
+                        inputMode={field.inputMode}
                         value={formValues[field.name] ?? ""}
-                        onChange={(e) => setFormValues((prev) => ({ ...prev, [field.name]: e.target.value }))}
+                        onChange={(e) => {
+                          const nextVal = field.numericOnly
+                            ? e.target.value.replace(/\D/g, "").slice(0, field.maxLength)
+                            : e.target.value;
+                          setFormValues((prev) => ({ ...prev, [field.name]: nextVal }));
+                        }}
                         placeholder={field.placeholder}
                         required
                         minLength={field.minLength}

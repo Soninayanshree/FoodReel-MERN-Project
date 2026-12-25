@@ -1,7 +1,8 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { toast } from "sonner";
 import { API_BASE_URL, API_ENDPOINTS } from "../constants/api.constant";
-import { clearAuth } from "./authSlice";
+import { ROLES } from "../constants/roles.constant";
+import { clearAuth, setAccountDeactivated } from "./authSlice";
 
 const AUTH_EXEMPT_PATHS = new Set([
   API_ENDPOINTS.AUTH.USER_LOGIN,
@@ -33,6 +34,29 @@ const baseQueryWithAuth = async (args, api, extraOptions) => {
       api.dispatch(clearAuth());
       api.dispatch(apiSlice.util.resetApiState());
       toast.error(errorMessage, { id: "auth-session-expired" });
+    }
+  }
+
+  if (
+    result?.error?.status === 403 &&
+    result?.error?.data?.code === "ACCOUNT_DEACTIVATED"
+  ) {
+    const authState = api.getState()?.auth;
+    const prevRole = authState?.role;
+    const alreadyOpen = Boolean(authState?.deactivatedRedirectTo);
+    const redirectTo =
+      prevRole === ROLES.ADMIN
+        ? "/admin/login"
+        : prevRole === ROLES.FOOD_PARTNER
+          ? "/food-partner/login"
+          : "/user/login";
+
+    if (prevRole) {
+      api.dispatch(clearAuth());
+      api.dispatch(apiSlice.util.resetApiState());
+    }
+    if (!alreadyOpen) {
+      api.dispatch(setAccountDeactivated(redirectTo));
     }
   }
 
