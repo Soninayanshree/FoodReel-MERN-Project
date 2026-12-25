@@ -99,16 +99,26 @@ const createFood = asyncHandler(async (req, res) => {
     uuid()
   );
 
-  // Create a new food item in the database
-  const foodItem = await foodModel.create({
-    name: req.body.name,
-    description: req.body.description,
-    video: fileUploadResult.url,
-    videoFileId: fileUploadResult.fileId || "",
-    status: req.body.status || FOOD_STATUS.PUBLISHED,
-    foodPartner: req.foodPartner._id,
-    idempotencyKey,
-  });
+  // Create a new food item in the database; clean up newly uploaded file if DB save fails
+  let foodItem;
+  try {
+    foodItem = await foodModel.create({
+      name: req.body.name,
+      description: req.body.description,
+      video: fileUploadResult.url,
+      videoFileId: fileUploadResult.fileId || "",
+      status: req.body.status || FOOD_STATUS.PUBLISHED,
+      foodPartner: req.foodPartner._id,
+      idempotencyKey,
+    });
+  } catch (dbError) {
+    if (fileUploadResult?.fileId) {
+      await storageService.deleteFile(fileUploadResult.fileId).catch((cleanupErr) => {
+        console.error("Failed to cleanup uploaded ImageKit file:", cleanupErr.message);
+      });
+    }
+    throw dbError;
+  }
 
   res.status(201).json({
     message: "Food item created successfully",
