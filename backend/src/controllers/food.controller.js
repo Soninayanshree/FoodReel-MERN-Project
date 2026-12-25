@@ -359,17 +359,15 @@ const saveFood = asyncHandler(async (req, res) => {
 //get saved food items
 const getSaveFood = asyncHandler(async (req, res) => {
   const user = req.user;
-  const savedFoods = await saveModel.find({ user: user._id }).populate('food')
-
-  if (!savedFoods || savedFoods.length === 0) {
-    throw new ApiError(404, "No saved foods found");
-  }
+  const savedFoods = await saveModel.find({ user: user._id }).populate("food");
+  const visibleSavedFoods = (savedFoods || []).filter(
+    (item) => item.food && item.food.status !== FOOD_STATUS.DRAFT
+  );
 
   res.status(200).json({
     message: "Saved foods retrieve successfully",
-    savedFoods
-  })
-
+    savedFoods: visibleSavedFoods,
+  });
 });
 
 module.exports = {
