@@ -291,7 +291,7 @@ const Home = () => {
 
   return (
     <>
-      <div className="h-[100dvh] lg:h-[calc(100dvh-72px)] w-full bg-cream overflow-hidden flex flex-col">
+      <div className="relative h-full lg:h-[calc(100dvh-72px)] w-full bg-cream overflow-hidden flex flex-col">
         <div className="w-full max-w-7xl mx-auto flex-1 min-h-0 lg:px-6 lg:grid lg:grid-cols-[260px_340px_290px] lg:justify-center lg:gap-7 lg:items-center">
 
           {/* ==============================================================
@@ -412,7 +412,7 @@ const Home = () => {
           ============================================================== */}
           <main
             ref={containerRef}
-            className="h-[100dvh] lg:h-[calc(100dvh-96px)] w-full sm:max-w-[340px] mx-auto overflow-y-scroll snap-y snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            className="h-full lg:h-[calc(100dvh-96px)] w-full sm:max-w-[340px] mx-auto overflow-y-scroll snap-y snap-mandatory overscroll-y-contain [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
           >
             {loading ? (
               <div className="h-full flex flex-col items-center justify-center gap-3 text-navy">
@@ -451,12 +451,12 @@ const Home = () => {
                 )}
               </div>
             ) : (
-              <div className="w-full" role="list">
+              <div className="w-full h-full" role="list">
                 {displayedVideos.map((item) => (
                   <section
                     key={item._id}
                     ref={setSectionRef(item._id)}
-                    className="relative h-[100dvh] lg:h-[calc(100dvh-96px)] snap-start flex justify-center items-center"
+                    className="relative h-full lg:h-[calc(100dvh-96px)] snap-start snap-always flex justify-center items-center"
                     role="listitem"
                   >
                     <div className="relative w-full h-full lg:aspect-[9/16] lg:max-h-full bg-black lg:rounded-2xl overflow-hidden lg:shadow-xl">
@@ -500,7 +500,7 @@ const Home = () => {
                       <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/95 via-black/50 to-transparent pointer-events-none" />
 
                       {/* Right Action Rail (Lucide Icons) */}
-                      <div className="absolute right-3 bottom-28 lg:bottom-24 flex flex-col items-center gap-3 z-10">
+                      <div className="absolute right-3 bottom-[calc(7.25rem+env(safe-area-inset-bottom))] lg:bottom-24 flex flex-col items-center gap-3 z-10">
                         <div className="flex flex-col items-center">
                           <button
                             type="button"
@@ -598,31 +598,6 @@ const Home = () => {
                 ))}
               </div>
             )}
-
-            {/* Mobile & Tablet Fixed Bottom Nav */}
-            <div className="lg:hidden fixed bottom-0 left-1/2 -translate-x-1/2 h-11 w-full sm:max-w-[340px] bg-black/70 backdrop-blur-md flex justify-around items-center z-20">
-              <Link
-                to="/"
-                className="text-white p-1.5 rounded-full transition hover:scale-110"
-                aria-label="Home"
-              >
-                <LuHouse className="w-5 h-5" />
-              </Link>
-              <Link
-                to="/saved"
-                className="text-white p-1.5 rounded-full transition hover:scale-110"
-                aria-label="Saved"
-              >
-                <LuBookmark className="w-5 h-5" />
-              </Link>
-              <Link
-                to="/profile"
-                className="text-white p-1.5 rounded-full transition hover:scale-110"
-                aria-label="Profile"
-              >
-                <LuUser className="w-5 h-5" />
-              </Link>
-            </div>
           </main>
 
           {/* ==============================================================
@@ -788,6 +763,30 @@ const Home = () => {
           </div>
         </div>
       )}
+      {/* Mobile & Tablet Fixed Bottom Nav */}
+      <div className="lg:hidden fixed bottom-0 left-1/2 -translate-x-1/2 min-h-11 pb-[env(safe-area-inset-bottom)] pt-1 w-full sm:max-w-[340px] bg-black/70 backdrop-blur-md flex justify-around items-center z-20">
+        <Link
+          to="/"
+          className="text-white p-1.5 rounded-full transition hover:scale-110"
+          aria-label="Home"
+        >
+          <LuHouse className="w-5 h-5" />
+        </Link>
+        <Link
+          to="/saved"
+          className="text-white p-1.5 rounded-full transition hover:scale-110"
+          aria-label="Saved"
+        >
+          <LuBookmark className="w-5 h-5" />
+        </Link>
+        <Link
+          to="/profile"
+          className="text-white p-1.5 rounded-full transition hover:scale-110"
+          aria-label="Profile"
+        >
+          <LuUser className="w-5 h-5" />
+        </Link>
+      </div>
 
       {/* ==============================================================
           COMMENTS BOTTOM SHEET
@@ -798,7 +797,7 @@ const Home = () => {
           onClick={() => setCommentBox(null)}
         >
           <div
-            className="w-full sm:max-w-[340px] bg-white pt-2.5 pb-3.5 px-4 rounded-t-2xl shadow-2xl border-t border-[var(--color-border)]"
+            className="w-full sm:max-w-[340px] bg-white pt-2.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] px-4 rounded-t-2xl shadow-2xl border-t border-[var(--color-border)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drag handle */}

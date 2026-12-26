@@ -3,6 +3,7 @@ const foodPartnerModel = require('../models/foodpartner.model');
 const foodModel = require('../models/food.model');
 const followModel = require('../models/follow.model');
 const commentModel = require("../models/comment.model");
+const { FOOD_STATUS } = require("../../constants/enums");
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { getPagination } = require('../utils/pagination');
@@ -43,7 +44,10 @@ const getFoodPartnerById = asyncHandler(async (req, res) => {
     }
 
     const [foodItemsByFoodPartner, existingFollow] = await Promise.all([
-        foodModel.find({ foodPartner: foodPartnerId }),
+        foodModel.find({
+            foodPartner: foodPartnerId,
+            status: { $in: [FOOD_STATUS.PUBLISHED, FOOD_STATUS.FEATURED] },
+        }),
         req.user?._id
             ? followModel.exists({ user: req.user._id, foodPartner: foodPartnerId })
             : null,

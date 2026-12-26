@@ -7,12 +7,18 @@ const MainLayout = () => {
   const isReelsPage = location.pathname.startsWith("/reels");
 
   return (
-    <div className="min-h-screen flex flex-col bg-page">
+    <div
+      className={`flex flex-col bg-page ${
+        isReelsPage
+          ? "h-[100dvh] overflow-hidden lg:h-auto lg:min-h-screen lg:overflow-visible"
+          : "min-h-screen"
+      }`}
+    >
       <div className={`sticky top-0 z-50 ${isReelsPage ? "hidden lg:block" : ""}`}>
         <Navbar />
       </div>
 
-      <main className="flex-1">
+      <main className={`flex-1 ${isReelsPage ? "min-h-0 overflow-hidden lg:overflow-visible" : ""}`}>
         <Outlet />
       </main>
 
