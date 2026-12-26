@@ -1,10 +1,12 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "sonner";
 import { ROLES } from "../../constants/roles.constant";
+import SearchBar from "../../components/SearchBar";
 import {
   useGetFoodsQuery,
+  useGetFoodByIdQuery,
   useLikeFoodMutation,
   useSaveFoodMutation,
   useGetCommentsQuery,
@@ -30,13 +32,23 @@ import {
   LuUtensils,
   LuNavigation,
   LuCheck,
+  LuSearch,
 } from "react-icons/lu";
 
 const CATEGORIES = ["All", "Pizza", "Burgers", "Desserts", "Street Food"];
 
 const Home = () => {
   const { role } = useSelector((state) => state.auth);
+  const [searchParams] = useSearchParams();
+  const requestedReelId = searchParams.get("reel");
   const { data: videos = [], isLoading: loading } = useGetFoodsQuery();
+  const isInLoadedFeed = Boolean(
+    requestedReelId && videos.some((v) => v._id === requestedReelId)
+  );
+  const { data: fetchedReel, isError: isRequestedReelError } =
+    useGetFoodByIdQuery(requestedReelId, {
+      skip: !requestedReelId || isInLoadedFeed,
+    });
   const [likeFood] = useLikeFoodMutation();
   const [saveFood] = useSaveFoodMutation();
   const [addComment, { isLoading: isAddingComment }] = useAddCommentMutation();
@@ -48,28 +60,36 @@ const Home = () => {
   const [commentText, setCommentText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeReelId, setActiveReelId] = useState(null);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const { data: currentComments = [], isFetching: isLoadingComments } =
     useGetCommentsQuery(commentBox, {
       skip: !commentBox,
     });
 
+  const allVideos = useMemo(() => {
+    if (fetchedReel && !videos.some((v) => v._id === fetchedReel._id)) {
+      return [fetchedReel, ...videos];
+    }
+    return videos;
+  }, [videos, fetchedReel]);
+
   // Filter existing reels by category keyword when selected
   const displayedVideos = useMemo(() => {
-    if (selectedCategory === "All") return videos;
+    if (selectedCategory === "All") return allVideos;
     const keyword = selectedCategory.toLowerCase().replace(/s$/, "");
-    return videos.filter((v) => {
+    return allVideos.filter((v) => {
       const haystack = `${v.name || ""} ${v.description || ""}`.toLowerCase();
       return haystack.includes(keyword);
     });
-  }, [videos, selectedCategory]);
+  }, [allVideos, selectedCategory]);
 
   // Top 3 trending reels from existing data sorted by likeCount
   const trendingVideos = useMemo(() => {
-    return [...videos]
+    return [...allVideos]
       .sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0))
       .slice(0, 3);
-  }, [videos]);
+  }, [allVideos]);
 
   // Active reel for the right-side Restaurant Details panel
   const activeReel = useMemo(() => {
@@ -158,6 +178,18 @@ const Home = () => {
       }
     }, 50);
   };
+
+  useEffect(() => {
+    if (isRequestedReelError && requestedReelId) {
+      toast.error("Reel not available", { id: "reel-not-available" });
+    }
+  }, [isRequestedReelError, requestedReelId]);
+
+  useEffect(() => {
+    if (requestedReelId && allVideos.some((v) => v._id === requestedReelId)) {
+      scrollToReel(requestedReelId);
+    }
+  }, [requestedReelId, allVideos]);
 
   async function likeVideo(item) {
     try {
@@ -434,8 +466,16 @@ const Home = () => {
                         autoPlay
                       />
 
-                      {/* Top gradient & Mute toggle */}
+                      {/* Top gradient, Mobile Search & Mute toggle */}
                       <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+                      <button
+                        type="button"
+                        onClick={() => setMobileSearchOpen(true)}
+                        aria-label="Search reels"
+                        className="lg:hidden absolute top-3.5 left-3.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-md text-white transition cursor-pointer"
+                      >
+                        <LuSearch className="w-4 h-4" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => setMuted((prev) => !prev)}
@@ -706,6 +746,32 @@ const Home = () => {
           </aside>
         </div>
       </div>
+
+      {/* Mobile Search Overlay on /reels */}
+      {mobileSearchOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs p-4 pt-6 flex flex-col items-center"
+          onClick={() => setMobileSearchOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-cream-light rounded-2xl p-3.5 shadow-2xl border border-[#E8DFCE]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="text-xs font-extrabold text-navy">Search Reels</span>
+              <button
+                type="button"
+                onClick={() => setMobileSearchOpen(false)}
+                aria-label="Close search"
+                className="p-1 rounded-full text-navy/70 hover:bg-white cursor-pointer"
+              >
+                <LuX className="w-4 h-4" />
+              </button>
+            </div>
+            <SearchBar mobile onSelectReel={() => setMobileSearchOpen(false)} />
+          </div>
+        </div>
+      )}
 
       {/* ==============================================================
           COMMENTS BOTTOM SHEET

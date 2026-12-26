@@ -158,6 +158,20 @@ export const apiSlice = createApi({
       transformResponse: (response) => response.foodItems || response || [],
       providesTags: ["Food"],
     }),
+    searchFoods: builder.query({
+      query: ({ q = "", page = 1, limit = 6 } = {}) => {
+        const params = new URLSearchParams();
+        params.set("page", String(page));
+        params.set("limit", String(limit));
+        if (q.trim()) params.set("q", q.trim());
+        return `${API_ENDPOINTS.FOOD.GET_ALL}?${params.toString()}`;
+      },
+      transformResponse: (response) => ({
+        foodItems: response.foodItems || [],
+        pagination: response.pagination || null,
+      }),
+      providesTags: ["Food"],
+    }),
     getMyReels: builder.query({
       query: ({ page = 1, limit = 8, q = "", status = "" } = {}) => {
         const params = new URLSearchParams();
@@ -453,6 +467,7 @@ export const {
   useGetCurrentFoodPartnerQuery,
   useUpdateCurrentFoodPartnerMutation,
   useGetFoodsQuery,
+  useSearchFoodsQuery,
   useGetMyReelsQuery,
   useGetFoodByIdQuery,
   useCreateFoodMutation,

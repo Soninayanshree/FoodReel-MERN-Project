@@ -1,4 +1,5 @@
 const foodModel = require("../models/food.model");
+const foodPartnerModel = require("../models/foodpartner.model");
 const likeModel = require("../models/likes.model");
 const saveModel = require("../models/save.model");
 const commentModel = require("../models/comment.model");
@@ -24,7 +25,16 @@ const fetchPaginatedFoods = async (filter, query) => {
   const searchTerm = (query.q || query.search || "").trim();
   if (searchTerm) {
     const regex = new RegExp(escapeRegex(searchTerm), "i");
-    const searchOr = [{ name: regex }, { description: regex }];
+    const matchingPartnerIds = await foodPartnerModel
+      .find({ name: regex })
+      .distinct("_id");
+    const searchOr = [
+      { name: regex },
+      { description: regex },
+      ...(matchingPartnerIds.length > 0
+        ? [{ foodPartner: { $in: matchingPartnerIds } }]
+        : []),
+    ];
     if (queryFilter.$or) {
       queryFilter.$and = [{ $or: queryFilter.$or }, { $or: searchOr }];
       delete queryFilter.$or;
