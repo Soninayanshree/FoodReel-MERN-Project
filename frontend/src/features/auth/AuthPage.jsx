@@ -687,6 +687,8 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
                         required
+                        minLength={5}
+                        maxLength={150}
                         placeholder="Restaurant Address"
                         className="w-full pl-9 pr-24 py-2 rounded-tl-full rounded-bl-full  border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
                       />
