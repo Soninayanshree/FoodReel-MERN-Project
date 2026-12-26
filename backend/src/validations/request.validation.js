@@ -182,18 +182,11 @@ const updateFoodPartnerProfileSchema = z.object({
         .max(80, "Name must be under 80 characters")
         .optional(),
       businessName: businessNameSchema.optional(),
-      contact: z
-        .string()
-        .trim()
-        .min(5, "Contact number must be at least 5 characters")
-        .max(20, "Contact number must be under 20 characters")
-        .optional(),
       contact: indianMobileSchema.optional(),
       address: z
         .string()
         .trim()
-        .min(3, "Address must be at least 3 characters")
-        .max(200, "Address must be under 200 characters")
+        .max(150, "Address must be under 150 characters")
         .optional(),
     })
     .strict(),

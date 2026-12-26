@@ -230,7 +230,9 @@ const FoodPartnerPublicProfile = () => {
                   {profile.address && (
                     <Button
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        `${profile.businessName || profile.name} ${profile.address}`
+                        profile.address.includes("(Demo)")
+                          ? profile.address.replace(/\(Demo\)/g, "").trim()
+                          : `${profile.businessName || profile.name} ${profile.address}`
                       )}`}
                       target="_blank"
                       rel="noreferrer"

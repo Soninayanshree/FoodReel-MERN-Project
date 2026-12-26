@@ -37,7 +37,7 @@ const ROLE_FIELDS = {
     { name: "name", label: "Owner Name", placeholder: "Enter owner name", minLength: 2, maxLength: 80 },
     { name: "businessName", label: "Restaurant / Cafe Name", placeholder: "Enter restaurant or cafe name", minLength: 2, maxLength: 60, optionalIfEmpty: true },
     { name: "contact", label: "Contact Number", placeholder: "10-digit mobile number", minLength: 10, maxLength: 10, inputMode: "numeric", numericOnly: true },
-    { name: "address", label: "Business Address", placeholder: "Enter business address", minLength: 3, maxLength: 200, colSpan: "sm:col-span-2" },
+    { name: "address", label: "Business Address", placeholder: "Enter business address", minLength: 0, maxLength: 150, optionalIfEmpty: true, allowEmptySubmit: true, colSpan: "sm:col-span-2" },
   ],
 };
 
@@ -152,7 +152,7 @@ const Profile = () => {
       const formData = new FormData();
       editFields.forEach((f) => {
         const val = (formValues[f.name] || "").trim();
-        if (f.optionalIfEmpty && !val) return;
+        if (f.optionalIfEmpty && !val && !f.allowEmptySubmit) return;
         formData.append(f.name, val);
       });
       if (imageFile) formData.append("profileImage", imageFile);

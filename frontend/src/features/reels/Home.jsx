@@ -316,8 +316,8 @@ const Home = () => {
                   </p>
                 </div>
 
-                {/* Categories */}
-                <div>
+                {/* TODO: enable when category filter is implemented */}
+                {/* <div>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs font-extrabold text-navy">
                       Categories
@@ -348,7 +348,7 @@ const Home = () => {
                       );
                     })}
                   </div>
-                </div>
+                </div> */}
 
                 {/* Trending Reels with Video Thumbnails */}
                 {trendingVideos.length > 0 && (
@@ -629,14 +629,10 @@ const Home = () => {
                         Partner
                       </span>
                     </div>
-                    {partnerProfile?.address ? (
+                    {partnerProfile?.address && (
                       <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-text truncate">
                         <LuMapPin className="w-3 h-3 text-brand-deep shrink-0" />
                         <span className="truncate">{partnerProfile.address}</span>
-                      </p>
-                    ) : (
-                      <p className="mt-0.5 text-[11px] text-muted-text">
-                        Local Food Kitchen
                       </p>
                     )}
                   </div>
@@ -717,7 +713,9 @@ const Home = () => {
                   {partnerProfile?.address && (
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        `${partnerProfile.businessName || partnerProfile.name} ${partnerProfile.address}`
+                        partnerProfile.address.includes("(Demo)")
+                          ? partnerProfile.address.replace(/\(Demo\)/g, "").trim()
+                          : `${partnerProfile.businessName || partnerProfile.name} ${partnerProfile.address}`
                       )}`}
                       target="_blank"
                       rel="noreferrer"
