@@ -364,10 +364,10 @@ const ContactUs = () => {
               </p>
 
               <ul className="mt-4 space-y-2 text-xs font-semibold text-gray-200">
-                <li className="flex items-center gap-2">
+                {/* <li className="flex items-center gap-2">
                   <LuCheck className="w-4 h-4 text-brand shrink-0" />
                   <span>0% commission &amp; no middleman</span>
-                </li>
+                </li> */}
                 <li className="flex items-center gap-2">
                   <LuCheck className="w-4 h-4 text-brand shrink-0" />
                   <span>Dedicated partner studio to manage reels</span>

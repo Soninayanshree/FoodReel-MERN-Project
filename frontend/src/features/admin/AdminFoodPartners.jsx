@@ -180,7 +180,8 @@ const AdminFoodPartners = () => {
               const effectiveStatus = partner.status || "approved";
               const isAccountActive = partner.isActive !== false;
               const isBusy = busyPartnerId === partner._id;
-              const initial = partner.name?.charAt(0)?.toUpperCase() || "P";
+              const displayBusinessName = partner.businessName || partner.name;
+              const initial = displayBusinessName?.charAt(0)?.toUpperCase() || "P";
 
               return (
                 <div
@@ -192,7 +193,7 @@ const AdminFoodPartners = () => {
                       {partner.profileImage ? (
                         <img
                           src={partner.profileImage}
-                          alt={partner.name}
+                          alt={displayBusinessName}
                           className="h-full w-full object-cover"
                         />
                       ) : (
@@ -202,9 +203,17 @@ const AdminFoodPartners = () => {
 
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-sm sm:text-base font-extrabold text-navy truncate">
-                          {partner.name}
+                        <h2
+                          className="text-sm sm:text-base font-extrabold text-navy truncate"
+                          title="Business Name"
+                        >
+                          {displayBusinessName}
                         </h2>
+                        {partner.businessName && partner.name && partner.businessName !== partner.name && (
+                          <span className="text-xs font-medium text-muted-text">
+                            ({partner.name})
+                          </span>
+                        )}
                         <span
                           className={`px-2 py-0.5 rounded-full text-[11px] font-bold capitalize border ${
                             APPROVAL_BADGE_STYLES[effectiveStatus] ||

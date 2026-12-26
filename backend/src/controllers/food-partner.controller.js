@@ -58,6 +58,7 @@ const getFoodPartnerById = asyncHandler(async (req, res) => {
         foodPartner: {
             _id: foodPartner._id,
             name: foodPartner.name,
+            businessName: foodPartner.businessName || "",
             email: foodPartner.email,
             contact: foodPartner.contact,
             address: foodPartner.address,

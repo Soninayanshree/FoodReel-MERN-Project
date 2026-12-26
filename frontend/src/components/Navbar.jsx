@@ -12,6 +12,7 @@ import {
 import { clearAuth } from "../store/authSlice";
 import Logo from "./common/Logo";
 import LogoutConfirmModal from "./LogoutConfirmModal";
+import SearchBar from "./SearchBar";
 import { ROLES } from "../constants/roles.constant";
 
 const Navbar = () => {
@@ -198,9 +199,9 @@ const Navbar = () => {
 
 
         {/* Desktop Search */}
-        {/* <div className="hidden min-w-0 flex-1 justify-center px-2 lg:flex">
+        <div className="hidden min-w-0 flex-1 justify-center px-2 lg:flex">
           <SearchBar />
-        </div> */}
+        </div>
 
         {/* Desktop Authentication / Profile Dropdown */}
         <div className="hidden shrink-0 items-center lg:flex" ref={profileRef}>
@@ -346,7 +347,7 @@ const Navbar = () => {
           <div className="mx-auto flex max-w-7xl flex-col gap-4">
 
             {/* Mobile Search */}
-            {/* <SearchBar mobile /> */}
+            <SearchBar mobile onSelectReel={closeMobileMenu} />
 
 
             {/* Navigation Links */}

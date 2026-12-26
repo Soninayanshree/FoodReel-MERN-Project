@@ -7,6 +7,11 @@ const foodPartnerSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
+  businessName: {
+    type: String,
+    trim: true,
+    default: "",
+  },
   email: {
     type: String,
     required: true,

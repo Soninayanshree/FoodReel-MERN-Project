@@ -123,7 +123,7 @@ const LandingPage = () => {
             </h1>
 
             <p className="mt-5 font-sans text-base sm:text-lg text-muted-text max-w-lg leading-[1.65] font-medium">
-              Watch real dish reels from local kitchens, discover new favourites and visit the store you love.
+              Discover local dishes through short food reels. Run a restaurant or cafe? Share your reels and reach new food lovers.
             </p>
 
             <div className="mt-8 font-sans flex flex-wrap items-center gap-4">
@@ -148,7 +148,7 @@ const LandingPage = () => {
             </div>
 
             <div className="mt-8 pt-6 border-t border-[var(--color-border)] flex flex-wrap gap-x-6 gap-y-2.5 text-xs sm:text-sm font-semibold text-navy/80">
-              {["0% Commission", "Real Kitchen Reels", "Direct Restaurant Visit"].map((point) => (
+              {["Real Kitchen Reels", "Direct Restaurant Visit"].map((point) => (
                 <span key={point} className="inline-flex items-center gap-1.5">
                   <LuCheck className="w-4 h-4 text-brand-deep" />
                   {point}
