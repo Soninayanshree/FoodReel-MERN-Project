@@ -92,6 +92,15 @@
     max-width: 100%;
     display: block;
   }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Bree Serif', 'Hind', serif;
+    font-synthesis-weight: none;
+    letter-spacing: 0.01em;
+  }
 }
 
 

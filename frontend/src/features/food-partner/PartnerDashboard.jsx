@@ -84,7 +84,12 @@ const PartnerDashboard = () => {
   };
 
   const partnerName =
-    partnerProfile?.name || user?.name || user?.fullName || "Food Partner";
+    partnerProfile?.businessName ||
+    partnerProfile?.name ||
+    user?.businessName ||
+    user?.name ||
+    user?.fullName ||
+    "Food Partner";
   const partnerInitial = partnerName.charAt(0).toUpperCase() || "P";
   const partnerAvatar = partnerProfile?.profileImage || user?.profileImage || "";
   const recentComments = (dashboardData?.recentComments || []).slice(0, 5);

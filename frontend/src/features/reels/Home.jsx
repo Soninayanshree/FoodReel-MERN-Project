@@ -1,10 +1,12 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "sonner";
 import { ROLES } from "../../constants/roles.constant";
+import SearchBar from "../../components/SearchBar";
 import {
   useGetFoodsQuery,
+  useGetFoodByIdQuery,
   useLikeFoodMutation,
   useSaveFoodMutation,
   useGetCommentsQuery,
@@ -30,13 +32,23 @@ import {
   LuUtensils,
   LuNavigation,
   LuCheck,
+  LuSearch,
 } from "react-icons/lu";
 
 const CATEGORIES = ["All", "Pizza", "Burgers", "Desserts", "Street Food"];
 
 const Home = () => {
   const { role } = useSelector((state) => state.auth);
+  const [searchParams] = useSearchParams();
+  const requestedReelId = searchParams.get("reel");
   const { data: videos = [], isLoading: loading } = useGetFoodsQuery();
+  const isInLoadedFeed = Boolean(
+    requestedReelId && videos.some((v) => v._id === requestedReelId)
+  );
+  const { data: fetchedReel, isError: isRequestedReelError } =
+    useGetFoodByIdQuery(requestedReelId, {
+      skip: !requestedReelId || isInLoadedFeed,
+    });
   const [likeFood] = useLikeFoodMutation();
   const [saveFood] = useSaveFoodMutation();
   const [addComment, { isLoading: isAddingComment }] = useAddCommentMutation();
@@ -48,28 +60,36 @@ const Home = () => {
   const [commentText, setCommentText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeReelId, setActiveReelId] = useState(null);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const { data: currentComments = [], isFetching: isLoadingComments } =
     useGetCommentsQuery(commentBox, {
       skip: !commentBox,
     });
 
+  const allVideos = useMemo(() => {
+    if (fetchedReel && !videos.some((v) => v._id === fetchedReel._id)) {
+      return [fetchedReel, ...videos];
+    }
+    return videos;
+  }, [videos, fetchedReel]);
+
   // Filter existing reels by category keyword when selected
   const displayedVideos = useMemo(() => {
-    if (selectedCategory === "All") return videos;
+    if (selectedCategory === "All") return allVideos;
     const keyword = selectedCategory.toLowerCase().replace(/s$/, "");
-    return videos.filter((v) => {
+    return allVideos.filter((v) => {
       const haystack = `${v.name || ""} ${v.description || ""}`.toLowerCase();
       return haystack.includes(keyword);
     });
-  }, [videos, selectedCategory]);
+  }, [allVideos, selectedCategory]);
 
   // Top 3 trending reels from existing data sorted by likeCount
   const trendingVideos = useMemo(() => {
-    return [...videos]
+    return [...allVideos]
       .sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0))
       .slice(0, 3);
-  }, [videos]);
+  }, [allVideos]);
 
   // Active reel for the right-side Restaurant Details panel
   const activeReel = useMemo(() => {
@@ -79,7 +99,8 @@ const Home = () => {
     );
   }, [displayedVideos, activeReelId]);
 
-  const activePartnerId = activeReel?.foodPartner;
+  const getPartnerId = (fp) => fp?._id || fp;
+  const activePartnerId = getPartnerId(activeReel?.foodPartner);
 
   // Fetch partner details for right panel (endpoint requires Food Lover auth)
   const { data: partnerProfile } = useGetPartnerProfileQuery(activePartnerId, {
@@ -159,6 +180,18 @@ const Home = () => {
     }, 50);
   };
 
+  useEffect(() => {
+    if (isRequestedReelError && requestedReelId) {
+      toast.error("Reel not available", { id: "reel-not-available" });
+    }
+  }, [isRequestedReelError, requestedReelId]);
+
+  useEffect(() => {
+    if (requestedReelId && allVideos.some((v) => v._id === requestedReelId)) {
+      scrollToReel(requestedReelId);
+    }
+  }, [requestedReelId, allVideos]);
+
   async function likeVideo(item) {
     try {
       const response = await likeFood(item._id).unwrap();
@@ -228,12 +261,18 @@ const Home = () => {
   };
 
   const partnerInitial =
-    partnerProfile?.name?.charAt(0)?.toUpperCase() ||
-    activeReel?.name?.charAt(0)?.toUpperCase() ||
-    "R";
+    (
+      partnerProfile?.businessName ||
+      partnerProfile?.name ||
+      activeReel?.foodPartner?.businessName ||
+      activeReel?.foodPartner?.name ||
+      activeReel?.name
+    )
+      ?.charAt(0)
+      ?.toUpperCase() || "R";
 
   const handleShare = async (item) => {
-    const shareUrl = `${window.location.origin}/food-partner/${item.foodPartner}`;
+    const shareUrl = `${window.location.origin}/food-partner/${getPartnerId(item.foodPartner)}`;
     try {
       if (navigator.share) {
         await navigator.share({
@@ -277,8 +316,8 @@ const Home = () => {
                   </p>
                 </div>
 
-                {/* Categories */}
-                <div>
+                {/* TODO: enable when category filter is implemented */}
+                {/* <div>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs font-extrabold text-navy">
                       Categories
@@ -309,7 +348,7 @@ const Home = () => {
                       );
                     })}
                   </div>
-                </div>
+                </div> */}
 
                 {/* Trending Reels with Video Thumbnails */}
                 {trendingVideos.length > 0 && (
@@ -434,8 +473,16 @@ const Home = () => {
                         autoPlay
                       />
 
-                      {/* Top gradient & Mute toggle */}
+                      {/* Top gradient, Mobile Search & Mute toggle */}
                       <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+                      <button
+                        type="button"
+                        onClick={() => setMobileSearchOpen(true)}
+                        aria-label="Search reels"
+                        className="lg:hidden absolute top-3.5 left-3.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-md text-white transition cursor-pointer"
+                      >
+                        <LuSearch className="w-4 h-4" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => setMuted((prev) => !prev)}
@@ -522,7 +569,12 @@ const Home = () => {
                       </div>
 
                       {/* Bottom Info Overlay & Visit Store CTA */}
-                      <div className="absolute bottom-[calc(3.75rem+env(safe-area-inset-bottom))] lg:bottom-5 left-0 right-16 px-4 z-10 text-white">
+                      <div className="absolute bottom-14 lg:bottom-5 left-0 right-16 px-4 z-10 text-white">
+                        {(item.foodPartner?.businessName || item.foodPartner?.name) && (
+                          <p className="text-[11px] font-bold text-white/90 drop-shadow mb-0.5 truncate">
+                            {item.foodPartner.businessName || item.foodPartner.name}
+                          </p>
+                        )}
                         {item.name && (
                           <h2 className="text-base sm:text-lg font-extrabold tracking-tight leading-snug drop-shadow-md mb-1">
                             {item.name}
@@ -535,7 +587,7 @@ const Home = () => {
                         )}
                         <Link
                           className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-tl-full rounded-bl-full font-bold text-xs shadow-lg transition active:scale-95"
-                          to={"/food-partner/" + item.foodPartner}
+                          to={"/food-partner/" + getPartnerId(item.foodPartner)}
                         >
                           <LuStore className="w-3.5 h-3.5" />
                           <span>Visit Store</span>
@@ -566,21 +618,21 @@ const Home = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <h3 className="text-base font-extrabold text-navy truncate">
-                        {partnerProfile?.name || activeReel.name}
+                        {partnerProfile?.businessName ||
+                          partnerProfile?.name ||
+                          activeReel?.foodPartner?.businessName ||
+                          activeReel?.foodPartner?.name ||
+                          activeReel.name}
                       </h3>
                       <span className="inline-flex items-center gap-0.5 shrink-0 px-2 py-0.5 rounded-full bg-cream text-brand-deep text-[10px] font-bold">
                         <LuCheck className="w-2.5 h-2.5" />
                         Partner
                       </span>
                     </div>
-                    {partnerProfile?.address ? (
+                    {partnerProfile?.address && (
                       <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-text truncate">
                         <LuMapPin className="w-3 h-3 text-brand-deep shrink-0" />
                         <span className="truncate">{partnerProfile.address}</span>
-                      </p>
-                    ) : (
-                      <p className="mt-0.5 text-[11px] text-muted-text">
-                        Local Food Kitchen
                       </p>
                     )}
                   </div>
@@ -651,7 +703,7 @@ const Home = () => {
                 {/* Primary Store Actions */}
                 <div className="space-y-2">
                   <Link
-                    to={"/food-partner/" + activeReel.foodPartner}
+                    to={"/food-partner/" + getPartnerId(activeReel.foodPartner)}
                     className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-sm transition"
                   >
                     <LuStore className="w-3.5 h-3.5" />
@@ -661,7 +713,9 @@ const Home = () => {
                   {partnerProfile?.address && (
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        `${partnerProfile.name} ${partnerProfile.address}`
+                        partnerProfile.address.includes("(Demo)")
+                          ? partnerProfile.address.replace(/\(Demo\)/g, "").trim()
+                          : `${partnerProfile.businessName || partnerProfile.name} ${partnerProfile.address}`
                       )}`}
                       target="_blank"
                       rel="noreferrer"
@@ -682,6 +736,31 @@ const Home = () => {
         </div>
       </div>
 
+      {/* Mobile Search Overlay on /reels */}
+      {mobileSearchOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs p-4 pt-6 flex flex-col items-center"
+          onClick={() => setMobileSearchOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-cream-light rounded-2xl p-3.5 shadow-2xl border border-[#E8DFCE]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="text-xs font-extrabold text-navy">Search Reels</span>
+              <button
+                type="button"
+                onClick={() => setMobileSearchOpen(false)}
+                aria-label="Close search"
+                className="p-1 rounded-full text-navy/70 hover:bg-white cursor-pointer"
+              >
+                <LuX className="w-4 h-4" />
+              </button>
+            </div>
+            <SearchBar mobile onSelectReel={() => setMobileSearchOpen(false)} />
+          </div>
+        </div>
+      )}
       {/* Mobile & Tablet Fixed Bottom Nav */}
       <div className="lg:hidden fixed bottom-0 left-1/2 -translate-x-1/2 min-h-11 pb-[env(safe-area-inset-bottom)] pt-1 w-full sm:max-w-[340px] bg-black/70 backdrop-blur-md flex justify-around items-center z-20">
         <Link

@@ -175,7 +175,7 @@ const Saved = () => {
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--color-border)]">
                       <Link
-                        to={`/food-partner/${food.foodPartner}`}
+                        to={`/food-partner/${food.foodPartner?._id || food.foodPartner}`}
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white font-bold text-xs transition"
                       >
                         <LuStore className="w-3.5 h-3.5" />
