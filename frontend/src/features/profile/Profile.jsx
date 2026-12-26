@@ -34,7 +34,8 @@ const ROLE_FIELDS = {
     { name: "fullName", label: "Full Name", placeholder: "Enter your full name", minLength: 2, maxLength: 80, colSpan: "sm:col-span-2" },
   ],
   partner: [
-    { name: "name", label: "Business Name", placeholder: "Enter business name", minLength: 2, maxLength: 80 },
+    { name: "name", label: "Owner Name", placeholder: "Enter owner name", minLength: 2, maxLength: 80 },
+    { name: "businessName", label: "Restaurant / Cafe Name", placeholder: "Enter restaurant or cafe name", minLength: 2, maxLength: 60, optionalIfEmpty: true },
     { name: "contact", label: "Contact Number", placeholder: "Enter contact number", minLength: 5, maxLength: 20 },
     { name: "address", label: "Business Address", placeholder: "Enter business address", minLength: 3, maxLength: 200, colSpan: "sm:col-span-2" },
   ],
@@ -102,7 +103,9 @@ const Profile = () => {
   const [imageFile, setImageFile] = useState(null);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
-  const displayName = isPartner ? profile?.name : profile?.fullName;
+  const displayName = isPartner
+    ? profile?.businessName || profile?.name
+    : profile?.fullName;
   const initial = displayName?.charAt(0)?.toUpperCase() || "R";
   const isUnauthorized = !role || error?.status === 401;
   const isUpdating = isUpdatingUser || isUpdatingPartner;
@@ -132,14 +135,23 @@ const Profile = () => {
     if (isUpdating) return;
 
     for (const f of editFields) {
-      if ((formValues[f.name] || "").trim().length < f.minLength) {
+      const trimmedVal = (formValues[f.name] || "").trim();
+      if (f.optionalIfEmpty && !trimmedVal) continue;
+      if (trimmedVal.length < f.minLength) {
         return toast.error(`${f.label} must be at least ${f.minLength} characters.`);
+      }
+      if (f.maxLength && trimmedVal.length > f.maxLength) {
+        return toast.error(`${f.label} must be under ${f.maxLength} characters.`);
       }
     }
 
     try {
       const formData = new FormData();
-      editFields.forEach((f) => formData.append(f.name, (formValues[f.name] || "").trim()));
+      editFields.forEach((f) => {
+        const val = (formValues[f.name] || "").trim();
+        if (f.optionalIfEmpty && !val) return;
+        formData.append(f.name, val);
+      });
       if (imageFile) formData.append("profileImage", imageFile);
 
       if (isPartner) {
@@ -193,6 +205,7 @@ const Profile = () => {
         label: "Member Since",
         value: new Date(profile.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
       },
+      isPartner && profile.businessName && { icon: LuStore, label: "Restaurant / Cafe Name", value: profile.businessName },
       isPartner && profile.contact && { icon: LuPhone, label: "Contact Number", value: profile.contact },
       isPartner && profile.address && { icon: LuMapPin, label: "Business Address", value: profile.address, span: "sm:col-span-2" },
     ].filter(Boolean)
@@ -272,7 +285,7 @@ const Profile = () => {
                         value={formValues[field.name] ?? ""}
                         onChange={(e) => setFormValues((prev) => ({ ...prev, [field.name]: e.target.value }))}
                         placeholder={field.placeholder}
-                        required
+                        required={!field.optionalIfEmpty}
                         minLength={field.minLength}
                         maxLength={field.maxLength}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-sm text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"

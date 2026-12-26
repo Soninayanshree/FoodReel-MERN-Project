@@ -132,7 +132,7 @@ const FoodPartnerPublicProfile = () => {
                   {profile.profileImage ? (
                     <img
                       src={profile.profileImage}
-                      alt={profile.name}
+                      alt={profile.businessName || profile.name}
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -145,7 +145,7 @@ const FoodPartnerPublicProfile = () => {
                     <LuStore className="w-4 h-4" /> Food Partner
                   </span>
                   <h1 className="text-xl sm:text-2xl font-extrabold text-navy truncate">
-                    {profile.name}
+                    {profile.businessName || profile.name}
                   </h1>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-muted-text">
                     {profile.address && (
@@ -230,7 +230,7 @@ const FoodPartnerPublicProfile = () => {
                   {profile.address && (
                     <Button
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        `${profile.name} ${profile.address}`
+                        `${profile.businessName || profile.name} ${profile.address}`
                       )}`}
                       target="_blank"
                       rel="noreferrer"

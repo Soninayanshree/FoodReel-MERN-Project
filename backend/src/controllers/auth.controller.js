@@ -112,6 +112,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 
         const foodPartner = await foodPartnerModel.create({
             name: pending.signupData.name,
+            businessName: pending.signupData.businessName || "",
             email,
             contact: pending.signupData.contact,
             address: pending.signupData.address,
@@ -130,6 +131,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
                 contact: foodPartner.contact,
                 address: foodPartner.address,
                 name: foodPartner.name,
+                businessName: foodPartner.businessName || "",
             },
         });
     }
@@ -268,7 +270,7 @@ const logoutUser = asyncHandler(async (req, res) => {
 
 //register food partner function
 const registerFoodPartner = asyncHandler(async (req, res) => {
-    const { name, contact, address, password } = req.body;
+    const { name, businessName, contact, address, password } = req.body;
     const email = req.body.email.trim().toLowerCase();
     const normalizedContact = contact.trim().toLowerCase();
 
@@ -286,6 +288,7 @@ const registerFoodPartner = asyncHandler(async (req, res) => {
         role: "partner",
         signupData: {
             name: name.trim(),
+            businessName: businessName.trim(),
             contact: normalizedContact,
             address: address.trim(),
             password: hashedPassword,
@@ -440,6 +443,7 @@ const getCurrentFoodPartner = asyncHandler(async (req, res) => {
         foodPartner: {
             _id: foodPartner._id,
             name: foodPartner.name,
+            businessName: foodPartner.businessName || "",
             email: foodPartner.email,
             contact: foodPartner.contact,
             address: foodPartner.address,
@@ -449,10 +453,11 @@ const getCurrentFoodPartner = asyncHandler(async (req, res) => {
     });
 });
 
-//update logged-in food partner profile (name, contact, address, profileImage)
+//update logged-in food partner profile (name, businessName, contact, address, profileImage)
 const updateCurrentFoodPartner = asyncHandler(async (req, res) => {
     const updates = {};
     if (req.body.name !== undefined) updates.name = req.body.name;
+    if (req.body.businessName !== undefined) updates.businessName = req.body.businessName;
     if (req.body.contact !== undefined) updates.contact = req.body.contact;
     if (req.body.address !== undefined) updates.address = req.body.address;
 
@@ -483,6 +488,7 @@ const updateCurrentFoodPartner = asyncHandler(async (req, res) => {
         foodPartner: {
             _id: updatedPartner._id,
             name: updatedPartner.name,
+            businessName: updatedPartner.businessName || "",
             email: updatedPartner.email,
             contact: updatedPartner.contact,
             address: updatedPartner.address,

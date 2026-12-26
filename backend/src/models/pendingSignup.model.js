@@ -16,6 +16,7 @@ const pendingSignupSchema = new mongoose.Schema(
         signupData: {
             fullName: { type: String, trim: true },
             name: { type: String, trim: true },
+            businessName: { type: String, trim: true },
             contact: { type: String, lowercase: true, trim: true },
             address: { type: String, trim: true },
             password: { type: String, required: true }, // hashed password only

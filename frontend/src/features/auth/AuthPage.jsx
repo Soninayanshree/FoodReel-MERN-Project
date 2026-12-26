@@ -66,6 +66,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
 
   // Form fields
   const [name, setName] = useState("");
+  const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [contact, setContact] = useState("");
   const [address, setAddress] = useState("");
@@ -151,6 +152,16 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
     e.preventDefault();
     setError("");
 
+    if (isRegister && isPartner) {
+      const trimmedBiz = businessName.trim();
+      if (trimmedBiz.length < 2 || trimmedBiz.length > 60) {
+        const msg = "Restaurant / Cafe Name must be between 2 and 60 characters.";
+        setError(msg);
+        toast.error(msg);
+        return;
+      }
+    }
+
     try {
       if (!isRegister && !isPartner) {
         const res = await userLogin({
@@ -190,6 +201,7 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
         const targetEmail = email.trim().toLowerCase();
         const res = await partnerRegister({
           name: name.trim(),
+          businessName: businessName.trim(),
           email: targetEmail,
           contact: contact.trim(),
           address: address.trim(),
@@ -606,6 +618,24 @@ const AuthPage = ({ initialMode = "login", initialRole = "user" }) => {
                       (Optional)
                     </span>
                   )}
+                </div>
+              )}
+
+              {isRegister && isPartner && (
+                <div className="relative">
+                  <LuStore className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/60 pointer-events-none" />
+                  <input
+                    id="auth-business-name"
+                    name="businessName"
+                    type="text"
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    required
+                    minLength={2}
+                    maxLength={60}
+                    placeholder="Restaurant / Cafe Name"
+                    className="w-full pl-9 pr-4 py-2 rounded-tl-full rounded-bl-full border border-[var(--color-border)] bg-white text-xs sm:text-sm text-navy placeholder:text-muted-text/75 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                  />
                 </div>
               )}
 

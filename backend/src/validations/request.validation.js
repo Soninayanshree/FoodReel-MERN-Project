@@ -2,10 +2,17 @@
 const { z } = require("zod");
 const { FOOD_STATUS, FOOD_PARTNER_STATUS } = require("../../constants/enums");
 
+const businessNameSchema = z
+  .string()
+  .trim()
+  .min(2, "Restaurant / Cafe Name must be at least 2 characters")
+  .max(60, "Restaurant / Cafe Name must be under 60 characters");
+
 // Food Partner registration validation
 const registerFoodPartnerSchema = z.object({
   body: z.object({
     name: z.string().trim().min(1, "Name is required"),
+    businessName: businessNameSchema,
     email: z.string().trim().email("Invalid email address"),
     contact: z
       .string()
@@ -168,9 +175,10 @@ const updateFoodPartnerProfileSchema = z.object({
       name: z
         .string()
         .trim()
-        .min(2, "Restaurant name must be at least 2 characters")
-        .max(80, "Restaurant name must be under 80 characters")
+        .min(2, "Name must be at least 2 characters")
+        .max(80, "Name must be under 80 characters")
         .optional(),
+      businessName: businessNameSchema.optional(),
       contact: z
         .string()
         .trim()

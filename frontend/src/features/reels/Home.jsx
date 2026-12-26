@@ -99,7 +99,8 @@ const Home = () => {
     );
   }, [displayedVideos, activeReelId]);
 
-  const activePartnerId = activeReel?.foodPartner;
+  const getPartnerId = (fp) => fp?._id || fp;
+  const activePartnerId = getPartnerId(activeReel?.foodPartner);
 
   // Fetch partner details for right panel (endpoint requires Food Lover auth)
   const { data: partnerProfile } = useGetPartnerProfileQuery(activePartnerId, {
@@ -260,12 +261,18 @@ const Home = () => {
   };
 
   const partnerInitial =
-    partnerProfile?.name?.charAt(0)?.toUpperCase() ||
-    activeReel?.name?.charAt(0)?.toUpperCase() ||
-    "R";
+    (
+      partnerProfile?.businessName ||
+      partnerProfile?.name ||
+      activeReel?.foodPartner?.businessName ||
+      activeReel?.foodPartner?.name ||
+      activeReel?.name
+    )
+      ?.charAt(0)
+      ?.toUpperCase() || "R";
 
   const handleShare = async (item) => {
-    const shareUrl = `${window.location.origin}/food-partner/${item.foodPartner}`;
+    const shareUrl = `${window.location.origin}/food-partner/${getPartnerId(item.foodPartner)}`;
     try {
       if (navigator.share) {
         await navigator.share({
@@ -563,6 +570,11 @@ const Home = () => {
 
                       {/* Bottom Info Overlay & Visit Store CTA */}
                       <div className="absolute bottom-14 lg:bottom-5 left-0 right-16 px-4 z-10 text-white">
+                        {(item.foodPartner?.businessName || item.foodPartner?.name) && (
+                          <p className="text-[11px] font-bold text-white/90 drop-shadow mb-0.5 truncate">
+                            {item.foodPartner.businessName || item.foodPartner.name}
+                          </p>
+                        )}
                         {item.name && (
                           <h2 className="text-base sm:text-lg font-extrabold tracking-tight leading-snug drop-shadow-md mb-1">
                             {item.name}
@@ -575,7 +587,7 @@ const Home = () => {
                         )}
                         <Link
                           className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-tl-full rounded-bl-full font-bold text-xs shadow-lg transition active:scale-95"
-                          to={"/food-partner/" + item.foodPartner}
+                          to={"/food-partner/" + getPartnerId(item.foodPartner)}
                         >
                           <LuStore className="w-3.5 h-3.5" />
                           <span>Visit Store</span>
@@ -631,7 +643,11 @@ const Home = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <h3 className="text-base font-extrabold text-navy truncate">
-                        {partnerProfile?.name || activeReel.name}
+                        {partnerProfile?.businessName ||
+                          partnerProfile?.name ||
+                          activeReel?.foodPartner?.businessName ||
+                          activeReel?.foodPartner?.name ||
+                          activeReel.name}
                       </h3>
                       <span className="inline-flex items-center gap-0.5 shrink-0 px-2 py-0.5 rounded-full bg-cream text-brand-deep text-[10px] font-bold">
                         <LuCheck className="w-2.5 h-2.5" />
@@ -716,7 +732,7 @@ const Home = () => {
                 {/* Primary Store Actions */}
                 <div className="space-y-2">
                   <Link
-                    to={"/food-partner/" + activeReel.foodPartner}
+                    to={"/food-partner/" + getPartnerId(activeReel.foodPartner)}
                     className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-tl-full rounded-bl-full bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-sm transition"
                   >
                     <LuStore className="w-3.5 h-3.5" />
@@ -726,7 +742,7 @@ const Home = () => {
                   {partnerProfile?.address && (
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        `${partnerProfile.name} ${partnerProfile.address}`
+                        `${partnerProfile.businessName || partnerProfile.name} ${partnerProfile.address}`
                       )}`}
                       target="_blank"
                       rel="noreferrer"

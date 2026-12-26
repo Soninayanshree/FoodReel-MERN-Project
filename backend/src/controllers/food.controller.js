@@ -26,7 +26,7 @@ const fetchPaginatedFoods = async (filter, query) => {
   if (searchTerm) {
     const regex = new RegExp(escapeRegex(searchTerm), "i");
     const matchingPartnerIds = await foodPartnerModel
-      .find({ name: regex })
+      .find({ $or: [{ businessName: regex }, { name: regex }] })
       .distinct("_id");
     const searchOr = [
       { name: regex },
@@ -44,7 +44,12 @@ const fetchPaginatedFoods = async (filter, query) => {
   }
 
   const [foodItems, totalItems] = await Promise.all([
-    foodModel.find(queryFilter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    foodModel
+      .find(queryFilter)
+      .populate("foodPartner", "name businessName")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
     foodModel.countDocuments(queryFilter),
   ]);
 
@@ -174,7 +179,9 @@ const getMyReels = asyncHandler(async (req, res) => {
 
 //get single public food reel by ID
 const getFoodById = asyncHandler(async (req, res) => {
-  const food = await foodModel.findById(req.params.id);
+  const food = await foodModel
+    .findById(req.params.id)
+    .populate("foodPartner", "name businessName");
 
   if (!food || food.status === FOOD_STATUS.DRAFT) {
     throw new ApiError(404, "Food item not found");
@@ -369,7 +376,12 @@ const saveFood = asyncHandler(async (req, res) => {
 //get saved food items
 const getSaveFood = asyncHandler(async (req, res) => {
   const user = req.user;
-  const savedFoods = await saveModel.find({ user: user._id }).populate('food')
+  const savedFoods = await saveModel
+    .find({ user: user._id })
+    .populate({
+      path: "food",
+      populate: { path: "foodPartner", select: "name businessName" },
+    });
 
   if (!savedFoods || savedFoods.length === 0) {
     throw new ApiError(404, "No saved foods found");

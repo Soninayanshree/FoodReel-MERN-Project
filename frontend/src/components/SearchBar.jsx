@@ -158,9 +158,9 @@ const SearchBar = ({ mobile = false, onSelectReel }) => {
                         <p className="text-xs font-bold text-navy truncate">
                           {item.name}
                         </p>
-                        {item.description && (
+                        {(item.foodPartner?.businessName || item.foodPartner?.name || item.description) && (
                           <p className="text-[11px] text-muted-text truncate">
-                            {item.description}
+                            {item.foodPartner?.businessName || item.foodPartner?.name || item.description}
                           </p>
                         )}
                       </div>
