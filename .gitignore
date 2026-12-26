@@ -20,5 +20,6 @@ Desktop.ini
 /frontend/dist/
 *.zip
 
-#ignore all md files
+# Ignore all Markdown files except README
 *.md
+!README.md
